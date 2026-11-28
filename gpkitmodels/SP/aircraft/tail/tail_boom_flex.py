@@ -20,7 +20,7 @@ class TailBoomFlexibility(Model):
         mh = htail.mh
         mw = wing.mw
         Vh = htail.Vh
-        th = hbending.th
+        th = hbending.theta[-1]  # the boom's slope at the tail
         CLhmin = htail.CLhmin
         CLwmax = wing.planform.CLmax
         Sw = wing.planform.S

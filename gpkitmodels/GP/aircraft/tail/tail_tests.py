@@ -103,18 +103,7 @@ def test_emp():
         ],
     )
 
-    from gpkit import settings  # noqa: PLC0415
-
-    if settings["default_solver"] == "cvxopt":
-        for l in [perf.hbend, perf.vbend]:
-            for v in [
-                "\\bar{M}_{tip}",
-                "\\bar{\\delta}_{root}",
-                "\\theta_{root}",
-            ]:
-                m.substitutions[l.beam.get_var(v)] = 1e-3
-
-    sol = m.solve(verbosity=0, use_leqs=False)  # cvxopt gets singular with leqs
+    sol = m.solve(verbosity=0)
     assert sol.cost == pytest.approx(0.011135, rel=1e-2)
 
 
@@ -160,17 +149,6 @@ def test_tailboom_mod():
             perf,
         ],
     )
-
-    from gpkit import settings  # noqa: PLC0415
-
-    if settings["default_solver"] == "cvxopt":
-        for l in [perf.hbend, perf.vbend]:
-            for v in [
-                "\\bar{M}_{tip}",
-                "\\bar{\\delta}_{root}",
-                "\\theta_{root}",
-            ]:
-                m.substitutions[l.beam.get_var(v)] = 1e-3
 
     sol = m.solve(verbosity=0)
     assert sol.cost == pytest.approx(0.011294, rel=1e-2)

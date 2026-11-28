@@ -2,7 +2,6 @@
 
 import pytest
 from gpkit import Model, Var, Vectorize
-from gpkit.exceptions import UnknownInfeasible
 
 from gpkitmodels.GP.aircraft.wing.boxspar import BoxSpar
 from gpkitmodels.GP.aircraft.wing.wing import Wing
@@ -33,13 +32,6 @@ def wing_test():
     loading.append(W.spar.gustloading(W, fs))
     loading[1].substitutions["W"] = 100
 
-    from gpkit import settings  # noqa: PLC0415
-
-    if settings["default_solver"] == "cvxopt":
-        for l in loading:
-            for v in ["Mtip", "Stip", "wroot", "throot"]:
-                l.substitutions[v] = 1e-1
-
     m = Model(
         perf.Cd,
         [
@@ -54,7 +46,7 @@ def wing_test():
         ],
     )
     sol = m.solve(verbosity=0)
-    assert sol.cost == pytest.approx(0.007608, rel=1e-2)
+    assert sol.cost == pytest.approx(0.0071016, rel=1e-2)
 
 
 def box_spar():
@@ -73,13 +65,6 @@ def box_spar():
     loading.append(W.spar.gustloading(W, fs))
     loading[1].substitutions["W"] = 100
 
-    from gpkit import settings  # noqa: PLC0415
-
-    if settings["default_solver"] == "cvxopt":
-        for l in loading:
-            for v in ["Mtip", "Stip", "wroot", "throot"]:
-                l.substitutions[v] = 1e-2
-
     m = Model(
         perf.Cd,
         [
@@ -93,11 +78,7 @@ def box_spar():
             loading,
         ],
     )
-    try:
-        sol = m.solve(verbosity=0)
-    except UnknownInfeasible:
-        # retry with verbosity and higher maxiters to capture iteration trace in CI logs
-        sol = m.solve(verbosity=2, options={"maxiters": 1000})
+    sol = m.solve(verbosity=0)
     assert sol.cost == pytest.approx(0.007166, rel=1e-2)
 
 

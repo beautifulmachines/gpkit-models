@@ -1,58 +1,26 @@
 # Beam
 
-This model is valid for a discritized beam and calculates non-dimensional sheer stresses, moments, angles and deflections for a given distributed load.  Assumes segment lengths are equal along the beam. 
+A beam clamped at its root, split into segments at $N$ stations from the root ($i = 1$) to the
+tip ($i = N$). The model has two parts:
 
-Required inputs are a non-dimensional distributed load that is a vector variable and the number of nodes
+- **`Beam`**, the component: what the structure is. Any component that gives each segment's
+  length $\Delta x_i$ and bending stiffness $EI_i$ can be loaded as a beam, such as a wing spar
+  or a tail boom.
+- **`BeamLoading`**, a load case: one way the beam is loaded and how it responds. It holds the
+  distributed load $q$, the shear $V$, moment $M$, slope $\theta$ and deflection $w$ at each
+  station. A beam loaded several ways, such as in a maneuver and in a gust, has one load case
+  for each.
 
-\begin{table}[]
-\centering
-\caption{My caption}
-\label{my-label}
-\begin{tabular}{lll}
-Input & Description                    & Type           \\
-qbar  & Distributed load with N values & VectorVariable \\
-N     & Number of nodes                & int           
-\end{tabular}
-\end{table}
-
-The non-dimensional equation derivation is shown below for wing bending application.
-
-Using a standard Bernoulli-Euler discretized beam model with $n$ nodes, the shear forces and moments can be computed from the distributed loads $q(y)$, with boundary conditions of zero shear forces and moments at the wing tips.
+Shear and moment build up from the free tip toward the root, and slope and deflection from the
+root outward, by the trapezoidal rule:
 
 \begin{align}
-    \label{e:shear}
-    \mathcal{S}_i &= \mathcal{S}_{i+1} - \frac{q_{i+1} + q_i}{2}\Delta y \\
-    \label{e:moment}
-    M_i &= M_{i+1} - \frac{\mathcal{S}_{i+1} + \mathcal{S}_i}{2}\Delta y \\
-    \label{e:shearboundary}
-    \mathcal{S}_n &= 0 \\
-    \label{e:momentboundary}
-    M_n &= 0
+    V_i &\geq V_{i+1} + \tfrac{1}{2}(q_i + q_{i+1})\,\Delta x_i + P_i \\
+    M_i &\geq M_{i+1} + \tfrac{1}{2}(V_i + V_{i+1})\,\Delta x_i \\
+    \theta_{i+1} &\geq \theta_i + \tfrac{1}{2}\frac{M_i + M_{i+1}}{EI_i}\,\Delta x_i \\
+    w_{i+1} &\geq w_i + \tfrac{1}{2}(\theta_i + \theta_{i+1})\,\Delta x_i
 \end{align}
 
-Similarly, the angle deflection and deflection can be calculated with boundary conditions of zero angle and deflection and the wing root.
-
-\begin{align}
-    \label{e:angle}
-    \Theta_{i} &= \Theta_{i+1} + \frac{1}{2} \left(\frac{M_i}{EI_i} + \frac{M_{i-1}}{EI_{i-1}} \right) \Delta y \\
-    \label{e:deflection}
-    w_{i} &= w_{i+1} + \frac{1}{2} (\Theta_i + \Theta_{i-1}) \Delta y \\
-    \label{e:angleboundary}
-    \Theta_0 &= 0 \\
-    \label{e:defboundary}
-    w_0 &= 0 
-\end{align}
- 
-Equations~\eqref{e:shear}-\eqref{e:defboundary} are GP-compatible if expressed as
-
-\begin{align}
-    \label{e:sheargp}
-    \mathcal{S}_{i+1} &\geq \mathcal{S}_i + \frac{q_{i+1} + q_i}{2} \Delta y \\
-    \label{e:momentgp}
-    \mathcal{M}_{i+1} &\geq \mathcal{M}_i + \frac{\mathcal{S}_{i+1} + \mathcal{S}_i}{2} \Delta y \\
-    \label{e:anglegp}
-    \Theta_{i} &\geq \Theta_{i+1} + \frac{1}{2} \left(\frac{\mathcal{M}_i}{EI_i} + \frac{\mathcal{M}_{i-1}}{EI_{i-1}} \right) \Delta y \\
-    \label{e:deflection}
-    w_{i} &\geq w_{i+1} + \frac{1}{2} (\Theta_i + \Theta_{i-1}) \Delta y 
-\end{align}
-
+with $\theta_1 = w_1 = 0$ at the clamped root, and $V_N = M_N = 0$ at the free tip unless a load
+acts there. $P_i$ are optional point loads. A negative one, such as a weight hanging under a
+lifting wing, relieves the beam and makes the shear constraint signomial.

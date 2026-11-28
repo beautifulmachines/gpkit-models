@@ -4,7 +4,7 @@ from gpkit import Model, Var, Variable, VectorVariable, units
 from numpy import pi
 
 from gpkitmodels import g
-from gpkitmodels.GP.beam.beam import Beam
+from gpkitmodels.GP.beam.beam import BeamLoading
 
 from .tube_spar import TubeSpar
 
@@ -29,55 +29,30 @@ class TailBoomAero(Model):
         ]
 
 
-class TailBoomBending(Model):
+class TailBoomBending(BeamLoading):
     """
-    A load case for the tail boom: the tail's maximum force bends the boom, limited
-    by stress and tip deflection.
+    A load case for the tail boom: the tail's maximum force, at the end of the boom,
+    bends it, limited by stress and tip deflection.
     """
 
-    F = Var("N", "tail force")
-    th = Var("-", "tail boom deflection angle")
     kappa = Var("-", "max tail boom deflection", value=0.1)
     Nsafety = Var("-", "safety load factor", value=1.0)
 
     def setup(self, tailboom, htail, state):
-        N = self.N = tailboom.N
         self.state = state
         self.htail = htail
         self.tailboom = tailboom
 
-        Beam.qbarFun = [1e-10] * N
-        Beam.SbarFun = [1.0] * N
-        beam = self.beam = Beam(N)
-
-        Mr = VectorVariable(tailboom.N - 1, "Mr", "N*m", "section root moment")
-
-        I = tailboom.I
-        tailboom.I0 = I[0]
-        l = tailboom.l
-        S = htail.planform.S
-        E = tailboom.material.E
-        Sy = tailboom.Sy
-        qne = state.qne
-        CLmax = htail.planform.CLmax
-        deta = tailboom.deta
-        sigma = tailboom.material.sigma
-
         constraints = [
-            beam.dx == deta,
-            self.F >= qne * S,
-            beam.EIbar <= E * I / self.F / l**2 / 2,
-            Mr >= beam.get_var("\\bar{M}")[:-1] * self.F * l,
-            sigma >= Mr / Sy,
-            self.th == beam.get_var("\\theta")[-1],
-            beam.get_var("\\bar{\\delta}")[-1] * CLmax * self.Nsafety <= self.kappa,
+            *BeamLoading.setup(self, tailboom, tip_loaded=True),
+            self.V[-1] >= state.qne * htail.planform.S,  # the tail force
+            tailboom.material.sigma >= self.M[:-1] / tailboom.Sy,
+            self.w[-1] / tailboom.l * htail.planform.CLmax * self.Nsafety <= self.kappa,
         ]
-
-        self.tailboomJ = hasattr(tailboom, "J")
-        if self.tailboomJ:
+        if hasattr(tailboom, "J"):
             constraints.append(tailboom.J >= 1e-10 * units("m^4"))
 
-        return constraints, beam
+        return constraints, {self.q: 0}  # the boom carries no load along its length
 
 
 class TailBoom(TubeSpar):

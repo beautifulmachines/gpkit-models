@@ -1,68 +1,54 @@
-"discretized beam model"
+"a beam, and the load cases that bend it"
 
-from gpkit import Model, Variable, Vectorize
+from gpkit import Model, NomialArray, SignomialsEnabled, Variable, Vectorize
 
 
 class Beam(Model):
     """
-    A beam bending under a load spread along it, split into segments to track shear,
-    moment, slope and deflection.
+    A straight beam of uniform segments: its length and the bending stiffness of
+    each segment. Any component that gives its number of stations and each
+    segment's length and stiffness can be loaded as a beam.
     """
 
-    qbarFun = None
-    SbarFun = None
-    MbarFun = None
-
     def setup(self, N=6):
-
+        self.N = N
+        self.L = Variable("L", "m", "length")
         with Vectorize(N - 1):
-            EIbar = self.EIbar = Variable(
-                "\\bar{EI}", "-", "normalized YM and moment of inertia"
-            )
-            dx = self.dx = Variable("dx", "-", "normalized length of element")
+            self.EI = Variable("EI", "N*m^2", "bending stiffness")
+        self.dx = self.L / (N - 1)
+        return []
 
+
+class BeamLoading(Model):
+    """
+    One way a beam clamped at its root is loaded, and how it responds: the load
+    along its span, and the shear, moment, slope and deflection that result.
+    Shear and moment build up from the free tip toward the root; slope and
+    deflection build up from the root outward.
+    """
+
+    def setup(self, beam, tip_loaded=False, point_loads=None):
+        # point_loads is a force at each station short of the tip, negative for a
+        # weight that relieves the beam, which makes the model signomial.
+        N, dx, EI = beam.N, beam.dx, beam.EI
         with Vectorize(N):
-            Sbar = Variable("\\bar{S}", "-", "normalized shear", value=self.SbarFun)
-            Mbar = Variable("\\bar{M}", "-", "normalized moment", value=self.MbarFun)
-            th = Variable("\\theta", "-", "deflection slope")
-            dbar = Variable("\\bar{\\delta}", "-", "normalized displacement")
-            self.dbar_tip = dbar[-1]
+            q = self.q = Variable("q", "N/m", "distributed load")
+            tip_shear = None if tip_loaded else {-1: 0}
+            V = self.V = Variable("V", "N", "shear", value=tip_shear)
+            M = self.M = Variable("M", "N*m", "moment", value={-1: 0})
+            theta = self.theta = Variable("theta", "-", "slope", value={0: 0})
+            w = self.w = Variable("w", "m", "deflection", value={0: 0})
 
-        throot = Variable("\\theta_{root}", "-", "Base angle", value=1e-10)
-        dbarroot = Variable(
-            "\\bar{\\delta}_{root}", "-", "Base deflection", value=1e-10
-        )
+        shear = V[1:] + 0.5 * dx * (q[:-1] + q[1:])
+        if point_loads is None:
+            shear_integration = V[:-1] >= shear
+        else:
+            with SignomialsEnabled():
+                shear_integration = V[:-1] >= shear + NomialArray(point_loads)
 
-        constraints = []
-        if self.SbarFun is None:
-            with Vectorize(N):
-                qbar = self.qbar = Variable(
-                    "\\bar{q}", "-", "normalized loading", value=self.qbarFun
-                )
-            Sbartip = Variable("\\bar{S}_{tip}", "-", "Tip loading", value=1e-10)
-            constraints.extend(
-                [
-                    Sbar[:-1] >= Sbar[1:] + 0.5 * dx * (qbar[:-1] + qbar[1:]),
-                    Sbar[-1] >= Sbartip,
-                ]
-            )
-
-        if self.MbarFun is None:
-            Mbartip = Variable("\\bar{M}_{tip}", "-", "Tip moment", value=1e-10)
-            constraints.extend(
-                [
-                    Mbar[:-1] >= Mbar[1:] + 0.5 * dx * (Sbar[:-1] + Sbar[1:]),
-                    Mbar[-1] >= Mbartip,
-                ]
-            )
-
-        constraints.extend(
-            [
-                th[0] >= throot,
-                th[1:] >= th[:-1] + 0.5 * dx * (Mbar[1:] + Mbar[:-1]) / EIbar,
-                dbar[0] >= dbarroot,
-                dbar[1:] >= dbar[:-1] + 0.5 * dx * (th[1:] + th[:-1]),
-            ]
-        )
-
-        return constraints
+        return [
+            shear_integration,
+            M[:-1] >= M[1:] + 0.5 * dx * (V[:-1] + V[1:]),
+            theta[1:] >= theta[:-1] + 0.5 * dx * (M[1:] + M[:-1]) / EI,
+            w[1:] >= w[:-1] + 0.5 * dx * (theta[1:] + theta[:-1]),
+        ]

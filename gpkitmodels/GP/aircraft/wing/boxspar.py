@@ -47,6 +47,8 @@ class BoxSpar(Model):
 
         hin = VectorVariable(N - 1, "hin", "in", "height between caps")
         I = self.I = VectorVariable(N - 1, "I", "m^4", "spar x moment of inertia")
+        # what a load case needs to treat this spar as a beam: a half span
+        self.N, self.dx, self.EI = N, deta * b / 2, self.material.E * I
         Sy = self.Sy = VectorVariable(N - 1, "Sy", "m^3", "section modulus")
         dm = VectorVariable(N - 1, "dm", "kg", "segment spar mass")
         w = VectorVariable(N - 1, "w", "in", "spar width")
