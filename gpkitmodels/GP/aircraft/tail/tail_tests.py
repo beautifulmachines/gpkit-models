@@ -93,8 +93,6 @@ def test_emp():
     m = Model(
         perf.htperf.Cd + perf.vtperf.Cd + perf.tbperf.Cf,
         [
-            emp.vtail.lv == emp.tailboom.l,
-            emp.htail.lh == emp.tailboom.l,
             emp.htail.Vh <= emp.htail.planform.S * emp.htail.lh / Sw / cmac,
             emp.vtail.Vv <= emp.vtail.planform.S * emp.vtail.lv / Sw / bw,
             fs,
@@ -139,8 +137,6 @@ def test_tailboom_mod():
     m = Model(
         perf.htperf.Cd + perf.vtperf.Cd + perf.tbperf.Cf,
         [
-            emp.vtail.lv == emp.tailboom.l,
-            emp.htail.lh == emp.tailboom.l,
             emp.htail.Vh <= emp.htail.planform.S * emp.htail.lh / Sw / cmac,
             emp.vtail.Vv <= emp.vtail.planform.S * emp.vtail.lv / Sw / bw,
             emp.tailboom.cave <= cmax,
