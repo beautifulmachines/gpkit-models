@@ -7,9 +7,9 @@ from gpkit import Model, SignomialsEnabled, Variable
 from gpkitmodels.GP.beam.beam import Beam, BeamLoading
 
 
-def solved(beam, *cases, constraints=(), subs=None, sp=False):
-    "Solve for the first case's tip deflection; return the solution"
-    m = Model(cases[0].w[-1], [beam, *cases, *constraints], subs or {})
+def solved(beam, case, constraints=(), subs=None, sp=False):
+    "Solve for the case's tip deflection; return the solution"
+    m = Model(case.w[-1], [beam, case, *constraints], subs or {})
     return m.localsolve(verbosity=0) if sp else m.solve(verbosity=0)
 
 
@@ -44,24 +44,31 @@ def test_two_load_cases_share_one_beam():
 
 
 def tip_loaded(N):
-    "A cantilever carrying only a force at its tip"
+    "A cantilever 2 m long, EI = 1e3 N m^2, carrying 100 N at its tip only"
     beam = Beam(N)
-    load = BeamLoading(beam, tip_loaded=True)
-    F = Variable("F", "N", value=100)
-    subs = {beam.L: 2, beam.EI: 1e3, load.q: 0}
-    return load, solved(beam, load, constraints=[load.V[-1] >= F], subs=subs)
+    load = BeamLoading(beam, point_loads={-1: Variable("F", "N", value=100)})
+    return load, solved(beam, load, subs={beam.L: 2, beam.EI: 1e3, load.q: 0})
 
 
 def test_a_tip_load_is_carried_along_the_whole_beam():
+    "V is the shear just outboard of each station, so 0 past the tip"
     load, sol = tip_loaded(6)
-    assert sol[load.V].magnitude == pytest.approx(100, rel=1e-5)
+    V = sol[load.V].magnitude
+    assert V[:-1] == pytest.approx(100, rel=1e-5)
+    assert V[-1] == 0
 
 
-def test_tip_deflection_converges_to_the_analytic_one():
-    "F L^3 / (3 EI) = 100 * 8 / 3000 m"
+def test_the_tip_slope_is_the_analytic_one():
+    "F L^2 / 2EI: the moment is linear, so integrating it is exact at the stations"
+    load, sol = tip_loaded(6)
+    assert sol[load.theta[-1]].magnitude == pytest.approx(100 * 2**2 / (2 * 1e3))
+
+
+def test_the_tip_deflection_converges_to_the_analytic_one():
+    "F L^3 / 3EI: the slope is quadratic, so the trapezoidal rule converges to it"
     exact = 100 * 2**3 / (3 * 1e3)
     errors = [
-        abs(sol[ld.w[-1]].magnitude - exact) for ld, sol in map(tip_loaded, (6, 21))
+        abs(sol[load.w[-1]].magnitude - exact) for load, sol in map(tip_loaded, (6, 21))
     ]
     assert errors[1] < errors[0] / 4
     assert errors[1] < 0.01 * exact
@@ -75,34 +82,55 @@ def test_boundary_values_are_exactly_zero():
     assert {vk.name for vk in load.own_varkeys} == {"q", "V", "M", "theta", "w"}
 
 
-def test_a_loaded_tip_frees_the_tip_shear():
-    load = BeamLoading(Beam(4), tip_loaded=True)
-    assert load.V[-1].key not in load.substitutions
-    assert load.M[-1].key in load.substitutions
-
-
-def relieved(W, sp=False):
-    "A uniformly loaded beam with a weight hanging at station 2"
-    N, i = 5, 2
-    beam = Beam(N)
+def relief(W):
+    "A weight W hanging from the beam, as a point load"
     with SignomialsEnabled():
-        relief = -W
-    load = BeamLoading(beam, point_loads={i: relief})
+        return -W
+
+
+def point_loaded(at, P, constraints=(), sp=False):
+    """A beam 4 m long in 1 m segments, uniformly loaded at 100 N/m, with a point
+    load P at a station"""
+    beam = Beam(5)
+    load = BeamLoading(beam, point_loads={at: P})
     subs = {beam.L: 4, beam.EI: 1e4, load.q: 100}
-    limit = [W <= 50 * gpkit.units("N")]
-    return load, solved(beam, load, constraints=limit, subs=subs, sp=sp)
+    return load, solved(beam, load, constraints, subs, sp=sp)
 
 
-def test_a_relieving_point_load_drops_the_shear_where_it_acts():
-    "With the weight fixed, the relief is a constant and the model is a GP"
-    load, sol = relieved(Variable("W_{pod}", "N", value=50))
+@pytest.mark.parametrize(
+    ("P", "root_moment", "sp"),
+    [
+        (Variable("P", "N", value=50), 100 * 4**2 / 2 + 50 * 2, False),
+        (relief(Variable("W", "N", value=50)), 100 * 4**2 / 2 - 50 * 2, True),
+    ],
+    ids=["adds bending, a GP", "relieves, an SP"],
+)
+def test_a_point_load_moves_the_root_moment_by_its_moment_arm(P, root_moment, sp):
+    "Shear is linear in each segment, so the moment at the stations is exact"
+    load, sol = point_loaded(2, P, sp=sp)
+    assert sol[load.M[0]].magnitude == pytest.approx(root_moment, rel=1e-4)
+
+
+def test_a_relieving_point_load_drops_the_shear_inboard_of_it():
+    load, sol = point_loaded(2, relief(Variable("W", "N", value=50)), sp=True)
     V = sol[load.V].magnitude
-    assert V[2] - V[3] == pytest.approx(100 * 1.0 - 50, rel=1e-4)  # q*dx - W
-    assert V[1] - V[2] == pytest.approx(100 * 1.0, rel=1e-4)
+    assert V[1] - V[2] == pytest.approx(100 * 1.0 - 50, rel=1e-4)  # q*dx - W
+    assert V[2] - V[3] == pytest.approx(100 * 1.0, rel=1e-4)
 
 
-def test_a_free_relieving_weight_makes_it_signomial():
-    "Relief from a weight the design chooses: a signomial, at the same optimum"
-    _, fixed = relieved(Variable("W_{pod}", "N", value=50))
-    _, free = relieved(Variable("W_{pod}", "N"), sp=True)
-    assert free.cost.magnitude == pytest.approx(fixed.cost.magnitude, rel=1e-4)
+def test_a_point_load_at_the_clamped_root_changes_nothing():
+    load, sol = point_loaded(0, Variable("P", "N", value=50))
+    assert sol[load.M[0]].magnitude == pytest.approx(100 * 4**2 / 2, rel=1e-4)
+
+
+def test_a_free_relieving_weight_finds_its_bound():
+    "Relief from a weight the design chooses, up to 50 N: it takes all 50"
+    W = Variable("W", "N")
+    limit = [W <= 50 * gpkit.units("N")]
+    load, sol = point_loaded(2, relief(W), constraints=limit, sp=True)
+    assert sol[load.M[0]].magnitude == pytest.approx(100 * 4**2 / 2 - 50 * 2, rel=1e-4)
+
+
+def test_a_station_off_the_beam_is_refused():
+    with pytest.raises(IndexError):
+        BeamLoading(Beam(4), point_loads={4: Variable("P", "N", value=1)})

@@ -1,6 +1,6 @@
 "tail boom model"
 
-from gpkit import Model, Var, Variable, VectorVariable, units
+from gpkit import Model, Var, Variable, VectorVariable
 from numpy import pi
 
 from gpkitmodels import g
@@ -31,27 +31,27 @@ class TailBoomAero(Model):
 
 class TailBoomBending(BeamLoading):
     """
-    A load case for the tail boom: the tail's maximum force, at the end of the boom,
-    bends it, limited by stress and tip deflection.
+    A load case for the tail boom: the tail's maximum lift at never-exceed speed,
+    times a factor of safety, acts at the end of the boom and bends it, limited by
+    stress and tip deflection.
     """
 
+    F = Var("N", "design tail load")
     kappa = Var("-", "max tail boom deflection", value=0.1)
-    Nsafety = Var("-", "safety load factor", value=1.0)
+    Nsafety = Var("-", "factor of safety", value=1.5)
 
     def setup(self, tailboom, htail, state):
         self.state = state
         self.htail = htail
         self.tailboom = tailboom
+        S, CLmax = htail.planform.S, htail.planform.CLmax
 
         constraints = [
-            *BeamLoading.setup(self, tailboom, tip_loaded=True),
-            self.V[-1] >= state.qne * htail.planform.S,  # the tail force
+            *BeamLoading.setup(self, tailboom, point_loads={-1: self.F}),
+            self.F >= state.qne * S * CLmax * self.Nsafety,
             tailboom.material.sigma >= self.M[:-1] / tailboom.Sy,
-            self.w[-1] / tailboom.l * htail.planform.CLmax * self.Nsafety <= self.kappa,
+            self.w[-1] / tailboom.l <= self.kappa,
         ]
-        if hasattr(tailboom, "J"):
-            constraints.append(tailboom.J >= 1e-10 * units("m^4"))
-
         return constraints, {self.q: 0}  # the boom carries no load along its length
 
 

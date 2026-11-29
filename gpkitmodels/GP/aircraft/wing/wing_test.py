@@ -46,7 +46,7 @@ def wing_test():
         ],
     )
     sol = m.solve(verbosity=0)
-    assert sol.cost == pytest.approx(0.0071016, rel=1e-2)
+    assert sol.cost == pytest.approx(0.0072948, rel=1e-2)
 
 
 def box_spar():
@@ -79,7 +79,7 @@ def box_spar():
         ],
     )
     sol = m.solve(verbosity=0)
-    assert sol.cost == pytest.approx(0.007166, rel=1e-2)
+    assert sol.cost == pytest.approx(0.0073601, rel=1e-2)
 
 
 def wing_aero_vectorized():

@@ -51,10 +51,12 @@ class BoxSpar(Model):
         self.N, self.dx, self.EI = N, deta * b / 2, self.material.E * I
         Sy = self.Sy = VectorVariable(N - 1, "Sy", "m^3", "section modulus")
         dm = VectorVariable(N - 1, "dm", "kg", "segment spar mass")
-        w = VectorVariable(N - 1, "w", "in", "spar width")
+        w = self.w = VectorVariable(N - 1, "w", "in", "spar width")
         d = self.d = VectorVariable(N - 1, "d", "in", "cross sectional diameter")
         t = VectorVariable(N - 1, "t", "in", "spar cap thickness")
-        tshear = VectorVariable(N - 1, "tshear", "in", "shear web thickness")
+        tshear = self.tshear = VectorVariable(
+            N - 1, "tshear", "in", "shear web thickness"
+        )
         tcore = VectorVariable(N - 1, "tcore", "in", "core thickness")
 
         self.weight = self.W >= 2 * dm.sum() * g

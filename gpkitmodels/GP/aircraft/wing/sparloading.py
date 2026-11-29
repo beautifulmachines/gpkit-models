@@ -13,22 +13,22 @@ class SparLoading(BeamLoading):
     """
 
     Nmax = Var("-", "max loading", value=5)
-    Nsafety = Var("-", "safety load factor", value=1.0)
+    Nsafety = Var("-", "factor of safety", value=1.5)
     kappa = Var("-", "max tip deflection ratio", value=0.2)
     W = Var("lbf", "loading weight")
-    N = Var("-", "loading factor")
+    n = Var("-", "load factor")
     twmax = Var("-", "max tip twist", value=15.0 * pi / 180)
 
     def lift(self):
         "Lift along the span, in proportion to the local chord"
-        return [self.q >= self.N * self.W / self.b * self.cbar]
+        return [self.q >= self.n * self.W / self.b * self.cbar]
 
     def relief(self, point_weights):
         "Weights hanging from the spar, pulled down by this case's load factor"
         if point_weights is None:
             return None
         with SignomialsEnabled():
-            return {i: -self.N * W for i, W in point_weights.items()}
+            return {i: -self.n * W for i, W in point_weights.items()}
 
     def setup(self, wing, state, point_weights=None):
         # point_weights maps a station to a weight hanging from the spar there,
@@ -41,23 +41,25 @@ class SparLoading(BeamLoading):
         constraints = [
             *BeamLoading.setup(self, spar, point_loads=self.relief(point_weights)),
             *self.lift(),
-            self.N == self.Nsafety * self.Nmax,
+            self.n == self.Nsafety * self.Nmax,
             spar.material.sigma >= self.M[:-1] / spar.Sy,
             self.w[-1] / (b / 2) <= self.kappa,
         ]
 
         if hasattr(spar, "J"):  # the spar resists twist, so limit it
-            Mtw = self.Mtw = VectorVariable(
-                wing.N - 1, "Mtw", "N*m", "local moment due to twisting"
+            # Like shear and slope: torque builds up from the tip, each segment
+            # adding its own pitching moment, and twist builds up from the root.
+            N = wing.N
+            T = self.T = VectorVariable(
+                N, "T", "N*m", "torque just outboard", value={-1: 0}
             )
-            phi = self.phi = VectorVariable(wing.N - 1, "phi", "-", "twist angle")
+            phi = self.phi = VectorVariable(N, "phi", "-", "twist angle", value={0: 0})
             qne = self.qne = state.qne
             G, J, dx = spar.shearMaterial.G, spar.J, spar.dx
-            cave = wing.planform.cave
+            pitching = wing.planform.CM * wing.planform.cave**2 * qne * dx
             constraints += [
-                Mtw >= wing.planform.CM * cave**2 * qne * dx * self.Nsafety,
-                phi[0] >= Mtw[0] / G / J[0] * dx[0],
-                phi[1:] >= phi[:-1] + Mtw[1:] / G / J[1:] * dx[1:],
+                T[:-1] >= T[1:] + pitching * self.Nsafety,
+                phi[1:] >= phi[:-1] + 0.5 * dx * (T[:-1] + T[1:]) / (G * J),
                 self.twmax >= phi[-1],
             ]
         return constraints

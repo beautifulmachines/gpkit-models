@@ -43,5 +43,5 @@ class GustL(SparLoading):
         return [
             # fit for arctan from 0 to 1, RMS = 0.044
             FitCS(df, agust[1:], [cosminus1 * self.vgust / self.v]),
-            self.q >= self.W * self.N / self.b * self.cbar * gust,
+            self.q >= self.W * self.n / self.b * self.cbar * gust,
         ]
