@@ -39,7 +39,7 @@ class SparLoading(BeamLoading):
         self.cbar = wing.planform.cbar
 
         constraints = [
-            *BeamLoading.setup(self, spar, point_loads=self.relief(point_weights)),
+            *super().setup(spar, point_loads=self.relief(point_weights)),
             *self.lift(),
             self.n == self.Nsafety * self.Nmax,
             spar.material.sigma >= self.M[:-1] / spar.Sy,

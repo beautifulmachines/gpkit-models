@@ -47,7 +47,7 @@ class TailBoomBending(BeamLoading):
         S, CLmax = htail.planform.S, htail.planform.CLmax
 
         constraints = [
-            *BeamLoading.setup(self, tailboom, point_loads={-1: self.F}),
+            *super().setup(tailboom, point_loads={-1: self.F}),
             self.F >= state.qne * S * CLmax * self.Nsafety,
             tailboom.material.sigma >= self.M[:-1] / tailboom.Sy,
             self.w[-1] / tailboom.l <= self.kappa,

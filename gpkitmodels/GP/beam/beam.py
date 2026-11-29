@@ -8,8 +8,9 @@ from gpkit import Model, NomialArray, SignomialsEnabled, Variable, Vectorize
 class Beam(Model):
     """
     A straight beam of uniform segments: its length and the bending stiffness of
-    each segment. Any component that gives its number of stations and each
-    segment's length and stiffness can be loaded as a beam.
+    each segment. A component that is a beam, such as a spar, subclasses Beam and
+    sets its own number of stations N, and each segment's length dx and bending
+    stiffness EI, in its setup().
     """
 
     def setup(self, N=6):
