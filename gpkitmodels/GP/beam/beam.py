@@ -28,8 +28,8 @@ class BeamLoading(Model):
     """
 
     def setup(self, beam, tip_loaded=False, point_loads=None):
-        # point_loads is a force at each station short of the tip, negative for a
-        # weight that relieves the beam, which makes the model signomial.
+        # point_loads maps a station short of the tip to a force there, negative
+        # for a weight that relieves the beam, which makes the model signomial.
         N, dx, EI = beam.N, beam.dx, beam.EI
         with Vectorize(N):
             q = self.q = Variable("q", "N/m", "distributed load")
@@ -44,7 +44,8 @@ class BeamLoading(Model):
             shear_integration = V[:-1] >= shear
         else:
             with SignomialsEnabled():
-                shear_integration = V[:-1] >= shear + NomialArray(point_loads)
+                P = NomialArray([point_loads.get(i, 0) for i in range(N - 1)])
+                shear_integration = V[:-1] >= shear + P
 
         return [
             shear_integration,

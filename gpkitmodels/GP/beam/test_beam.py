@@ -86,8 +86,8 @@ def relieved(W, sp=False):
     N, i = 5, 2
     beam = Beam(N)
     with SignomialsEnabled():
-        point_loads = [-W if j == i else 0 for j in range(N - 1)]
-    load = BeamLoading(beam, point_loads=point_loads)
+        relief = -W
+    load = BeamLoading(beam, point_loads={i: relief})
     subs = {beam.L: 4, beam.EI: 1e4, load.q: 100}
     limit = [W <= 50 * gpkit.units("N")]
     return load, solved(beam, load, constraints=limit, subs=subs, sp=sp)

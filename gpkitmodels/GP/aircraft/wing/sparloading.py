@@ -1,6 +1,6 @@
 "spar loading"
 
-from gpkit import Var, VectorVariable
+from gpkit import SignomialsEnabled, Var, VectorVariable
 from numpy import pi
 
 from gpkitmodels.GP.beam.beam import BeamLoading
@@ -23,14 +23,23 @@ class SparLoading(BeamLoading):
         "Lift along the span, in proportion to the local chord"
         return [self.q >= self.N * self.W / self.b * self.cbar]
 
-    def setup(self, wing, state, point_loads=None):
+    def relief(self, point_weights):
+        "Weights hanging from the spar, pulled down by this case's load factor"
+        if point_weights is None:
+            return None
+        with SignomialsEnabled():
+            return {i: -self.N * W for i, W in point_weights.items()}
+
+    def setup(self, wing, state, point_weights=None):
+        # point_weights maps a station to a weight hanging from the spar there,
+        # such as a pod; this case's load factor turns it into relief.
         self.wing = wing
         spar = wing.spar
         b = self.b = wing.planform.b
         self.cbar = wing.planform.cbar
 
         constraints = [
-            *BeamLoading.setup(self, spar, point_loads=point_loads),
+            *BeamLoading.setup(self, spar, point_loads=self.relief(point_weights)),
             *self.lift(),
             self.N == self.Nsafety * self.Nmax,
             spar.material.sigma >= self.M[:-1] / spar.Sy,
