@@ -1,15 +1,16 @@
 "cap spar"
 
-from gpkit import Model, Var, VectorVariable
+from gpkit import Var, VectorVariable
 
 from gpkitmodels import g
+from gpkitmodels.GP.beam.beam import Beam
 from gpkitmodels.GP.materials import CFRPUD, CFRPFabric, FoamHD
 
 from .gustloading import GustL
 from .sparloading import SparLoading
 
 
-class CapSpar(Model):
+class CapSpar(Beam):
     """
     The main wing spar: carbon caps joined by a fabric shear web around a foam core,
     sized section by section along the span for stiffness and strength.
@@ -40,6 +41,7 @@ class CapSpar(Model):
 
         hin = VectorVariable(N - 1, "hin", "in", "height between caps")
         I = self.I = VectorVariable(N - 1, "I", "m^4", "spar x moment of inertia")
+        self.N, self.dx, self.EI = N, deta * b / 2, self.material.E * I
         Sy = self.Sy = VectorVariable(N - 1, "Sy", "m^3", "section modulus")
         dm = VectorVariable(N - 1, "dm", "kg", "segment spar mass")
         w = VectorVariable(N - 1, "w", "in", "spar width")

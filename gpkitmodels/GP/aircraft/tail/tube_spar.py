@@ -1,13 +1,14 @@
 "tube spar"
 
-from gpkit import Model, Var, Variable, VectorVariable
+from gpkit import Var, Variable, VectorVariable
 from numpy import pi
 
 from gpkitmodels import g
+from gpkitmodels.GP.beam.beam import Beam
 from gpkitmodels.GP.materials import CFRPFabric
 
 
-class TubeSpar(Model):
+class TubeSpar(Beam):
     "Tail Boom Model"
 
     mfac = Var("-", "weight margin factor", value=1.0)
@@ -28,6 +29,7 @@ class TubeSpar(Model):
         kfac = self.kfac = Variable("kfac", "-", "(1-k/2)", value=self.minusk2)
 
         I = self.I = VectorVariable(N - 1, "I", "m^4", "moment of inertia")
+        self.N, self.dx, self.EI = N, deta * l, self.material.E * I
         d = self.d = VectorVariable(N - 1, "d", "in", "diameter")
         t = self.t = VectorVariable(N - 1, "t", "in", "thickness")
         dm = self.dm = VectorVariable(N - 1, "dm", "kg", "segment mass")

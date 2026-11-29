@@ -63,7 +63,7 @@ def actuator_propulsor_test():
 
 def ME_propulsor_test():
     m = BladeElement_Propulsor_Test()
-    sol = m.localsolve(verbosity=0, use_leqs=False)  # cvxopt gets singular with leqs
+    sol = m.localsolve(verbosity=0)
     assert sol.cost == pytest.approx(25.134, rel=1e-2)
 
 

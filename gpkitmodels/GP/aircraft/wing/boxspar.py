@@ -1,15 +1,16 @@
 "box spar"
 
-from gpkit import Model, Var, Variable, VectorVariable
+from gpkit import Var, Variable, VectorVariable
 
 from gpkitmodels import g
+from gpkitmodels.GP.beam.beam import Beam
 from gpkitmodels.GP.materials import CFRPUD, CFRPFabric, FoamHD
 
 from .gustloading import GustL
 from .sparloading import SparLoading
 
 
-class BoxSpar(Model):
+class BoxSpar(Beam):
     "Box Spar Model"
 
     W = Var("lbf", "spar weight")
@@ -47,12 +48,15 @@ class BoxSpar(Model):
 
         hin = VectorVariable(N - 1, "hin", "in", "height between caps")
         I = self.I = VectorVariable(N - 1, "I", "m^4", "spar x moment of inertia")
+        self.N, self.dx, self.EI = N, deta * b / 2, self.material.E * I
         Sy = self.Sy = VectorVariable(N - 1, "Sy", "m^3", "section modulus")
         dm = VectorVariable(N - 1, "dm", "kg", "segment spar mass")
-        w = VectorVariable(N - 1, "w", "in", "spar width")
+        w = self.w = VectorVariable(N - 1, "w", "in", "spar width")
         d = self.d = VectorVariable(N - 1, "d", "in", "cross sectional diameter")
         t = VectorVariable(N - 1, "t", "in", "spar cap thickness")
-        tshear = VectorVariable(N - 1, "tshear", "in", "shear web thickness")
+        tshear = self.tshear = VectorVariable(
+            N - 1, "tshear", "in", "shear web thickness"
+        )
         tcore = VectorVariable(N - 1, "tcore", "in", "core thickness")
 
         self.weight = self.W >= 2 * dm.sum() * g

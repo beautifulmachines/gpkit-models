@@ -5,7 +5,7 @@ import os
 import pandas as pd
 from adce.admath import cos
 from gpkit import Var, VectorVariable
-from numpy import array, hstack, pi
+from numpy import array, pi
 
 from gpkitmodels.tools.fit_constraintset import FitCS
 
@@ -23,34 +23,25 @@ class GustL(SparLoading):
     v = Var("m/s", "vehicle speed")
     cl = Var("-", "wing lift coefficient")
 
-    new_qbarFun = None
-    new_SbarFun = None
-
     def return_cosm1(self, c):
+        "1 - cos(eta*pi/2) outboard of the root, where the gust shape is nonzero"
         eta = array(c[self.wing.planform.eta])
-        return hstack([1e-10, 1 - array(cos(eta[1:] * pi / 2))])
+        return 1 - array(cos(eta[1:] * pi / 2))
 
-    def setup(self, wing, state, out=False):
-        self.load = SparLoading.setup(self, wing, state, out=out)
-
-        cbar = self.wing.planform.cbar
-        W = self.W  # from SparLoading
-        q = self.q
-        N = self.N
-        b = self.b
-
-        agust = VectorVariable(wing.N, "agust", "-", "gust angle of attack")
-        cosminus1 = self.cosminus1 = VectorVariable(
-            wing.N, "cosminus1", "-", "1 minus cosine factor", value=self.return_cosm1
+    def lift(self):
+        "Lift along the span, raised by the gust's angle of attack, which is 0 at the root"
+        N = self.wing.N
+        agust = self.agust = VectorVariable(
+            N, "agust", "-", "gust angle of attack", value={0: 0}
         )
-
+        cosminus1 = self.cosminus1 = VectorVariable(
+            N - 1, "cosminus1", "-", "1 minus cosine factor", value=self.return_cosm1
+        )
         path = os.path.dirname(os.path.abspath(__file__))
         df = pd.read_csv(path + os.sep + "arctan_fit.csv").to_dict(orient="records")[0]
-
-        constraints = [
+        gust = 1 + 2 * pi * agust / self.cl * (1 + self.Ww / self.W)
+        return [
             # fit for arctan from 0 to 1, RMS = 0.044
-            FitCS(df, agust, [cosminus1 * self.vgust / self.v]),
-            q >= W * N / b * cbar * (1 + 2 * pi * agust / self.cl * (1 + self.Ww / W)),
+            FitCS(df, agust[1:], [cosminus1 * self.vgust / self.v]),
+            self.q >= self.W * self.n / self.b * self.cbar * gust,
         ]
-
-        return self.load, constraints
