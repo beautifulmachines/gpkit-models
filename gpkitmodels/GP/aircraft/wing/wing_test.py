@@ -83,14 +83,13 @@ def box_spar():
 
 
 def wing_aero_vectorized():
-    "WingAero must be constructable inside Vectorize (rhoValue/muValue bool bug)"
+    "WingAero builds inside Vectorize, one lift coefficient per flight condition"
     W = Wing()
     W.substitutions[W.planform.tau] = 0.115
     with Vectorize(5):
         fs = FlightState()
-        perf = W.flight_model(W, fs)  # previously raised ValueError on bool(array)
-    assert hasattr(perf, "rhoValue")
-    assert perf.rhoValue is True
+        perf = W.flight_model(W, fs)
+    assert perf.CL.shape == (5,)
 
 
 def test():

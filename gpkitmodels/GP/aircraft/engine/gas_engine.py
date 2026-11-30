@@ -4,6 +4,7 @@ import os
 
 import pandas as pd
 from gpkit import Model, Var, Variable, units
+from gpkit.constraints.set import fixed_values
 
 from gpkitmodels.tools.fit_constraintset import FitCS
 
@@ -57,7 +58,7 @@ class EnginePerf(Model):
     def setup(self, static, state):
 
         href_val = 1000  # reference altitude [ft], fixed when the model is built
-        h_vals = state.substitutions["h"]
+        h_vals = fixed_values(state)["h"]
         if not hasattr(h_vals, "__len__"):
             h_vals = [h_vals]
         h_units = state.h.key.units

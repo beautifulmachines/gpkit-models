@@ -19,7 +19,7 @@ class CapSpar(Beam):
     E = Var("psi", "Young modulus of CFRP", value=2e7)
     W = Var("lbf", "spar weight")
     wlim = Var("-", "spar width to chord ratio", value=0.15)
-    mfac = Var("-", "curvature knockdown factor", value=0.97)
+    k_curv = Var("-", "curvature knockdown factor", value=0.97)
 
     loading = SparLoading
     gustloading = GustL
@@ -49,7 +49,7 @@ class CapSpar(Beam):
         tshear = VectorVariable(N - 1, "tshear", "in", "shear web thickness")
 
         return [
-            I / self.mfac <= 2 * w * t * (hin / 2) ** 2,
+            I / self.k_curv <= 2 * w * t * (hin / 2) ** 2,
             dm
             >= (
                 rho * (2 * w * t)

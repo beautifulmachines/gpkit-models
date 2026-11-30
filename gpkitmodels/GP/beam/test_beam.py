@@ -3,6 +3,7 @@
 import gpkit.examples.beam
 import pytest
 from gpkit import Model, SignomialsEnabled, Variable
+from gpkit.constraints.set import fixed_values
 
 from gpkitmodels.GP.beam.beam import Beam, BeamLoading
 
@@ -78,7 +79,7 @@ def test_boundary_values_are_exactly_zero():
     "Fixed on the elements themselves, with no floor constants or constraints"
     load = BeamLoading(Beam(4))
     zero = [load.V[-1], load.M[-1], load.theta[0], load.w[0]]
-    assert [load.substitutions[e] for e in zero] == [0, 0, 0, 0]
+    assert [fixed_values(load)[e] for e in zero] == [0, 0, 0, 0]
     assert {vk.name for vk in load.own_varkeys} == {"q", "V", "M", "theta", "w"}
 
 
