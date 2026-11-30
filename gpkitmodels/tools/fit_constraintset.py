@@ -122,7 +122,7 @@ class FitCS(ConstraintSet):
 
         for dvar in self.dvars:
             if isinstance(dvar, NomialArray):
-                num = [result[x] for x in dvar]
+                num = [result[x] for x in dvar.flat]
             else:
                 num = result[dvar]
             direct = None
