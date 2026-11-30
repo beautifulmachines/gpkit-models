@@ -29,8 +29,8 @@ class BoxSpar(Beam):
         wlim = self.wlim = Variable(
             "wlim", "-", "spar width to chord ratio", value=0.15
         )
-        mfac = self.mfac = Variable(
-            "mfac", "-", "curvature knockdown factor", value=0.97
+        k_curv = self.k_curv = Variable(
+            "k_curv", "-", "curvature knockdown factor", value=0.97
         )
         tcoret = self.tcoret = Variable(
             "tcoret", "-", "core to thickness ratio", value=0.02
@@ -62,7 +62,7 @@ class BoxSpar(Beam):
         self.weight = self.W >= 2 * dm.sum() * g
 
         constraints = [
-            I / mfac <= w * t * hin**2,
+            I / k_curv <= w * t * hin**2,
             dm
             >= (
                 rho * 4 * w * t

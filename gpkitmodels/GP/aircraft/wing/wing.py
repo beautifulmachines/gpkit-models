@@ -107,9 +107,6 @@ class WingAero(Model):
         rho = state.rho
         V = state.V
         mu = state.mu
-        # needed for Climb model in solar
-        self.rhoValue = rho.key.value is not None
-        self.muValue = mu.key.value is not None
 
         if fd["d"] == 2:
             independentvars = [self.CL, self.Re]

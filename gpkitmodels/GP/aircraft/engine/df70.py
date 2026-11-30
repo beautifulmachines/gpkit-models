@@ -1,6 +1,7 @@
 "engine_model.py"
 
 from gpkit import Model, Var, Variable
+from gpkit.constraints.set import fixed_values
 
 
 class DF70(Model):
@@ -32,7 +33,7 @@ class DF70Perf(Model):
     def setup(self, static, state):
 
         href_val = 1000  # reference altitude [ft], fixed when the model is built
-        h_vals = state.substitutions["h"]
+        h_vals = fixed_values(state)["h"]
         if not hasattr(h_vals, "__len__"):
             h_vals = [h_vals]
         # L_eng = 1 - 0.035*h/h_ref (signomial, must pre-compute as constant)
