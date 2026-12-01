@@ -1,7 +1,6 @@
 "tail boom flexibility"
 
-from gpkit import Model, SignomialsEnabled, Var
-from numpy import pi
+from gpkit import Model, SignomialsEnabled, Var, guess, pi
 
 
 class TailBoomFlexibility(Model):
@@ -36,6 +35,10 @@ class TailBoomFlexibility(Model):
         ]
 
         with SignomialsEnabled():
-            constraints.extend([self.sph1 + self.sph2 >= self.SMcorr + CM / CLwmax])
+            # first guess: an even split; the neutral point's distance aft of the
+            # wing's ac and the forward trim limit's distance ahead of it are both
+            # tail volume times an order-one ratio
+            sm = guess({self.sph1: 0.5, self.sph2: 0.5})
+            constraints.extend([sm >= self.SMcorr + CM / CLwmax])
 
         return constraints
