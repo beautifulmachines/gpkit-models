@@ -99,11 +99,12 @@ def gust_envelope():
     m.substitutions[fs.V] = [50, 30]
     sol = m.solve(verbosity=0)
     qdyn = (0.5 * sol[fs.rho] * sol[fs.V] ** 2).to("Pa").magnitude
-    gusts = sol[gust.agust].magnitude * qdyn
+    gusts = sol[gust.agust].magnitude * qdyn[:, None]
     assert sol[gust.g][1:].to("Pa").magnitude == pytest.approx(
-        gusts.max(axis=1), rel=1e-6
+        gusts.max(axis=0), rel=1e-6
     )
-    assert (gusts[:, 0] > gusts[:, 1]).all()
+    assert (gusts[0] > gusts[1]).all()
+    m.to_ir()  # the envelope can be written out, as tables and exports need
 
 
 def wing_aero_vectorized():

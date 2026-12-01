@@ -39,7 +39,7 @@ class GustL(SparLoading):
         "Lift along the span, raised by the worst gust, which is 0 at the root"
         N, M = self.wing.N, np.size(self.v)
         agust = self.agust = VectorVariable(
-            (N - 1, M), "agust", "-", "gust angle of attack outboard of the root"
+            (M, N - 1), "agust", "-", "gust angle of attack outboard of the root"
         )
         cosminus1 = self.cosminus1 = VectorVariable(
             N - 1, "cosminus1", "-", "1 minus cosine factor", value=self.return_cosm1
@@ -52,8 +52,9 @@ class GustL(SparLoading):
         S = self.wing.planform.S
         return [
             # fit for arctan from 0 to 1, RMS = 0.044
-            FitCS(df, agust, [cosminus1[:, None] * self.vgust / self.v]),
-            g[1:, None] >= agust * self.qdyn,
+            # one row of agust per flight condition, one column per station
+            FitCS(df, agust, [cosminus1 * self.vgust / self.v[:, None]]),
+            g[1:] >= agust * self.qdyn[:, None],
             # the gust adds lift 2*pi*agust*qdyn per unit area, on top of carrying W
             self.q >= self.n / self.b * self.cbar * (self.W + 2 * pi * S * g),
         ]
