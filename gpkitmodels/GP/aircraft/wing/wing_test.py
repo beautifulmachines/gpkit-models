@@ -27,16 +27,14 @@ def wing_test():
     W.substitutions[W.planform.tau] = 0.115
     fs = FlightState()
     perf = W.flight_model(W, fs)
-    loading = [W.spar.loading(W, fs)]
+    loading = [W.spar.loading(W, fs.qne)]
     loading[0].substitutions["W"] = 100
-    loading.append(W.spar.gustloading(W, fs))
+    loading.append(W.spar.gustloading(W, fs.qne, fs.V, perf.CL))
     loading[1].substitutions["W"] = 100
 
     m = Model(
         perf.Cd,
         [
-            loading[1].v == fs.V,
-            loading[1].cl == perf.CL,
             loading[1].Ww == W.W,
             loading[1].Ww <= 0.5 * fs.rho * fs.V**2 * perf.CL * W.planform.S,
             W,
@@ -60,16 +58,14 @@ def box_spar():
     W.substitutions[W.planform.tau] = 0.115
     fs = FlightState()
     perf = W.flight_model(W, fs)
-    loading = [W.spar.loading(W, fs)]
+    loading = [W.spar.loading(W, fs.qne)]
     loading[0].substitutions["W"] = 100
-    loading.append(W.spar.gustloading(W, fs))
+    loading.append(W.spar.gustloading(W, fs.qne, fs.V, perf.CL))
     loading[1].substitutions["W"] = 100
 
     m = Model(
         perf.Cd,
         [
-            loading[1].v == fs.V,
-            loading[1].cl == perf.CL,
             loading[1].Ww == W.W,
             loading[1].Ww <= fs.qne * perf.CL * W.planform.S,
             W,
@@ -80,6 +76,36 @@ def box_spar():
     )
     sol = m.solve(verbosity=0)
     assert sol.cost == pytest.approx(0.0073601, rel=1e-2)
+
+
+def gust_envelope():
+    "in level flight over two airspeeds, the faster one sets the gust case"
+
+    W = Wing()
+    W.substitutions[W.W] = 50
+    W.substitutions[W.planform.tau] = 0.115
+    with Vectorize(2):
+        fs = FlightState()
+        perf = W.flight_model(W, fs)
+    gust = W.spar.gustloading(W, fs.qne, fs.V, perf.CL)
+    gust.substitutions["W"] = 100
+
+    m = Model(
+        perf.Cd.prod(),
+        [
+            gust.Ww == W.W,
+            gust.Ww == 0.5 * fs.rho * fs.V**2 * perf.CL * W.planform.S,
+            W,
+            fs,
+            perf,
+            gust,
+        ],
+    )
+    m.substitutions[fs.V] = [50, 30]
+    sol = m.solve(verbosity=0)
+    ratio = (sol[gust.agust] / sol[perf.CL]).magnitude
+    assert sol[gust.g][1:] == pytest.approx(ratio.max(axis=1), rel=1e-6)
+    assert (ratio[:, 0] > ratio[:, 1]).all()
 
 
 def wing_aero_vectorized():
@@ -96,6 +122,7 @@ def test():
     "tests"
     wing_test()
     box_spar()
+    gust_envelope()
     wing_aero_vectorized()
 
 

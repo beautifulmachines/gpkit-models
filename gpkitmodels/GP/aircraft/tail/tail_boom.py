@@ -40,15 +40,14 @@ class TailBoomBending(BeamLoading):
     kappa = Var("-", "max tail boom deflection", value=0.1)
     Nsafety = Var("-", "factor of safety", value=1.5)
 
-    def setup(self, tailboom, htail, state):
-        self.state = state
+    def setup(self, tailboom, htail, qne):
         self.htail = htail
         self.tailboom = tailboom
         S, CLmax = htail.planform.S, htail.planform.CLmax
 
         constraints = [
             *super().setup(tailboom, point_loads={-1: self.F}),
-            self.F >= state.qne * S * CLmax * self.Nsafety,
+            self.F >= qne * S * CLmax * self.Nsafety,
             tailboom.material.sigma >= self.M[:-1] / tailboom.Sy,
             self.w[-1] / tailboom.l <= self.kappa,
         ]
