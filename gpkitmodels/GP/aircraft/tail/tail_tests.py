@@ -18,8 +18,8 @@ class EmpPerf(Model):
         self.htperf = emp.htail.flight_model(emp.htail, fs)
         self.vtperf = emp.vtail.flight_model(emp.vtail, fs)
         self.tbperf = emp.tailboom.flight_model(emp.tailboom, fs)
-        self.hbend = emp.tailboom.tailLoad(emp.tailboom, emp.htail, fs)
-        self.vbend = emp.tailboom.tailLoad(emp.tailboom, emp.vtail, fs)
+        self.hbend = emp.tailboom.tailLoad(emp.tailboom, emp.htail, fs.qne)
+        self.vbend = emp.tailboom.tailLoad(emp.tailboom, emp.vtail, fs.qne)
         return [self.htperf, self.vtperf, self.tbperf, self.hbend, self.vbend]
 
 

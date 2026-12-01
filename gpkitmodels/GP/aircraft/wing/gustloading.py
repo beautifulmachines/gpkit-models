@@ -23,10 +23,10 @@ class GustL(SparLoading):
     vgust = Var("m/s", "gust velocity", value=10)
     Ww = Var("lbf", "wing weight")
 
-    def setup(self, wing, state, v, cl, point_weights=None):
+    def setup(self, wing, qne, v, cl, point_weights=None):
         # v and cl are the airspeed and wing lift coefficient of each flight condition
         self.v, self.cl = v, cl
-        return super().setup(wing, state, point_weights)
+        return super().setup(wing, qne, point_weights)
 
     def return_cosm1(self, c):
         "1 - cos(eta*pi/2) outboard of the root, where the gust shape is nonzero"

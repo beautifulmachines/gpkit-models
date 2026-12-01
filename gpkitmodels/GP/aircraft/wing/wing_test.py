@@ -27,9 +27,9 @@ def wing_test():
     W.substitutions[W.planform.tau] = 0.115
     fs = FlightState()
     perf = W.flight_model(W, fs)
-    loading = [W.spar.loading(W, fs)]
+    loading = [W.spar.loading(W, fs.qne)]
     loading[0].substitutions["W"] = 100
-    loading.append(W.spar.gustloading(W, fs, fs.V, perf.CL))
+    loading.append(W.spar.gustloading(W, fs.qne, fs.V, perf.CL))
     loading[1].substitutions["W"] = 100
 
     m = Model(
@@ -58,9 +58,9 @@ def box_spar():
     W.substitutions[W.planform.tau] = 0.115
     fs = FlightState()
     perf = W.flight_model(W, fs)
-    loading = [W.spar.loading(W, fs)]
+    loading = [W.spar.loading(W, fs.qne)]
     loading[0].substitutions["W"] = 100
-    loading.append(W.spar.gustloading(W, fs, fs.V, perf.CL))
+    loading.append(W.spar.gustloading(W, fs.qne, fs.V, perf.CL))
     loading[1].substitutions["W"] = 100
 
     m = Model(
@@ -87,7 +87,7 @@ def gust_envelope():
     with Vectorize(2):
         fs = FlightState()
         perf = W.flight_model(W, fs)
-    gust = W.spar.gustloading(W, fs, fs.V, perf.CL)
+    gust = W.spar.gustloading(W, fs.qne, fs.V, perf.CL)
     gust.substitutions["W"] = 100
 
     m = Model(

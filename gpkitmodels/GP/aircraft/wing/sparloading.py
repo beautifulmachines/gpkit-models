@@ -30,9 +30,11 @@ class SparLoading(BeamLoading):
         with SignomialsEnabled():
             return {i: -self.n * W for i, W in point_weights.items()}
 
-    def setup(self, wing, state, point_weights=None):
+    def setup(self, wing, qne, point_weights=None):
         # point_weights maps a station to a weight hanging from the spar there,
         # such as a pod; this case's load factor turns it into relief.
+        # qne, the never-exceed dynamic pressure, sets the pitching moment that
+        # twists the spar.
         self.wing = wing
         spar = wing.spar
         b = self.b = wing.planform.b
@@ -54,7 +56,7 @@ class SparLoading(BeamLoading):
                 N, "T", "N*m", "torque just outboard", value={-1: 0}
             )
             phi = self.phi = VectorVariable(N, "phi", "-", "twist angle", value={0: 0})
-            qne = self.qne = state.qne
+            self.qne = qne
             G, J, dx = spar.shearMaterial.G, spar.J, spar.dx
             pitching = wing.planform.CM * wing.planform.cave**2 * qne * dx
             constraints += [
