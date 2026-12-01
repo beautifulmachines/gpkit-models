@@ -5,7 +5,7 @@ import os
 import numpy as np
 import pandas as pd
 from adce.admath import cos
-from gpkit import Var, VectorVariable
+from gpkit import Model, Var, VectorVariable
 from numpy import array, pi
 
 from gpkitmodels.tools.fit_constraintset import FitCS
@@ -21,12 +21,14 @@ class GustL(SparLoading):
     """
 
     vgust = Var("m/s", "gust velocity", value=10)
-    Ww = Var("lbf", "wing weight")
 
-    def setup(self, wing, qne, v, cl, point_weights=None):
-        # v and cl are the airspeed and wing lift coefficient of each flight condition
-        self.v, self.cl = v, cl
-        return super().setup(wing, qne, point_weights)
+    def setup(self, wing, qne, W, states, point_weights=None):
+        # the flight conditions to size over, one or a list; each gives its V and rho
+        states = [states] if isinstance(states, Model) else states
+        self.v = np.hstack([np.ravel(s.V) for s in states])
+        rho = np.hstack([np.ravel(s.rho) for s in states])
+        self.qdyn = 0.5 * rho * self.v**2
+        return super().setup(wing, qne, W, point_weights)
 
     def return_cosm1(self, c):
         "1 - cos(eta*pi/2) outboard of the root, where the gust shape is nonzero"
@@ -43,14 +45,15 @@ class GustL(SparLoading):
             N - 1, "cosminus1", "-", "1 minus cosine factor", value=self.return_cosm1
         )
         g = self.g = VectorVariable(
-            N, "g", "-", "worst gust angle over lift coefficient", value={0: 0}
+            N, "g", "Pa", "worst gust angle times dynamic pressure", value={0: 0}
         )
         path = os.path.dirname(os.path.abspath(__file__))
         df = pd.read_csv(path + os.sep + "arctan_fit.csv").to_dict(orient="records")[0]
-        gust = 1 + 2 * pi * g * (1 + self.Ww / self.W)
+        S = self.wing.planform.S
         return [
             # fit for arctan from 0 to 1, RMS = 0.044
             FitCS(df, agust, [cosminus1[:, None] * self.vgust / self.v]),
-            g[1:, None] >= agust / self.cl,
-            self.q >= self.W * self.n / self.b * self.cbar * gust,
+            g[1:, None] >= agust * self.qdyn,
+            # the gust adds lift 2*pi*agust*qdyn per unit area, on top of carrying W
+            self.q >= self.n / self.b * self.cbar * (self.W + 2 * pi * S * g),
         ]

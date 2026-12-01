@@ -1,7 +1,7 @@
 "wing test"
 
 import pytest
-from gpkit import Model, Var, Vectorize
+from gpkit import Model, Var, Variable, Vectorize
 
 from gpkitmodels.GP.aircraft.wing.boxspar import BoxSpar
 from gpkitmodels.GP.aircraft.wing.wing import Wing
@@ -27,16 +27,14 @@ def wing_test():
     W.substitutions[W.planform.tau] = 0.115
     fs = FlightState()
     perf = W.flight_model(W, fs)
-    loading = [W.spar.loading(W, fs.qne)]
-    loading[0].substitutions["W"] = 100
-    loading.append(W.spar.gustloading(W, fs.qne, fs.V, perf.CL))
-    loading[1].substitutions["W"] = 100
+    Wload = Variable("W_{load}", "lbf", "weight the wing carries", value=100)
+    loading = [W.spar.loading(W, fs.qne, Wload)]
+    loading.append(W.spar.gustloading(W, fs.qne, Wload, fs))
 
     m = Model(
         perf.Cd,
         [
-            loading[1].Ww == W.W,
-            loading[1].Ww <= 0.5 * fs.rho * fs.V**2 * perf.CL * W.planform.S,
+            Wload + W.W <= 0.5 * fs.rho * fs.V**2 * perf.CL * W.planform.S,
             W,
             fs,
             perf,
@@ -44,7 +42,7 @@ def wing_test():
         ],
     )
     sol = m.solve(verbosity=0)
-    assert sol.cost == pytest.approx(0.0072948, rel=1e-2)
+    assert sol.cost == pytest.approx(0.0076169, rel=1e-2)
 
 
 def box_spar():
@@ -58,16 +56,14 @@ def box_spar():
     W.substitutions[W.planform.tau] = 0.115
     fs = FlightState()
     perf = W.flight_model(W, fs)
-    loading = [W.spar.loading(W, fs.qne)]
-    loading[0].substitutions["W"] = 100
-    loading.append(W.spar.gustloading(W, fs.qne, fs.V, perf.CL))
-    loading[1].substitutions["W"] = 100
+    Wload = Variable("W_{load}", "lbf", "weight the wing carries", value=100)
+    loading = [W.spar.loading(W, fs.qne, Wload)]
+    loading.append(W.spar.gustloading(W, fs.qne, Wload, fs))
 
     m = Model(
         perf.Cd,
         [
-            loading[1].Ww == W.W,
-            loading[1].Ww <= fs.qne * perf.CL * W.planform.S,
+            Wload + W.W <= 0.5 * fs.rho * fs.V**2 * perf.CL * W.planform.S,
             W,
             fs,
             perf,
@@ -75,7 +71,7 @@ def box_spar():
         ],
     )
     sol = m.solve(verbosity=0)
-    assert sol.cost == pytest.approx(0.0073601, rel=1e-2)
+    assert sol.cost == pytest.approx(0.0076703, rel=1e-2)
 
 
 def gust_envelope():
@@ -87,14 +83,13 @@ def gust_envelope():
     with Vectorize(2):
         fs = FlightState()
         perf = W.flight_model(W, fs)
-    gust = W.spar.gustloading(W, fs.qne, fs.V, perf.CL)
-    gust.substitutions["W"] = 100
+    Wload = Variable("W_{load}", "lbf", "weight the wing carries", value=100)
+    gust = W.spar.gustloading(W, fs.qne, Wload, fs)
 
     m = Model(
         perf.Cd.prod(),
         [
-            gust.Ww == W.W,
-            gust.Ww == 0.5 * fs.rho * fs.V**2 * perf.CL * W.planform.S,
+            Wload + W.W <= 0.5 * fs.rho * fs.V**2 * perf.CL * W.planform.S,
             W,
             fs,
             perf,
@@ -103,9 +98,12 @@ def gust_envelope():
     )
     m.substitutions[fs.V] = [50, 30]
     sol = m.solve(verbosity=0)
-    ratio = (sol[gust.agust] / sol[perf.CL]).magnitude
-    assert sol[gust.g][1:] == pytest.approx(ratio.max(axis=1), rel=1e-6)
-    assert (ratio[:, 0] > ratio[:, 1]).all()
+    qdyn = (0.5 * sol[fs.rho] * sol[fs.V] ** 2).to("Pa").magnitude
+    gusts = sol[gust.agust].magnitude * qdyn
+    assert sol[gust.g][1:].to("Pa").magnitude == pytest.approx(
+        gusts.max(axis=1), rel=1e-6
+    )
+    assert (gusts[:, 0] > gusts[:, 1]).all()
 
 
 def wing_aero_vectorized():

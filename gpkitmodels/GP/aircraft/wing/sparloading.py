@@ -15,7 +15,6 @@ class SparLoading(BeamLoading):
     Nmax = Var("-", "max loading", value=5)
     Nsafety = Var("-", "factor of safety", value=1.5)
     kappa = Var("-", "max tip deflection ratio", value=0.2)
-    W = Var("lbf", "loading weight")
     n = Var("-", "load factor")
     twmax = Var("-", "max tip twist", value=15.0 * pi / 180)
 
@@ -30,12 +29,15 @@ class SparLoading(BeamLoading):
         with SignomialsEnabled():
             return {i: -self.n * W for i, W in point_weights.items()}
 
-    def setup(self, wing, qne, point_weights=None):
+    def setup(self, wing, qne, W, point_weights=None):
         # point_weights maps a station to a weight hanging from the spar there,
         # such as a pod; this case's load factor turns it into relief.
         # qne, the never-exceed dynamic pressure, sets the pitching moment that
         # twists the spar.
+        # W is the weight the wing's lift carries in this case; the caller picks it,
+        # since a case may fly heavier or lighter than another.
         self.wing = wing
+        self.W = W
         spar = wing.spar
         b = self.b = wing.planform.b
         self.cbar = wing.planform.cbar
