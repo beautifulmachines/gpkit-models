@@ -1,7 +1,7 @@
 "wing.py"
 
 import numpy as np
-from gpkit import SignomialsEnabled, Var
+from gpkit import SignomialsEnabled, Var, guess
 
 from gpkitmodels.GP.aircraft.wing.wing import Wing as WingGP
 
@@ -17,6 +17,9 @@ class Wing(WingGP):
     def setup(self, N=5):
         self.wing = WingGP.setup(self, N=N)
         with SignomialsEnabled():
-            constraints = [self.mw * (1 + 2 / self.planform.AR) >= 2 * np.pi]
+            # first guess: no credit for finite-wing effects, so the first GP
+            # uses the infinite-wing lift slope, 2*pi
+            mw, AR = self.mw, self.planform.AR
+            constraints = [guess({mw: 1, 2 * mw / AR: 0}) >= 2 * np.pi]
 
         return self.wing, constraints
