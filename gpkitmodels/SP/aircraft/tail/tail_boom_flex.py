@@ -1,7 +1,6 @@
 "tail boom flexibility"
 
-from gpkit import Model, SignomialsEnabled, Var, guess
-from numpy import pi
+from gpkit import Model, SignomialsEnabled, Var, guess, pi
 
 
 class TailBoomFlexibility(Model):
