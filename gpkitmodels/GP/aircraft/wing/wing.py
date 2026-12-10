@@ -32,7 +32,7 @@ class Planform(Model):
 
     def return_c(self, c):
         "return normalized chord distribution"
-        lam = float(c[self.lam])
+        lam = c[self.lam]
         eta = c[self.eta]
         return np.array([2.0 / (1 + lam) * (1 + (lam - 1) * e) for e in eta])
 

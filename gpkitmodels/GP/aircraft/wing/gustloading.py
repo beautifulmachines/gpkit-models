@@ -4,9 +4,8 @@ import os
 
 import numpy as np
 import pandas as pd
-from adce.admath import cos
 from gpkit import Model, Var, VectorVariable
-from numpy import array, pi
+from numpy import array, cos, pi
 
 from gpkitmodels.tools.fit_constraintset import FitCS
 
