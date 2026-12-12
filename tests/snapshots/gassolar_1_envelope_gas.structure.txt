@@ -15,6 +15,11 @@
   cons  z ≥ BSFC⋅g⋅P⋅t_end/W
   cons  W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W ≥ W_zf + W_fuel
+[state]
+  free  V
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
 [wing]
   free  S
   free  wing.W
@@ -26,14 +31,9 @@
 [flight]
   free  P
   free  D
-  free  V
+  free  V  [state]
   fixed eta_prop
   cons  P ≥ D⋅V/eta_prop
-[flight.state]
-  free  V
-  fixed rho
-  fixed V_wind
-  cons  V ≥ V_wind
 [flight.aero]
   free  D
   free  W

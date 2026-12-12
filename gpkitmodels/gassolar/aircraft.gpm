@@ -15,8 +15,9 @@ model Gas "A gas-powered aircraft that loiters for a required time."
   m_pay = 10 [lb] "payload mass"
   f_rest = 0.2 "structure outside the wing, as a fraction of takeoff weight"
   t_end = 7 [day] "required endurance"
-  wing = Wing(W_ac = W)
-  flight = flights.Flight(wing = wing, W = W)
+  state = flights.FlightState()
+  wing = Wing(W_ac = W, state = state)
+  flight = flights.Flight(wing = wing, W = W, state = state)
   powerplant = Powerplant(wing = wing, W_ac = W, flight = flight, W_fuel = W_fuel)
 
   zero_fuel: W_zf >= m_pay*flights.g + f_rest*W + wing.W + powerplant.W
@@ -40,8 +41,9 @@ model Solar "A solar-electric aircraft that stores a day's surplus to fly throug
   E_sun = 6 [kW*hr/m^2] "solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice"
   t_day = 10.4 [hr] "daylight, 25 deg N at the December solstice"
   computed t_night = 24 [hr] - t_day
-  wing = Wing(W_ac = W)
-  flight = flights.Flight(wing = wing, W = W)
+  state = flights.FlightState()
+  wing = Wing(W_ac = W, state = state)
+  flight = flights.Flight(wing = wing, W = W, state = state)
   powerplant = Powerplant(wing = wing, W_ac = W, flight = flight)
 
   weights: W >= m_pay*flights.g + f_rest*W + wing.W + rho_solar*flights.g*S_cells + E_batt*flights.g/h_batt + powerplant.W

@@ -75,16 +75,16 @@ flight.aero
 ...constants
 L_D : 25          (-1.662) lift-to-drag ratio
 
-flight.state
-     V : 30  [kn]             airspeed
-...constants
-V_wind : 30  [kn]    (+1.662) wind speed to hold station against
-   rho : 0.4 [kg/m³] (0)      air density at altitude
-
 powerplant
 ...constants
 eta : 0.9       (-1.662) motor and controller efficiency
   W : 0   [lbf] (0)      motor and controller weight, not modeled
+
+state
+     V : 30  [kn]             airspeed
+...constants
+V_wind : 30  [kn]    (+1.662) wind speed to hold station against
+   rho : 0.4 [kg/m³] (0)      air density at altitude
 
 wing
      S : 3.806 [m²]                wing area

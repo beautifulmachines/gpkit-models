@@ -14,9 +14,9 @@ model FlightState "Steady flight at altitude, holding station in a wind."
 model Flight "Steady, level flight holding station: the shaft power to overcome drag."
   uses wing "the wing"
   uses W [lbf] "weight in flight"
+  uses state "the flight condition"
   P [hp] "shaft power"
   eta_prop = 0.75 "propeller efficiency"
-  state = FlightState()
   aero = wing.Aero(wing = wing, state = state, W = W)
 
   power: P >= aero.D*state.V/eta_prop

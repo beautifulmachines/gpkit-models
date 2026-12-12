@@ -21,6 +21,11 @@
   cons  eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
   cons  E_batt ≥ P⋅t_night/eta
   cons  S_cells ≤ S
+[state]
+  free  V
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
 [wing]
   free  S
   free  wing.W
@@ -32,14 +37,9 @@
 [flight]
   free  P
   free  D
-  free  V
+  free  V  [state]
   fixed eta_prop
   cons  P ≥ D⋅V/eta_prop
-[flight.state]
-  free  V
-  fixed rho
-  fixed V_wind
-  cons  V ≥ V_wind
 [flight.aero]
   free  D
   free  W

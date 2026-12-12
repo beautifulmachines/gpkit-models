@@ -25,6 +25,7 @@ model PistonPowerplant "A piston engine sized to climb, burning more fuel per un
   loiter = EngineAtThrottle(engine = engine, P = flight.P, BSFC = BSFC)
 
   sizing: engine.P_max >= climb.P
+  loiter_power: engine.P_max >= flight.P
   weight: W >= engine.W + tank.W
 
 
@@ -73,6 +74,7 @@ model ElectricPowerplant "An electric motor and controller, sized to climb."
   eta = motor.eta
 
   sizing: motor.P_max >= climb.P
+  loiter_power: motor.P_max >= flight.P
 
 
 model Motor "An electric motor and its controller, sized by maximum shaft power."

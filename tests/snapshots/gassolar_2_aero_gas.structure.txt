@@ -15,6 +15,11 @@
   cons  z ≥ BSFC⋅g⋅P⋅t_end/W
   cons  W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W ≥ W_zf + W_fuel
+[state]
+  free  V
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
 [wing]
   free  S
   free  W
@@ -36,28 +41,23 @@
 [flight]
   free  P
   free  D
-  free  V
+  free  V  [state]
   fixed eta_prop
   cons  P ≥ D⋅V/eta_prop
-[flight.state]
-  free  V
-  fixed rho
-  fixed V_wind
-  cons  V ≥ V_wind
 [flight.aero]
   free  C_D
   free  C_L
   free  D
   free  c_d
   free  S  [wing]
-  free  V  [flight.state]
+  free  V  [state]
   free  W
   fixed CDA_0
   fixed mu
   fixed AR  [wing]
   fixed C_Lmax
   fixed e  [wing]
-  fixed rho  [flight.state]
+  fixed rho  [state]
   cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -66,11 +66,11 @@
   free  c_d
   free  C_L  [flight.aero]
   free  S  [wing]
-  free  V  [flight.state]
+  free  V  [state]
   fixed C_Lmax
   fixed AR  [wing]
   fixed mu  [flight.aero]
-  fixed rho  [flight.state]
+  fixed rho  [state]
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06

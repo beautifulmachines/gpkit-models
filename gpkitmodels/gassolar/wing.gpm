@@ -7,6 +7,7 @@ import "aero.gpm" as aero
 model SimpleWing "A wing sized by a chosen wing loading, with a weight that is a fraction of the aircraft's."
   param Aero = aero.FixedLDAero
   uses W_ac [lbf] "aircraft weight"
+  uses state "the fastest flight condition, for load cases"
   S [m^2] "wing area"
   W [lbf] "wing weight"
   W_S = 1 [lbf/ft^2] "wing loading"
@@ -21,6 +22,7 @@ model Wing "A wing: its planform, an airfoil, its skin and ribs, and a spar."
   param Skin = Skin
   param Spar = Spar
   uses W_ac [lbf] "aircraft weight"
+  uses state "the fastest flight condition, for load cases"
   S [m^2] "wing area"
   AR [-] "aspect ratio"
   W [lbf] "wing weight"
@@ -30,7 +32,7 @@ model Wing "A wing: its planform, an airfoil, its skin and ribs, and a spar."
   h = airfoil.tau*c
   airfoil = Airfoil()
   skin = Skin(S = S)
-  spar = Spar(b = b, h = h, S = S, W_ac = W_ac)
+  spar = Spar(b = b, h = h, S = S, W_ac = W_ac, state = state)
 
   weight: W >= skin.W + spar.W
 
@@ -53,6 +55,7 @@ model LumpedSpar "A spar whose weight isn't modeled separately."
   uses h [m] "spar depth"
   uses S [m^2] "wing area"
   uses W_ac [lbf] "aircraft weight"
+  uses state "the fastest flight condition"
   W = 0 [lbf] "spar weight, not modeled separately"
 
 
@@ -61,10 +64,11 @@ model Spar "A spar of carbon caps, sized for a maneuver and a gust."
   uses h [m] "spar depth"
   uses S [m^2] "wing area"
   uses W_ac [lbf] "aircraft weight"
+  uses state "the fastest flight condition, where a gust is met"
   caps = SparCaps(b = b)
   W = caps.W
   maneuver = ManeuverCase(caps = caps, b = b, h = h, W = W_ac)
-  gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac)
+  gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac, state = state)
 
 
 model SparCaps "Carbon spar caps that taper with the bending moment of a uniform lift."
@@ -88,18 +92,18 @@ model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular pl
   SF = 1.5 "safety factor from limit to ultimate load"
   f_tip = 0.2 "allowable tip deflection, as a fraction of semi-span"
 
-  strength: caps.A >= SF*N*W*b/(8*caps.sigma*h)
+  # The root moment N*W*b/8 is carried as a couple between the two caps, each of area A/2.
+  strength: caps.A >= SF*N*W*b/(4*caps.sigma*h)
   # The caps taper with the bending moment, so curvature is the same along the span and the tip
   # deflection is M*L^2/(2*E*I) at the root.
   stiffness: caps.A >= N*W*b^2/(8*caps.E*h^2*f_tip)
 
 
-model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust at the fastest speed the aircraft flies."
+model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust while holding station, the fastest the aircraft flies."
   uses S [m^2] "wing area"
+  uses state "the flight condition the gust is met in"
   override N [-] "limit load factor from the gust"
   U_gust = 5 [m/s] "design vertical gust velocity"
-  V = 50 [knot] "airspeed the gust is met at"
-  rho = 0.4 [kg/m^3] "air density"
   a = 2*pi "lift curve slope per radian, thin-airfoil value, an upper bound"
 
-  gust: N >= 1 + 0.5*rho*V*a*U_gust*S/W
+  gust: N >= 1 + 0.5*state.rho*state.V*a*U_gust*S/W

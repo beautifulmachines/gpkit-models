@@ -83,16 +83,16 @@ flight.aero.section
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
 
-flight.state
-     V : 30  [kn]              airspeed
-...constants
-   rho : 0.4 [kg/m³] (-0.4766) air density at altitude
-V_wind : 30  [kn]    (+0.1472) wind speed to hold station against
-
 powerplant
 ...constants
 eta : 0.9       (-0.9236) motor and controller efficiency
   W : 0   [lbf] (0)       motor and controller weight, not modeled
+
+state
+     V : 30  [kn]              airspeed
+...constants
+   rho : 0.4 [kg/m³] (-0.4766) air density at altitude
+V_wind : 30  [kn]    (+0.1472) wind speed to hold station against
 
 wing
  S : 3.72  [m²]            wing area
