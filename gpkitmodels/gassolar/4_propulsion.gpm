@@ -1,0 +1,17 @@
+# Level 4: propulsion. The engine or motor has weight and is sized to climb; the engine burns
+# more fuel per unit of power when small and when throttled back; the fuel tank has weight.
+
+import "aircraft.gpm" as aircraft
+import "propulsion.gpm" as propulsion
+import "wing.gpm" as wings
+
+
+problem aircraft.Gas
+  minimize W
+  Wing = wings.Wing
+  Powerplant = propulsion.PistonPowerplant
+
+problem aircraft.Solar
+  minimize W
+  Wing = wings.Wing
+  Powerplant = propulsion.ElectricPowerplant

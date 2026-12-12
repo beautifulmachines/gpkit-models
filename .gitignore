@@ -39,3 +39,6 @@ uv.toml
 *.generated.tex
 *.md.py
 *.tex.md
+
+# Plots written beside the scripts that make them
+gpkitmodels/gassolar/wind.png

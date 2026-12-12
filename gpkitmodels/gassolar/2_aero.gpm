@@ -1,0 +1,21 @@
+# Level 2: aerodynamics. A drag polar replaces the fixed lift-to-drag ratio: profile drag that
+# depends on lift coefficient and Reynolds number, drag outside the wing, and induced drag. Wing
+# area is sized against a skin mass per area that also covers the spar; aspect ratio is chosen.
+
+import "aircraft.gpm" as aircraft
+import "wing.gpm" as wings
+
+
+problem aircraft.Gas
+  minimize W
+  Wing = wings.Wing
+  wing.Spar = wings.LumpedSpar
+  wing.AR = 20
+  wing.skin.rho_A = 0.8 [kg/m^2]
+
+problem aircraft.Solar
+  minimize W
+  Wing = wings.Wing
+  wing.Spar = wings.LumpedSpar
+  wing.AR = 20
+  wing.skin.rho_A = 0.8 [kg/m^2]

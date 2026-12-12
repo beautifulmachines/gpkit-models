@@ -1,0 +1,142 @@
+
+           ┃┓           ┓           ┓
+           ┃┃           ┃           ┃
+           ┃┃           ┃           ┃
+           ┃┃           ┃           ┣╸g⋅m_pay
+           ┃┃           ┃           ┃ (98.1m⋅lb/s², fixed)
+           ┃┃           ┃           ┛
+           ┃┃           ┣╸W_zf      ┓
+           ┃┃           ┃ (22.3lbf) ┃
+           ┃┃           ┃           ┣╸f_rest
+      Cost╺┫┃           ┃           ┛ (0.2, fixed)
+ (33.7lbf) ┃┣╸W         ┃           ┓
+           ┃┃ (33.7lbf) ┃           ┣╸wing.W╶⎨
+           ┃┃           ┛           ┛ (5.55lbf)
+           ┃┃           ┓           ┓      ┓
+           ┃┃           ┃           ┃      ┣╸g⋅m_pay
+           ┃┃           ┃           ┃      ┛
+           ┃┃           ┣╸W_fuel    ┣╸W_zf ┣╸f_rest
+           ┃┃           ┃ (11.4lbf) ┃      ┛
+           ┃┃           ┃           ┃      ┣╸wing.W /
+           ┃┛           ┛           ┛      ┛        /
+
+
+
+       ┃┓
+       ┃┣╸W ≥ W_zf + W_fuel
+       ┃┛
+       ┃┓
+       ┃┣╸W_zf ≥ m_pay⋅g + f_rest⋅W + wing.W + powerplant.W
+       ┃┛
+       ┃┣╸W ≤ 0.5⋅state.rho⋅state.V²⋅C_L⋅S
+ Model╺┫┛
+       ┃┣╸C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
+       ┃┣╸D ≥ 0.5⋅state.rho⋅state.V²⋅C_D⋅S
+       ┃┣╸P ≥ D⋅state.V/eta_prop
+       ┃┣╸z ≥ BSFC⋅g⋅P⋅t_end/W
+       ┃┣╸W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
+       ┃┣╸wing.W ≥ skin.W + caps.W
+       ┃┣╸skin.W ≥ rho_A⋅g⋅S
+       ┃┣╸[5 terms]
+
+
+Optimal Cost
+------------
+W : 33.68 [lbf]
+
+Solution
+--------
+     W : 33.68  [lbf]            takeoff weight
+W_fuel : 11.39  [lbf]            fuel weight
+  W_zf : 22.29  [lbf]            zero-fuel weight
+     z : 0.4128                  Breguet endurance exponent, log of takeoff over zero-fuel weight
+...constants
+     g : 9.81   [m/s²] (+2.132)  gravitational acceleration
+ m_pay : 10     [lb]   (+0.8615) payload mass
+ t_end : 7      [d]    (+0.7918) required endurance
+f_rest : 0.2           (+0.5801) structure outside the wing, as a fraction of takeoff weight
+
+flight
+       P : 0.1379 [hp]           shaft power
+...constants
+eta_prop : 0.75        (-0.7918) propeller efficiency
+
+flight.aero
+  C_D : 0.0322                     drag coefficient
+  C_L : 0.9686                     lift coefficient
+    D : 1.12    [lbf]              drag
+...constants
+   mu : 1.5e-05 [kg/m/s] (+0.1609) dynamic viscosity of air at altitude
+CDA_0 : 0.16    [ft²]    (+0.1133) drag area of the fuselage, booms and tail, until they are modeled
+
+flight.aero.section
+   c_d : 0.01308       profile drag coefficient
+...constants
+C_Lmax : 1.4      (~0) maximum lift coefficient
+
+flight.state
+     V : 30.1 [kn]                 airspeed
+...constants
+   rho : 0.4  [kg/m³] (-0.4759)    air density at altitude
+V_wind : 30   [kn]    (+0.0008601) wind speed to hold station against
+
+powerplant
+...constants
+BSFC : 0.6 [lb/hp/h] (+0.7918) brake specific fuel consumption
+   W : 0   [lbf]     (0)       engine and tank weight, not modeled
+
+wing
+AR : 22.87                 aspect ratio
+ S : 3.226 [m²]            wing area
+ W : 5.552 [lbf]           wing weight
+...constants
+ e : 0.9         (-0.3568) span efficiency
+
+wing.airfoil
+...constants
+tau : 0.12  (-0.2211) thickness-to-chord ratio
+
+wing.skin
+    W : 4.269 [lbf]             skin and rib weight
+...constants
+rho_A : 0.6   [kg/m²] (+0.3677) skin and rib mass per area
+
+wing.spar.caps
+    A : 0.000127 [m²]              cap area at the root, both caps
+    W : 1.283    [lbf]             cap weight
+...constants
+  rho : 1600     [kg/m³] (+0.1105) density
+    E : 120      [GPa]   (-0.1105) modulus, carbon fiber
+sigma : 500      [MPa]   (~0)      allowable stress, carbon fiber
+
+wing.spar.gust
+     N : 4.48                    limit load factor from the gust
+...constants
+ f_tip : 0.2          (-0.1105)  allowable tip deflection, as a fraction of semi-span
+U_gust : 5    [m/s]   (+0.08586) design vertical gust velocity
+     V : 50   [kn]    (+0.08586) airspeed the gust is met at
+   rho : 0.4  [kg/m³] (+0.08586) air density
+    SF : 1.5          (~0)       safety factor from limit to ultimate load
+
+wing.spar.maneuver
+...constants
+    N : 2.5  (~0) limit load factor
+f_tip : 0.2  (~0) allowable tip deflection, as a fraction of semi-span
+   SF : 1.5  (~0) safety factor from limit to ultimate load
+
+Most Sensitive Constraints
+--------------------------
++1.92   : W ≥ W_zf + W_fuel
++1.92   : W_zf ≥ m_pay⋅g + f_rest⋅W + W + W
++1.107  : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
++0.7918 : C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
++0.7918 : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
++0.7918 : P ≥ D⋅V/eta_prop
++0.7918 : z ≥ BSFC⋅g⋅P⋅t_end/W
++0.6492 : W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
++0.4782 : W ≥ W + W
++0.3677 : W ≥ rho_A⋅g⋅S
++0.3218 : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
++0.1105 : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
++0.1105 : N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
++0.1105 : A ≥ 0.125⋅W⋅AR²⋅N/tau²/E/f_tip

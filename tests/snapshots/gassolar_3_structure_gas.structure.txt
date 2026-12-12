@@ -1,0 +1,117 @@
+[Gas]
+  free  W
+  free  W_fuel
+  free  W_zf
+  free  z
+  free  P
+  free  wing.W
+  fixed f_rest
+  fixed m_pay
+  fixed t_end
+  fixed BSFC
+  fixed g
+  fixed powerplant.W
+  cons  W_zf ≥ m_pay⋅g + f_rest⋅W + wing.W + powerplant.W
+  cons  z ≥ BSFC⋅g⋅P⋅t_end/W
+  cons  W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
+  cons  W ≥ W_zf + W_fuel
+[wing]
+  free  AR
+  free  S
+  free  W
+  free  skin.W
+  free  caps.W
+  fixed e
+  cons  W ≥ skin.W + caps.W
+[wing.airfoil]
+  fixed tau
+[wing.skin]
+  free  W
+  free  S  [wing]
+  fixed rho_A
+  fixed g
+  cons  W ≥ rho_A⋅g⋅S
+[wing.spar]
+[wing.spar.caps]
+  free  A
+  free  W
+  free  AR  [wing]
+  free  S  [wing]
+  fixed E
+  fixed rho
+  fixed sigma
+  fixed g
+  cons  W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
+[wing.spar.maneuver]
+  free  A  [wing.spar.caps]
+  free  AR  [wing]
+  free  W
+  fixed f_tip
+  fixed N
+  fixed SF
+  fixed E  [wing.spar.caps]
+  fixed sigma  [wing.spar.caps]
+  fixed tau  [wing.airfoil]
+  cons  A ≥ 0.125⋅W⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W⋅AR²⋅N/tau²/E/f_tip
+[wing.spar.gust]
+  free  N
+  free  A  [wing.spar.caps]
+  free  AR  [wing]
+  free  S  [wing]
+  free  W
+  fixed f_tip
+  fixed rho
+  fixed SF
+  fixed U_gust
+  fixed V
+  fixed E  [wing.spar.caps]
+  fixed sigma  [wing.spar.caps]
+  fixed tau  [wing.airfoil]
+  cons  A ≥ 0.125⋅W⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W⋅AR²⋅N/tau²/E/f_tip
+  cons  N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
+[flight]
+  free  P
+  free  D
+  free  V
+  fixed eta_prop
+  cons  P ≥ D⋅V/eta_prop
+[flight.state]
+  free  V
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
+[flight.aero]
+  free  C_D
+  free  C_L
+  free  D
+  free  AR  [wing]
+  free  c_d
+  free  S  [wing]
+  free  V  [flight.state]
+  free  W
+  fixed CDA_0
+  fixed mu
+  fixed C_Lmax
+  fixed e  [wing]
+  fixed rho  [flight.state]
+  cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
+  cons  C_L ≤ C_Lmax
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
+[flight.aero.section]
+  free  c_d
+  free  AR  [wing]
+  free  C_L  [flight.aero]
+  free  S  [wing]
+  free  V  [flight.state]
+  fixed C_Lmax
+  fixed mu  [flight.aero]
+  fixed rho  [flight.state]
+  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+[powerplant]
+  fixed BSFC
+  fixed W

@@ -1,0 +1,50 @@
+# The two aircraft. Each level of detail chooses their wing and powerplant.
+
+import "flight.gpm" as flights
+import "wing.gpm" as wings
+import "propulsion.gpm" as propulsion
+
+
+model Gas "A gas-powered aircraft that loiters for a required time."
+  param Wing = wings.SimpleWing
+  param Powerplant = propulsion.FixedBSFC
+  W [lbf] "takeoff weight"
+  W_zf [lbf] "zero-fuel weight"
+  W_fuel [lbf] "fuel weight"
+  z [-] "Breguet endurance exponent, log of takeoff over zero-fuel weight"
+  m_pay = 10 [lb] "payload mass"
+  f_rest = 0.2 "structure outside the wing, as a fraction of takeoff weight"
+  t_end = 7 [day] "required endurance"
+  wing = Wing(W_ac = W)
+  flight = flights.Flight(wing = wing, W = W)
+  powerplant = Powerplant(wing = wing, W_ac = W, flight = flight, W_fuel = W_fuel)
+
+  zero_fuel: W_zf >= m_pay*flights.g + f_rest*W + wing.W + powerplant.W
+  exponent: z >= powerplant.BSFC*flights.g*flight.P*t_end/W
+  fuel: W_fuel >= W_zf*(z + z^2/2 + z^3/6 + z^4/24)
+  breguet: W_zf + W_fuel <= W
+
+
+model Solar "A solar-electric aircraft that stores a day's surplus to fly through the night."
+  param Wing = wings.SimpleWing
+  param Powerplant = propulsion.FixedMotor
+  W [lbf] "weight"
+  S_cells [m^2] "solar cell area"
+  E_batt [W*hr] "battery energy"
+  m_pay = 10 [lb] "payload mass"
+  f_rest = 0.2 "structure outside the wing, as a fraction of weight"
+  eta_solar = 0.2 "solar cell efficiency"
+  rho_solar = 0.3 [kg/m^2] "solar cell mass per area"
+  h_batt = 350 [W*hr/kg] "battery specific energy"
+  eta_batt = 0.9 "battery round-trip efficiency"
+  E_sun = 6 [kW*hr/m^2] "solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice"
+  t_day = 10.4 [hr] "daylight, 25 deg N at the December solstice"
+  computed t_night = 24 [hr] - t_day
+  wing = Wing(W_ac = W)
+  flight = flights.Flight(wing = wing, W = W)
+  powerplant = Powerplant(wing = wing, W_ac = W, flight = flight)
+
+  weights: W >= m_pay*flights.g + f_rest*W + wing.W + rho_solar*flights.g*S_cells + E_batt*flights.g/h_batt + powerplant.W
+  day: eta_solar*E_sun*S_cells >= flight.P*t_day/powerplant.eta + E_batt/eta_batt
+  night: E_batt >= flight.P*t_night/powerplant.eta
+  cells_fit: S_cells <= wing.S

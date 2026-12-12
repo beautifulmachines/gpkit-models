@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from gpkit.tests.test_catalog import (
     catalog_ids,
+    catalog_params,
     load_catalog,
     run_catalog_snapshots,
     run_catalog_test,
@@ -32,7 +33,21 @@ def test_catalog_to_ir(model_entry):
     run_catalog_to_ir(model_entry)
 
 
-@pytest.mark.parametrize("model_entry", _CATALOG, ids=catalog_ids(_CATALOG))
+_NO_TOML = "TOML can't hold a computed value; gpkit-core #447 removes TOML models"
+
+
+@pytest.mark.parametrize(
+    "model_entry",
+    catalog_params(
+        _CATALOG,
+        xfail={
+            "gassolar_1_envelope_solar": _NO_TOML,
+            "gassolar_2_aero_solar": _NO_TOML,
+            "gassolar_3_structure_solar": _NO_TOML,
+            "gassolar_4_propulsion_solar": _NO_TOML,
+        },
+    ),
+)
 def test_catalog_toml_roundtrip(model_entry):
     """Each catalog entry survives to_toml -> load_toml and solves the same."""
     run_catalog_toml_roundtrip(model_entry)

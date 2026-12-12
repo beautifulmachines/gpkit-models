@@ -1,13 +1,67 @@
 # catalog.toml — model registry for gpkit-models
 #
-# Schema:
-#   module — Python import path
-#   class  — class name within that module
+# Each entry is a GPM file (`gpm`, relative to this file, and `problem` if it
+# holds several) or a Python model class (`module` and `class`, with a default()
+# classmethod). expected_cost pins the answer, in the objective's units.
 #
-# All registered models must implement default() classmethod.
 # Registration implies compliance: a model cannot appear here without a passing
 # CI test via test_catalog.py.
 #
-# Note: Most gpkit-models classes are Components or Perf models requiring
-# external pressure from a parent model and cannot be registered standalone.
-# Add entries here as top-level standalone models are developed.
+# The gas-vs-solar levels run from the simplest whole-aircraft balance to more
+# physical detail; each level is one GPM file holding both aircraft.
+
+[[models]]
+id = "gassolar_1_envelope_gas"
+name = "Gas, level 1: envelope"
+gpm = "gpkitmodels/gassolar/1_envelope.gpm"
+problem = "Gas"
+expected_cost = 38.532
+
+[[models]]
+id = "gassolar_1_envelope_solar"
+name = "Solar, level 1: envelope"
+gpm = "gpkitmodels/gassolar/1_envelope.gpm"
+problem = "Solar"
+expected_cost = 40.971
+
+[[models]]
+id = "gassolar_2_aero_gas"
+name = "Gas, level 2: aerodynamics"
+gpm = "gpkitmodels/gassolar/2_aero.gpm"
+problem = "Gas"
+expected_cost = 35.414
+
+[[models]]
+id = "gassolar_2_aero_solar"
+name = "Solar, level 2: aerodynamics"
+gpm = "gpkitmodels/gassolar/2_aero.gpm"
+problem = "Solar"
+expected_cost = 35.423
+
+[[models]]
+id = "gassolar_3_structure_gas"
+name = "Gas, level 3: wing structure"
+gpm = "gpkitmodels/gassolar/3_structure.gpm"
+problem = "Gas"
+expected_cost = 33.681
+
+[[models]]
+id = "gassolar_3_structure_solar"
+name = "Solar, level 3: wing structure"
+gpm = "gpkitmodels/gassolar/3_structure.gpm"
+problem = "Solar"
+expected_cost = 33.574
+
+[[models]]
+id = "gassolar_4_propulsion_gas"
+name = "Gas, level 4: propulsion"
+gpm = "gpkitmodels/gassolar/4_propulsion.gpm"
+problem = "Gas"
+expected_cost = 58.379
+
+[[models]]
+id = "gassolar_4_propulsion_solar"
+name = "Solar, level 4: propulsion"
+gpm = "gpkitmodels/gassolar/4_propulsion.gpm"
+problem = "Solar"
+expected_cost = 34.199
