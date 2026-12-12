@@ -1,0 +1,50 @@
+[Solar]
+  free  E_batt
+  free  S_cells
+  free  W
+  free  P
+  free  S
+  free  wing.W
+  fixed E_sun
+  fixed eta_batt
+  fixed eta_solar
+  fixed f_rest
+  fixed h_batt
+  fixed m_pay
+  fixed rho_solar
+  fixed t_day
+  fixed t_night
+  fixed eta
+  fixed g
+  fixed powerplant.W
+  cons  W ≥ m_pay⋅g + f_rest⋅W + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt + powerplant.W
+  cons  eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
+  cons  E_batt ≥ P⋅t_night/eta
+  cons  S_cells ≤ S
+[state]
+  free  V
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
+[wing]
+  free  S
+  free  wing.W
+  free  W
+  fixed f_wing
+  fixed W_S
+  cons  S = W/W_S
+  cons  wing.W ≥ f_wing⋅W
+[flight]
+  free  P
+  free  D
+  free  V  [state]
+  fixed eta_prop
+  cons  P ≥ D⋅V/eta_prop
+[flight.aero]
+  free  D
+  free  W
+  fixed L_D
+  cons  D ≥ W/L_D
+[powerplant]
+  fixed eta
+  fixed W

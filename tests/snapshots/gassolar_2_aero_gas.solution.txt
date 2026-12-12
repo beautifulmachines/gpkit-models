@@ -1,0 +1,124 @@
+
+           ┃┓           ┓           ┓
+           ┃┃           ┃           ┃
+           ┃┃           ┃           ┃
+           ┃┃           ┃           ┣╸g⋅m_pay
+           ┃┃           ┃           ┃ (98.1m⋅lb/s², fixed)
+           ┃┃           ┃           ┛
+           ┃┃           ┣╸W_zf      ┓
+           ┃┃           ┃ (23.3lbf) ┃
+           ┃┃           ┃           ┣╸f_rest
+      Cost╺┫┃           ┃           ┛ (0.2, fixed)
+ (35.4lbf) ┃┣╸W         ┃           ┓           /┓
+           ┃┃ (35.4lbf) ┃           ┣╸wing.W    /┣╸V_wind
+           ┃┃           ┛           ┛ (6.18lbf) /┛ (30kn, fixed)
+           ┃┃           ┓           ┓      ┓
+           ┃┃           ┃           ┃      ┣╸g⋅m_pay
+           ┃┃           ┃           ┃      ┛
+           ┃┃           ┣╸W_fuel    ┣╸W_zf ┣╸f_rest
+           ┃┃           ┃ (12.1lbf) ┃      ┛
+           ┃┃           ┃           ┃      ┣╸wing.W /
+           ┃┛           ┛           ┛      ┛        /
+
+
+
+       ┃┓
+       ┃┣╸W ≥ W_zf + W_fuel
+       ┃┛
+       ┃┓
+       ┃┣╸W_zf ≥ m_pay⋅g + f_rest⋅W + wing.W + powerplant.W
+       ┃┛
+       ┃┣╸W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+       ┃┛
+       ┃┣╸C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
+ Model╺┫┛
+       ┃┣╸D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
+       ┃┛
+       ┃┣╸P ≥ D⋅V/eta_prop
+       ┃┛
+       ┃┣╸z ≥ BSFC⋅g⋅P⋅t_end/W
+       ┃┛
+       ┃┣╸W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
+       ┃┣╸skin.W ≥ rho_A⋅g⋅S
+       ┃┣╸wing.W ≥ skin.W + spar.W
+       ┃┣╸c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
+
+
+Optimal Cost
+------------
+W : 35.41 [lbf]
+
+Solution
+--------
+     W : 35.41  [lbf]            takeoff weight
+W_fuel : 12.15  [lbf]            fuel weight
+  W_zf : 23.27  [lbf]            zero-fuel weight
+     z : 0.4202                  Breguet endurance exponent, log of takeoff over zero-fuel weight
+...constants
+     g : 9.81   [m/s²] (+2.124)  gravitational acceleration
+ m_pay : 10     [lb]   (+0.8186) payload mass
+ t_end : 7      [d]    (+0.7993) required endurance
+f_rest : 0.2           (+0.5796) structure outside the wing, as a fraction of takeoff weight
+
+flight
+       P : 0.1476 [hp]           shaft power
+...constants
+eta_prop : 0.75        (-0.7993) propeller efficiency
+
+flight.aero
+  C_D : 0.0319                     drag coefficient
+  C_L : 0.9411                     lift coefficient
+    D : 1.2     [lbf]              drag
+...constants
+   mu : 1.5e-05 [kg/m/s] (+0.1502) dynamic viscosity of air at altitude
+CDA_0 : 0.16    [ft²]    (+0.1063) drag area of the fuselage, booms and tail, until they are modeled
+
+flight.aero.section
+   c_d : 0.01199       profile drag coefficient
+...constants
+C_Lmax : 1.4      (~0) maximum lift coefficient
+
+powerplant
+...constants
+BSFC : 0.6 [lb/hp/h] (+0.7993) brake specific fuel consumption
+   W : 0   [lbf]     (0)       engine and tank weight, not modeled
+
+state
+     V : 30.04 [kn]                 airspeed
+...constants
+   rho : 0.4   [kg/m³] (-0.4746)    air density at altitude
+V_wind : 30    [kn]    (+0.0003889) wind speed to hold station against
+
+wing
+ S : 3.503 [m²]            wing area
+ W : 6.181 [lbf]           wing weight
+...constants
+ e : 0.9         (-0.3925) span efficiency
+AR : 20          (-0.3173) aspect ratio
+
+wing.airfoil
+...constants
+tau : 0.12  (0) thickness-to-chord ratio
+
+wing.skin
+    W : 6.181 [lbf]             skin and rib weight
+...constants
+rho_A : 0.8   [kg/m²] (+0.5057) skin and rib mass per area
+
+wing.spar
+...constants
+W : 0 [lbf] (0) spar weight, not modeled separately
+
+Most Sensitive Constraints
+--------------------------
++1.904  : W ≥ W_zf + W_fuel
++1.904  : W_zf ≥ m_pay⋅g + f_rest⋅W + W + W
++1.124  : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
++0.7993 : C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
++0.7993 : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
++0.7993 : P ≥ D⋅V/eta_prop
++0.7993 : z ≥ BSFC⋅g⋅P⋅t_end/W
++0.653  : W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
++0.5057 : W ≥ W + W
++0.5057 : W ≥ rho_A⋅g⋅S
++0.3005 : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)

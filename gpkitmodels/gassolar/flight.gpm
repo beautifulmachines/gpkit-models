@@ -1,0 +1,40 @@
+# Flight conditions: holding station in a wind, and climbing.
+
+const g = 9.81 [m/s^2] "gravitational acceleration"
+
+
+model FlightState "Steady flight at altitude, holding station in a wind."
+  V [knot] "airspeed"
+  rho = 0.4 [kg/m^3] "air density at altitude"
+  V_wind = 30 [knot] "wind speed to hold station against"
+
+  station: V >= V_wind
+
+
+model Flight "Steady, level flight holding station: the shaft power to overcome drag."
+  uses wing "the wing"
+  uses W [lbf] "weight in flight"
+  uses state "the flight condition"
+  P [hp] "shaft power"
+  eta_prop = 0.75 "propeller efficiency"
+  aero = wing.Aero(wing = wing, state = state, W = W)
+
+  power: P >= aero.D*state.V/eta_prop
+
+
+model ClimbState "Climbing flight at altitude, at an airspeed of its own."
+  V [knot] "airspeed"
+  rho = 0.4 [kg/m^3] "air density at altitude"
+
+
+model ClimbCase "Climbing at the airspeed that suits it: the shaft power to overcome drag and gain height."
+  uses wing "the wing"
+  uses W [lbf] "aircraft weight"
+  uses flight "the loiter flight, for its propeller"
+  P [hp] "shaft power to climb"
+  climb_rate = 100 [ft/min] "required rate of climb"
+  state = ClimbState()
+  aero = wing.Aero(wing = wing, state = state, W = W)
+
+  # Lift equals weight, as in level flight: the climb angle is small.
+  power: P >= (aero.D*state.V + W*climb_rate)/flight.eta_prop

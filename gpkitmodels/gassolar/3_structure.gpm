@@ -1,0 +1,14 @@
+# Level 3: wing structure. A carbon spar sized for a maneuver and a gust, strong enough at
+# ultimate load and stiff enough at limit load, so span costs weight and aspect ratio is free.
+
+import "aircraft.gpm" as aircraft
+import "wing.gpm" as wings
+
+
+problem aircraft.Gas
+  minimize W
+  Wing = wings.Wing
+
+problem aircraft.Solar
+  minimize W
+  Wing = wings.Wing

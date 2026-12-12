@@ -1,0 +1,44 @@
+[Gas]
+  free  W
+  free  W_fuel
+  free  W_zf
+  free  z
+  free  P
+  free  wing.W
+  fixed f_rest
+  fixed m_pay
+  fixed t_end
+  fixed BSFC
+  fixed g
+  fixed powerplant.W
+  cons  W_zf ≥ m_pay⋅g + f_rest⋅W + wing.W + powerplant.W
+  cons  z ≥ BSFC⋅g⋅P⋅t_end/W
+  cons  W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
+  cons  W ≥ W_zf + W_fuel
+[state]
+  free  V
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
+[wing]
+  free  S
+  free  wing.W
+  free  W
+  fixed f_wing
+  fixed W_S
+  cons  S = W/W_S
+  cons  wing.W ≥ f_wing⋅W
+[flight]
+  free  P
+  free  D
+  free  V  [state]
+  fixed eta_prop
+  cons  P ≥ D⋅V/eta_prop
+[flight.aero]
+  free  D
+  free  W
+  fixed L_D
+  cons  D ≥ W/L_D
+[powerplant]
+  fixed BSFC
+  fixed W

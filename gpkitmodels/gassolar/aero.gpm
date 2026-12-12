@@ -1,0 +1,44 @@
+# Aerodynamics: of the whole aircraft at a flight condition, and of its airfoil.
+
+
+model FixedLDAero "Drag at one lift-to-drag ratio, the same at every speed, though a real wing's falls away from its best speed."
+  uses wing "the wing"
+  uses state "the flight condition"
+  uses W [lbf] "weight in flight"
+  D [lbf] "drag"
+  L_D = 25 "lift-to-drag ratio"
+
+  drag: D >= W/L_D
+
+
+model WingAero "Lift and drag: the airfoil's profile drag, drag outside the wing, and induced drag."
+  uses wing "the wing"
+  uses state "the flight condition"
+  uses W [lbf] "weight in flight"
+  C_L [-] "lift coefficient"
+  C_D [-] "drag coefficient"
+  D [lbf] "drag"
+  CDA_0 = 0.16 [ft^2] "drag area of the fuselage, booms and tail, until they are modeled"
+  mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
+  Re = state.rho*state.V*wing.c/mu
+  section = wing.airfoil.Aero(airfoil = wing.airfoil, C_L = C_L, Re = Re)
+
+  lift: W <= 0.5*state.rho*state.V^2*C_L*wing.S
+  polar: C_D >= CDA_0/wing.S + section.c_d + C_L^2/(pi*wing.e*wing.AR)
+  stall: C_L <= section.C_Lmax
+  drag: D >= 0.5*state.rho*state.V^2*C_D*wing.S
+
+
+model LowReAero2D "The airfoil's section aerodynamics at low Reynolds number: profile drag rises toward stall and falls with Reynolds number."
+  uses airfoil "the airfoil"
+  uses C_L [-] "lift coefficient"
+  uses Re [-] "Reynolds number"
+  c_d [-] "profile drag coefficient"
+  C_Lmax = 1.4 "maximum lift coefficient"
+
+  # An illustrative fit: laminar scaling with Reynolds number, and drag that rises steeply
+  # toward stall.
+  profile: c_d >= (Re/2e5)^-0.5*(0.008 + 0.004*C_L^4)
+  loose fit_range:
+    Re >= 5e4
+    Re <= 1e6

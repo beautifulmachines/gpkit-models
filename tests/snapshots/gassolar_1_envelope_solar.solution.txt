@@ -1,0 +1,104 @@
+
+         ┃┓         ┓            ┓
+         ┃┃         ┃            ┃
+         ┃┃         ┃            ┃
+         ┃┃         ┣╸E_batt     ┣╸1/L_D
+         ┃┃         ┃ (2,267h⋅W) ┃ (0.04, fixed)
+         ┃┃         ┃            ┃
+         ┃┃         ┛            ┛
+         ┃┃         ┓
+         ┃┃         ┃
+    Cost╺┫┃         ┣╸g⋅m_pay
+ (41lbf) ┃┣╸W       ┃ (98.1m⋅lb/s², fixed)
+         ┃┃ (41lbf) ┛
+         ┃┃         ┓
+         ┃┃         ┃
+         ┃┃         ┣╸f_rest
+         ┃┃         ┛ (0.2, fixed)
+         ┃┃         ┓           ┓
+         ┃┃         ┣╸wing.W    ┣╸f_wing
+         ┃┃         ┛ (6.15lbf) ┛ (0.15, fixed)
+         ┃┛         ┣╸S_cells╶⎨
+
+
+
+       ┃┓
+       ┃┃
+       ┃┃
+       ┃┣╸W ≥ m_pay⋅g + f_rest⋅W + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h…
+       ┃┃
+       ┃┃
+       ┃┛
+       ┃┓
+       ┃┣╸D ≥ W/L_D
+ Model╺┫┛
+       ┃┓
+       ┃┣╸P ≥ D⋅V/eta_prop
+       ┃┛
+       ┃┓
+       ┃┣╸V ≥ V_wind
+       ┃┛
+       ┃┓
+       ┃┣╸E_batt ≥ P⋅t_night/eta
+       ┃┛
+       ┃┣╸wing.W ≥ f_wing⋅W
+
+
+Optimal Cost
+------------
+W : 40.97 [lbf]
+
+Solution
+--------
+   E_batt : 2267  [h⋅W]               battery energy
+  S_cells : 3.543 [m²]                solar cell area
+        W : 40.97 [lbf]               weight
+...constants
+        g : 9.81  [m/s²]    (+2.662)  gravitational acceleration
+   h_batt : 350   [h⋅W/kg]  (-1.428)  battery specific energy
+    t_day : 10.4  [h]       (-1.103)  daylight, 25 deg N at the December solstice
+    m_pay : 10    [lb]      (+1)      payload mass
+   f_rest : 0.2             (+0.8191) structure outside the wing, as a fraction of weight
+    E_sun : 6     [h⋅kW/m²] (-0.2344) solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
+eta_solar : 0.2             (-0.2344) solar cell efficiency
+rho_solar : 0.3   [kg/m²]   (+0.2344) solar cell mass per area
+ eta_batt : 0.9             (-0.1388) battery round-trip efficiency
+  t_night : 13.6  [h]       (0)
+
+flight
+       P : 0.2012 [hp]          shaft power
+...constants
+eta_prop : 0.75        (-1.662) propeller efficiency
+
+flight.aero
+  D : 1.639 [lbf]          drag
+...constants
+L_D : 25          (-1.662) lift-to-drag ratio
+
+powerplant
+...constants
+eta : 0.9       (-1.662) motor and controller efficiency
+  W : 0   [lbf] (0)      motor and controller weight, not modeled
+
+state
+     V : 30  [kn]             airspeed
+...constants
+V_wind : 30  [kn]    (+1.662) wind speed to hold station against
+   rho : 0.4 [kg/m³] (0)      air density at altitude
+
+wing
+     S : 3.806 [m²]                wing area
+     W : 6.146 [lbf]               wing weight
+...constants
+f_wing : 0.15            (+0.6144) wing weight, as a fraction of aircraft weight
+   W_S : 1     [lbf/ft²] (~0)      wing loading
+
+Most Sensitive Constraints
+--------------------------
++3.277  : W ≥ m_pay⋅g + f_rest⋅W + W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt + W
++1.662  : D ≥ W/L_D
++1.662  : P ≥ D⋅V/eta_prop
++1.662  : V ≥ V_wind
++1.567  : E_batt ≥ P⋅t_night/eta
++0.6144 : W ≥ f_wing⋅W
++0.2344 : eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
