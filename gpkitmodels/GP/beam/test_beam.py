@@ -1,8 +1,7 @@
 "tests for the beam component and its load cases"
 
-import gpkit.examples.beam
 import pytest
-from gpkit import Model, SignomialsEnabled, Variable
+from gpkit import Model, SignomialsEnabled, Variable, units
 from gpkit.constraints.set import fixed_values
 
 from gpkitmodels.GP.beam.beam import Beam, BeamLoading
@@ -14,13 +13,12 @@ def solved(beam, case, constraints=(), subs=None, sp=False):
     return m.localsolve(verbosity=0) if sp else m.solve(verbosity=0)
 
 
-def test_matches_the_gpkit_beam_example():
-    "The same discretization, so the same deflections"
-    expected = gpkit.examples.beam.Beam.default().solve(verbosity=0)["w"]
+def test_tip_deflection_is_the_exact_cantilever_value():
+    "Uniform load: w_tip = q*L^4/(8*EI), which the discretization gets exactly"
     beam = Beam(4)
     load = BeamLoading(beam)
     sol = solved(beam, load, subs={beam.L: 5, beam.EI: 1e4, load.q: 100})
-    assert sol[load.w].magnitude == pytest.approx(expected.magnitude, rel=1e-4)
+    assert sol[load.w][-1].magnitude == pytest.approx(100 * 5**4 / (8 * 1e4))
 
 
 class TwoCases(Model):
@@ -127,7 +125,7 @@ def test_a_point_load_at_the_clamped_root_changes_nothing():
 def test_a_free_relieving_weight_finds_its_bound():
     "Relief from a weight the design chooses, up to 50 N: it takes all 50"
     W = Variable("W", "N")
-    limit = [W <= 50 * gpkit.units("N")]
+    limit = [W <= 50 * units("N")]
     load, sol = point_loaded(2, relief(W), constraints=limit, sp=True)
     assert sol[load.M[0]].magnitude == pytest.approx(100 * 4**2 / 2 - 50 * 2, rel=1e-4)
 
