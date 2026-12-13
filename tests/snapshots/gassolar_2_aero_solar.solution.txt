@@ -1,19 +1,19 @@
 
-           ┃┓           ┓            /┓
-           ┃┃           ┃             ┃
-           ┃┃           ┃             ┃
+           ┃┓           ┓           ┓
+           ┃┃           ┃           ┃
+           ┃┃           ┃           ┣╸g⋅m_pay
+           ┃┃           ┃           ┃ (98.1m⋅lb/s², fixed)
+           ┃┃           ┣╸W_cent    ┛
+           ┃┃           ┃ (17.1lbf) ┓
+           ┃┃           ┃           ┃
+           ┃┃           ┃           ┣╸f_rest
+           ┃┃           ┛           ┛ (0.2, fixed)
+      Cost╺┫┃           ┓            /┓
+ (35.4lbf) ┃┣╸W         ┃             ┃
+           ┃┃ (35.4lbf) ┃             ┃
            ┃┃           ┣╸E_batt     /┣╸V_wind
            ┃┃           ┃ (1,605h⋅W)  ┃ (30kn, fixed)
            ┃┃           ┛            /┛
-           ┃┃           ┓
-           ┃┃           ┃
-           ┃┃           ┣╸g⋅m_pay
-      Cost╺┫┃           ┃ (98.1m⋅lb/s², fixed)
- (35.4lbf) ┃┣╸W         ┛
-           ┃┃ (35.4lbf) ┓
-           ┃┃           ┃
-           ┃┃           ┣╸f_rest
-           ┃┃           ┛ (0.2, fixed)
            ┃┃           ┓           /┓
            ┃┃           ┃            ┃
            ┃┃           ┣╸wing.W    /┣╸V_wind
@@ -24,10 +24,10 @@
 
        ┃┓
        ┃┃
-       ┃┣╸W ≥ m_pay⋅g + f_rest⋅W + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h…
-       ┃┃
+       ┃┣╸W ≥ W_cent + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
        ┃┛
-       ┃┓
+       ┃┣╸W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
+       ┃┛
        ┃┣╸W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
        ┃┛
        ┃┣╸C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
@@ -53,6 +53,7 @@ Solution
    E_batt : 1605  [h⋅W]                battery energy
   S_cells : 2.509 [m²]                 solar cell area
         W : 35.42 [lbf]                weight
+   W_cent : 17.09 [lbf]                weight carried at the wing's center: all but the wing and the battery and cells it holds
 ...constants
         g : 9.81  [m/s²]    (+2.223)   gravitational acceleration
    h_batt : 350   [h⋅W/kg]  (-0.7934)  battery specific energy
@@ -116,7 +117,8 @@ W : 0 [lbf] (0) spar weight, not modeled separately
 
 Most Sensitive Constraints
 --------------------------
-+2.223  : W ≥ m_pay⋅g + f_rest⋅W + W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt + W
++2.779  : W ≥ W_cent + W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
++1.341  : W_cent ≥ m_pay⋅g + f_rest⋅W + W
 +1.223  : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.9236 : C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
 +0.9236 : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S

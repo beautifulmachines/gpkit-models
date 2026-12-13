@@ -2,6 +2,7 @@
   free  E_batt
   free  S_cells
   free  W
+  free  W_cent
   free  P
   free  S
   free  motor.W
@@ -17,10 +18,11 @@
   fixed t_night
   fixed eta
   fixed g
-  cons  W ≥ m_pay⋅g + f_rest⋅W + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt + motor.W
   cons  eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
   cons  E_batt ≥ P⋅t_night/eta
   cons  S_cells ≤ S
+  cons (weights)  W ≥ W_cent + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
+  cons (weights)  W_cent ≥ m_pay⋅g + f_rest⋅W + motor.W
 [state]
   free  V
   fixed rho
@@ -56,15 +58,15 @@
 [wing.spar.maneuver]
   free  A  [wing.spar.caps]
   free  AR  [wing]
-  free  W
+  free  W_cent
   fixed f_tip
   fixed N
   fixed SF
   fixed E  [wing.spar.caps]
   fixed sigma  [wing.spar.caps]
   fixed tau  [wing.airfoil]
-  cons  A ≥ 0.25⋅W⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W⋅AR²⋅N/tau²/E/f_tip
+  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
 [wing.spar.gust]
   free  N
   free  A  [wing.spar.caps]
@@ -72,6 +74,7 @@
   free  S  [wing]
   free  V  [state]
   free  W
+  free  W_cent
   fixed f_tip
   fixed SF
   fixed U_gust
@@ -79,8 +82,8 @@
   fixed rho  [state]
   fixed sigma  [wing.spar.caps]
   fixed tau  [wing.airfoil]
-  cons  A ≥ 0.25⋅W⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W⋅AR²⋅N/tau²/E/f_tip
+  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
   cons  N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
 [flight]
   free  P

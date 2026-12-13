@@ -1,22 +1,22 @@
 
-           ┃┓           ┓           ┓
-           ┃┃           ┃           ┃
-           ┃┃           ┃           ┣╸g⋅m_pay
-           ┃┃           ┃           ┃ (98.1m⋅lb/s², fixed)
-           ┃┃           ┃           ┛
-           ┃┃           ┃           ┓
-           ┃┃           ┣╸W_zf      ┃
-           ┃┃           ┃ (23.5lbf) ┣╸f_rest
-           ┃┃           ┃           ┛ (0.2, fixed)
+           ┃┓           ┓           ┓           ┓
+           ┃┃           ┃           ┃           ┃
+           ┃┃           ┃           ┃           ┣╸g⋅m_pay
+           ┃┃           ┃           ┃           ┃ (98.1m⋅lb/s², fixed)
+           ┃┃           ┃           ┣╸W_cent    ┛
+           ┃┃           ┃           ┃ (17.7lbf) ┓
+           ┃┃           ┣╸W_zf      ┃           ┃
+           ┃┃           ┃ (23.5lbf) ┃           ┣╸f_rest
+           ┃┃           ┃           ┛           ┛ (0.2, fixed)
       Cost╺┫┃           ┃           ┓           ┓
  (38.5lbf) ┃┣╸W         ┃           ┣╸wing.W    ┣╸f_wing
            ┃┃ (38.5lbf) ┛           ┛ (5.78lbf) ┛ (0.15, fixed)
-           ┃┃           ┓         ┓      ┓
-           ┃┃           ┃         ┃      ┣╸g⋅m_pay
-           ┃┃           ┃         ┃      ┛
-           ┃┃           ┃         ┃      ┓
-           ┃┃           ┣╸W_fuel  ┣╸W_zf ┣╸f_rest
-           ┃┃           ┃ (15lbf) ┃      ┛
+           ┃┃           ┓         ┓      ┓        ┓
+           ┃┃           ┃         ┃      ┃        ┣╸g⋅m_pay
+           ┃┃           ┃         ┃      ┃        ┛
+           ┃┃           ┃         ┃      ┣╸W_cent ┓
+           ┃┃           ┣╸W_fuel  ┣╸W_zf ┃        ┣╸f_rest
+           ┃┃           ┃ (15lbf) ┃      ┛        ┛
            ┃┃           ┃         ┃      ┣╸wing.W ┣╸f_wing
            ┃┛           ┛         ┛      ┛        ┛
 
@@ -27,11 +27,12 @@
        ┃┣╸W ≥ W_zf + W_fuel
        ┃┛
        ┃┓
-       ┃┃
-       ┃┣╸W_zf ≥ m_pay⋅g + f_rest⋅W + wing.W + powerplant.W
-       ┃┃
+       ┃┣╸W_zf ≥ W_cent + wing.W
        ┃┛
- Model╺┫┣╸D ≥ W/L_D
+       ┃┓
+       ┃┣╸W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
+ Model╺┫┛
+       ┃┣╸D ≥ W/L_D
        ┃┛
        ┃┣╸P ≥ D⋅V/eta_prop
        ┃┛
@@ -40,7 +41,6 @@
        ┃┣╸z ≥ BSFC⋅g⋅P⋅t_end/W
        ┃┛
        ┃┣╸W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
-       ┃┛
        ┃┣╸wing.W ≥ f_wing⋅W
 
 
@@ -51,6 +51,7 @@ W : 38.53 [lbf]
 Solution
 --------
      W : 38.53  [lbf]            takeoff weight
+W_cent : 17.71  [lbf]            zero-fuel weight carried at the wing's center: all but the wing
 W_fuel : 15.04  [lbf]            fuel weight
   W_zf : 23.49  [lbf]            zero-fuel weight
      z : 0.4951                  Breguet endurance exponent, log of takeoff over zero-fuel weight
@@ -91,7 +92,8 @@ f_wing : 0.15           (+0.5778) wing weight, as a fraction of aircraft weight
 Most Sensitive Constraints
 --------------------------
 +2.348  : W ≥ W_zf + W_fuel
-+2.348  : W_zf ≥ m_pay⋅g + f_rest⋅W + W + W
++2.348  : W_zf ≥ W_cent + W
++1.77   : W_cent ≥ m_pay⋅g + f_rest⋅W + W
 +1.161  : D ≥ W/L_D
 +1.161  : P ≥ D⋅V/eta_prop
 +1.161  : V ≥ V_wind

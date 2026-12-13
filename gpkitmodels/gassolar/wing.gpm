@@ -7,6 +7,7 @@ import "aero.gpm" as aero
 model SimpleWing "A wing sized by a chosen wing loading, with a weight that is a fraction of the aircraft's."
   param Aero = aero.FixedLDAero
   uses W_ac [lbf] "aircraft weight"
+  uses W_cent [lbf] "weight carried at the wing's center, for load cases"
   uses state "the fastest flight condition, for load cases"
   S [m^2] "wing area"
   W [lbf] "wing weight"
@@ -22,6 +23,7 @@ model Wing "A wing: its planform, an airfoil, its skin and ribs, and a spar."
   param Skin = Skin
   param Spar = Spar
   uses W_ac [lbf] "aircraft weight"
+  uses W_cent [lbf] "weight carried at the wing's center, for load cases"
   uses state "the fastest flight condition, for load cases"
   S [m^2] "wing area"
   AR [-] "aspect ratio"
@@ -32,7 +34,7 @@ model Wing "A wing: its planform, an airfoil, its skin and ribs, and a spar."
   h = airfoil.tau*c
   airfoil = Airfoil()
   skin = Skin(S = S)
-  spar = Spar(b = b, h = h, S = S, W_ac = W_ac, state = state)
+  spar = Spar(b = b, h = h, S = S, W_ac = W_ac, W_cent = W_cent, state = state)
 
   weight: W >= skin.W + spar.W
 
@@ -55,6 +57,7 @@ model LumpedSpar "A spar whose weight isn't modeled separately."
   uses h [m] "spar depth"
   uses S [m^2] "wing area"
   uses W_ac [lbf] "aircraft weight"
+  uses W_cent [lbf] "weight carried at the wing's center"
   uses state "the fastest flight condition"
   W = 0 [lbf] "spar weight, not modeled separately"
 
@@ -64,11 +67,12 @@ model Spar "A spar of carbon caps, sized for a maneuver and a gust."
   uses h [m] "spar depth"
   uses S [m^2] "wing area"
   uses W_ac [lbf] "aircraft weight"
+  uses W_cent [lbf] "weight carried at the wing's center"
   uses state "the fastest flight condition, where a gust is met"
   caps = SparCaps(b = b)
   W = caps.W
-  maneuver = ManeuverCase(caps = caps, b = b, h = h, W = W_ac)
-  gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac, state = state)
+  maneuver = ManeuverCase(caps = caps, b = b, h = h, W_cent = W_cent)
+  gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac, W_cent = W_cent, state = state)
 
 
 model SparCaps "Carbon spar caps that taper with the bending moment of a uniform lift."
@@ -87,20 +91,23 @@ model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular pl
   uses caps "the spar caps"
   uses b [m] "span"
   uses h [m] "spar depth"
-  uses W [lbf] "aircraft weight"
+  uses W_cent [lbf] "weight carried at the wing's center"
   N = 2.5 "limit load factor"
   SF = 1.5 "safety factor from limit to ultimate load"
   f_tip = 0.2 "allowable tip deflection, as a fraction of semi-span"
 
-  # The root moment N*W*b/8 is carried as a couple between the two caps, each of area A/2.
-  strength: caps.A >= SF*N*W*b/(4*caps.sigma*h)
+  # Weight spread along the span like the lift relieves it, so the net load is uniform and
+  # carries only the center weight: the root moment N*W_cent*b/8 is carried as a couple
+  # between the two caps, each of area A/2.
+  strength: caps.A >= SF*N*W_cent*b/(4*caps.sigma*h)
   # The caps taper with the bending moment, so curvature is the same along the span and the tip
   # deflection is M*L^2/(2*E*I) at the root.
-  stiffness: caps.A >= N*W*b^2/(8*caps.E*h^2*f_tip)
+  stiffness: caps.A >= N*W_cent*b^2/(8*caps.E*h^2*f_tip)
 
 
 model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust while holding station, the fastest the aircraft flies."
   uses S [m^2] "wing area"
+  uses W [lbf] "aircraft weight, whose wing loading sets the gust's acceleration"
   uses state "the flight condition the gust is met in"
   override N [-] "limit load factor from the gust"
   U_gust = 5 [m/s] "design vertical gust velocity"
