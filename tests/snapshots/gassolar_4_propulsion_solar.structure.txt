@@ -5,12 +5,12 @@
   free  W_cent
   free  P
   free  S
+  free  body.W
   free  motor.W
   free  wing.W
   fixed E_sun
   fixed eta_batt
   fixed eta_solar
-  fixed f_rest
   fixed h_batt
   fixed m_pay
   fixed rho_solar
@@ -22,7 +22,7 @@
   cons  E_batt ≥ P⋅t_night/eta
   cons  S_cells ≤ S
   cons (weights)  W ≥ W_cent + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
-  cons (weights)  W_cent ≥ m_pay⋅g + f_rest⋅W + motor.W
+  cons (weights)  W_cent ≥ m_pay⋅g + body.W + motor.W
 [state]
   free  V
   fixed rho
@@ -85,12 +85,18 @@
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
   cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
   cons  N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
+[body]
+  free  body.W
+  free  W
+  fixed f_rest
+  cons  body.W ≥ f_rest⋅W
 [flight]
   free  P
-  free  D
+  free  aero.D
+  free  body_aero.D
   free  V  [state]
   fixed eta_prop
-  cons  P ≥ D⋅V/eta_prop
+  cons  P ≥ (aero.D + body_aero.D)⋅V/eta_prop
 [flight.aero]
   free  C_D
   free  C_L
@@ -100,13 +106,12 @@
   free  S  [wing]
   free  V  [state]
   free  W
-  fixed CDA_0
   fixed mu
   fixed C_Lmax
   fixed e  [wing]
   fixed rho  [state]
   cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-  cons  C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
+  cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 [flight.aero.section]
@@ -121,6 +126,12 @@
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+[flight.body_aero]
+  free  D
+  free  V  [state]
+  fixed CDA_0
+  fixed rho  [state]
+  cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
 [powerplant]
   free  flight.P  [flight]
   free  climb.P
@@ -136,12 +147,13 @@
   cons  W ≥ P_max⋅g/p_spec
 [powerplant.climb]
   free  P
-  free  D
+  free  aero.D
+  free  body_aero.D
   free  V
   free  W
   fixed climb_rate
   fixed eta_prop  [flight]
-  cons  P ≥ (D⋅V + W⋅climb_rate)/eta_prop
+  cons  P ≥ ((aero.D + body_aero.D)⋅V + W⋅climb_rate)/eta_prop
 [powerplant.climb.state]
   free  V
   fixed rho
@@ -154,13 +166,12 @@
   free  S  [wing]
   free  V  [powerplant.climb.state]
   free  W
-  fixed CDA_0
   fixed mu
   fixed C_Lmax
   fixed e  [wing]
   fixed rho  [powerplant.climb.state]
   cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-  cons  C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
+  cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 [powerplant.climb.aero.section]
@@ -175,3 +186,9 @@
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+[powerplant.climb.body_aero]
+  free  D
+  free  V  [powerplant.climb.state]
+  fixed CDA_0
+  fixed rho  [powerplant.climb.state]
+  cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0

@@ -13,13 +13,15 @@ model FlightState "Steady flight at altitude, holding station in a wind."
 
 model Flight "Steady, level flight holding station: the shaft power to overcome drag."
   uses wing "the wing"
+  uses body "the body"
   uses W [lbf] "weight in flight"
   uses state "the flight condition"
   P [hp] "shaft power"
   eta_prop = 0.75 "propeller efficiency"
   aero = wing.Aero(wing = wing, state = state, W = W)
+  body_aero = body.Aero(body = body, state = state)
 
-  power: P >= aero.D*state.V/eta_prop
+  power: P >= (aero.D + body_aero.D)*state.V/eta_prop
 
 
 model ClimbState "Climbing flight at altitude, at an airspeed of its own."
@@ -30,11 +32,12 @@ model ClimbState "Climbing flight at altitude, at an airspeed of its own."
 model ClimbCase "Climbing at the airspeed that suits it: the shaft power to overcome drag and gain height."
   uses wing "the wing"
   uses W [lbf] "aircraft weight"
-  uses flight "the loiter flight, for its propeller"
+  uses flight "the loiter flight, for its body and propeller"
   P [hp] "shaft power to climb"
   climb_rate = 100 [ft/min] "required rate of climb"
   state = ClimbState()
   aero = wing.Aero(wing = wing, state = state, W = W)
+  body_aero = flight.body.Aero(body = flight.body, state = state)
 
   # Lift equals weight, as in level flight: the climb angle is small.
-  power: P >= (aero.D*state.V + W*climb_rate)/flight.eta_prop
+  power: P >= ((aero.D + body_aero.D)*state.V + W*climb_rate)/flight.eta_prop

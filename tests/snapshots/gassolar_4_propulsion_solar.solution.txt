@@ -6,15 +6,15 @@
          ┃┃         ┃           ┃ (98.1m⋅lb/s², fixed)
          ┃┃         ┣╸W_cent    ┃
          ┃┃         ┃ (16.4lbf) ┛
-         ┃┃         ┃           ┓
-         ┃┃         ┃           ┃
-    Cost╺┫┃         ┃           ┣╸f_rest
- (31lbf) ┃┣╸W       ┛           ┛ (0.2, fixed)
-         ┃┃ (31lbf) ┓            /┓
-         ┃┃         ┃             ┃
-         ┃┃         ┣╸E_batt     /┣╸V_wind
-         ┃┃         ┃ (1,312h⋅W)  ┃ (30kn, fixed)
-         ┃┃         ┛            /┛
+         ┃┃         ┃           ┓          ┓
+         ┃┃         ┃           ┃          ┃
+    Cost╺┫┃         ┃           ┣╸body.W   ┣╸f_rest
+ (31lbf) ┃┣╸W       ┛           ┛ (6.2lbf) ┛ (0.2, fixed)
+         ┃┃ (31lbf) ┓            ┓           ┓               /
+         ┃┃         ┃            ┃           ┃
+         ┃┃         ┣╸E_batt     ┣╸flight.P  ┣╸flight.aero.D /
+         ┃┃         ┃ (1,312h⋅W) ┃ (0.116hp) ┛ (0.789lbf)    /
+         ┃┃         ┛            ┛           ┣╸state.V
          ┃┃         ┓
          ┃┃         ┣╸wing.W╶⎨
          ┃┃         ┛ (4.99lbf)
@@ -28,19 +28,19 @@
        ┃┃
        ┃┛
        ┃┓
-       ┃┣╸W_cent ≥ m_pay⋅g + f_rest⋅W + motor.W
+       ┃┣╸W_cent ≥ m_pay⋅g + body.W + motor.W
        ┃┛
        ┃┣╸W ≤ 0.5⋅state.rho⋅state.V²⋅flight.aero.C_L⋅S
  Model╺┫┛
-       ┃┣╸flight.P ≥ flight.aero.D⋅state.V/eta_prop
+       ┃┣╸flight.P ≥ (flight.aero.D + flight.body_aero.D)⋅state.V/eta_prop
        ┃┛
-       ┃┓
-       ┃┃
-       ┃┃
-       ┃┃
-       ┃┣╸[18 terms]
-       ┃┃
-       ┃┃
+       ┃┣╸E_batt ≥ flight.P⋅t_night/eta
+       ┃┣╸flight.aero.C_D ≥ flight.aero.section.c_d + flight.aero.C_L²/(π⋅e⋅…
+       ┃┣╸flight.aero.D ≥ 0.5⋅state.rho⋅state.V²⋅flight.aero.C_D⋅S
+       ┃┣╸body.W ≥ f_rest⋅W
+       ┃┣╸wing.W ≥ skin.W + caps.W
+       ┃┣╸flight.aero.section.c_d ≥ (state.rho⋅state.V⋅(S/AR)^0.5/flight.aer…
+       ┃┣╸[15 terms]
        ┃┛
 
 
@@ -58,7 +58,6 @@ Solution
         g : 9.81  [m/s²]    (+1.968)   gravitational acceleration
     m_pay : 10    [lb]      (+0.8184)  payload mass
    h_batt : 350   [h⋅W/kg]  (-0.6409)  battery specific energy
-   f_rest : 0.2             (+0.5076)  structure outside the wing, as a fraction of weight
     t_day : 10.4  [h]       (-0.4948)  daylight, 25 deg N at the December solstice
     E_sun : 6     [h⋅kW/m²] (-0.1052)  solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
 eta_solar : 0.2             (-0.1052)  solar cell efficiency
@@ -66,23 +65,32 @@ rho_solar : 0.3   [kg/m²]   (+0.1052)  solar cell mass per area
  eta_batt : 0.9             (-0.06231) battery round-trip efficiency
   t_night : 13.6  [h]       (0)
 
+body
+     W : 6.204 [lbf]           weight of the structure outside the wing
+...constants
+f_rest : 0.2         (+0.5076) structure outside the wing, as a fraction of aircraft weight
+
 flight
        P : 0.1164 [hp]           shaft power
 ...constants
 eta_prop : 0.75        (-0.7623) propeller efficiency
 
 flight.aero
-  C_D : 0.0287                     drag coefficient
-  C_L : 0.9385                     lift coefficient
-    D : 0.9485  [lbf]              drag
+C_D : 0.02388                    drag coefficient
+C_L : 0.9385                     lift coefficient
+  D : 0.7893  [lbf]              drag
 ...constants
-   mu : 1.5e-05 [kg/m/s] (+0.1788) dynamic viscosity of air at altitude
-CDA_0 : 0.16    [ft²]    (+0.1252) drag area of the fuselage, booms and tail, until they are modeled
+ mu : 1.5e-05 [kg/m/s] (+0.1788) dynamic viscosity of air at altitude
 
 flight.aero.section
    c_d : 0.01375       profile drag coefficient
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
+
+flight.body_aero
+    D : 0.1592 [lbf]           drag
+...constants
+CDA_0 : 0.16   [ft²] (+0.1252) drag area of the fuselage, booms and tail, until they are modeled
 
 powerplant.climb
          P : 0.2412 [hp]                 shaft power to climb
@@ -90,17 +98,21 @@ powerplant.climb
 climb_rate : 100    [ft/min] (+0.008432) required rate of climb
 
 powerplant.climb.aero
-  C_D : 0.03157                      drag coefficient
-  C_L : 1.003                        lift coefficient
-    D : 0.976   [lbf]                drag
+C_D : 0.02675                      drag coefficient
+C_L : 1.003                        lift coefficient
+  D : 0.8271  [lbf]                drag
 ...constants
-   mu : 1.5e-05 [kg/m/s] (+0.001874) dynamic viscosity of air at altitude
-CDA_0 : 0.16    [ft²]    (+0.001189) drag area of the fuselage, booms and tail, until they are modeled
+ mu : 1.5e-05 [kg/m/s] (+0.001874) dynamic viscosity of air at altitude
 
 powerplant.climb.aero.section
    c_d : 0.01518       profile drag coefficient
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
+
+powerplant.climb.body_aero
+    D : 0.1489 [lbf]             drag
+...constants
+CDA_0 : 0.16   [ft²] (+0.001189) drag area of the fuselage, booms and tail, until they are modeled
 
 powerplant.climb.state
   V : 29.02 [kn]                airspeed
@@ -160,21 +172,23 @@ f_tip : 0.2  (~0) allowable tip deflection, as a fraction of semi-span
 Most Sensitive Constraints
 --------------------------
 +2.405   : W ≥ W_cent + W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
-+1.342   : W_cent ≥ m_pay⋅g + f_rest⋅W + W
++1.342   : W_cent ≥ m_pay⋅g + W + W
 +0.9263  : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+0.7461  : C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
-+0.7461  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-+0.7461  : P ≥ D⋅V/eta_prop
++0.7461  : P ≥ (D + D)⋅V/eta_prop
 +0.7032  : E_batt ≥ P⋅t_night/eta
++0.6209  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
++0.6209  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
++0.5076  : W ≥ f_rest⋅W
 +0.387   : W ≥ W + W
 +0.3576  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
 +0.3166  : W ≥ rho_A⋅g⋅S
 +0.255   : V ≥ V_wind
++0.1252  : D ≥ 0.5⋅rho⋅V²⋅CDA_0
 +0.1052  : eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
 +0.07033 : A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
 +0.07033 : N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
 +0.07033 : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
-+0.01623 : P ≥ (D⋅V + W⋅climb_rate)/eta_prop
-+0.01623 : P_max ≥ P
 +0.01623 : W ≥ P_max⋅g/p_spec
++0.01623 : P ≥ ((D + D)⋅V + W⋅climb_rate)/eta_prop
++0.01623 : P_max ≥ P
 +0.01076 : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
