@@ -18,10 +18,11 @@ model Gas "A gas-powered aircraft that loiters for a required time."
   m_pay = 10 [lb] "payload mass"
   V_pay = 0.3 [ft^3] "payload volume"
   rho_fuel = 0.72 [kg/l] "gasoline density"
+  V_wing = 0 [l] "volume held inside the wing: none, as the fuel is in the fuselage"
   t_end = 7 [day] "required endurance"
   state = FlightState()
   # The fuel sits at the center, in the fuselage, and the spar is sized full of it.
-  wing = Wing(W_ac = W, W_cent = W_cent + W_fuel, state = state)
+  wing = Wing(W_ac = W, W_cent = W_cent + W_fuel, V_held = V_wing, state = state)
   body = Body(W_ac = W, V_hold = V_pay + W_fuel/(rho_fuel*g))
   flight = Flight(wing = wing, body = body, W = W, state = state)
   powerplant = Powerplant(wing = wing, W_ac = W, flight = flight, W_fuel = W_fuel)
@@ -47,13 +48,14 @@ model Solar "A solar-electric aircraft that stores a day's surplus to fly throug
   eta_solar = 0.2 "solar cell efficiency"
   rho_solar = 0.3 [kg/m^2] "solar cell mass per area"
   h_batt = 350 [W*hr/kg] "battery specific energy"
+  rho_batt = 1.5 [kg/l] "battery pack density"
   eta_batt = 0.9 "battery round-trip efficiency"
   E_sun = 6 [kW*hr/m^2] "solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice"
   t_day = 10.4 [hr] "daylight, 25 deg N at the December solstice"
   computed t_night = 24 [hr] - t_day
   state = FlightState()
   # The battery and cells are in and on the wing; the fuselage holds the payload.
-  wing = Wing(W_ac = W, W_cent = W_cent, state = state)
+  wing = Wing(W_ac = W, W_cent = W_cent, V_held = E_batt/(h_batt*rho_batt), state = state)
   body = Body(W_ac = W, V_hold = V_pay)
   flight = Flight(wing = wing, body = body, W = W, state = state)
   powerplant = Powerplant(wing = wing, W_ac = W, flight = flight)

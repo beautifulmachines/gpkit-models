@@ -12,6 +12,7 @@
   fixed eta_solar
   fixed h_batt
   fixed m_pay
+  fixed rho_batt
   fixed rho_solar
   fixed t_day
   fixed t_night

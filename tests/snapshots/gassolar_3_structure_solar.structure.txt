@@ -12,6 +12,7 @@
   fixed eta_solar
   fixed h_batt
   fixed m_pay
+  fixed rho_batt
   fixed rho_solar
   fixed t_day
   fixed t_night
@@ -34,10 +35,16 @@
   free  AR
   free  S
   free  W
+  free  E_batt
   free  skin.W
   free  caps.W
   fixed e
+  fixed f_fill
+  fixed h_batt
+  fixed rho_batt
+  fixed tau
   cons  W ≥ skin.W + caps.W
+  cons  E_batt/(h_batt⋅rho_batt) ≤ f_fill⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5
 [wing.airfoil]
   fixed tau
 [wing.skin]

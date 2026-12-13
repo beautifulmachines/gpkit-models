@@ -11,6 +11,7 @@
   fixed rho_fuel
   fixed t_end
   fixed V_pay
+  fixed V_wing
   fixed BSFC
   fixed g
   fixed powerplant.W
@@ -31,8 +32,12 @@
   free  skin.W
   fixed AR
   fixed e
+  fixed f_fill
+  fixed tau
+  fixed V_wing
   fixed spar.W
   cons  W ≥ skin.W + spar.W
+  cons  V_wing ≤ f_fill⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5
 [wing.airfoil]
   fixed tau
 [wing.skin]

@@ -64,6 +64,7 @@ eta_solar : 0.2             (-0.09616) solar cell efficiency
 rho_solar : 0.3   [kg/m²]   (+0.09616) solar cell mass per area
     V_pay : 0.3   [ft³]     (+0.06607) payload volume
  eta_batt : 0.9             (-0.05696) battery round-trip efficiency
+ rho_batt : 1.5   [kg/l]    (~0)       battery pack density
   t_night : 13.6  [h]       (0)
 
 body.fuselage
@@ -150,11 +151,12 @@ V_wind : 30      [kn]     (+0.1924) wind speed to hold station against
     mu : 1.5e-05 [kg/m/s] (+0.1727) dynamic viscosity of air at altitude
 
 wing
-AR : 30.72                 aspect ratio
- S : 3.043 [m²]            wing area
- W : 4.921 [lbf]           wing weight
+    AR : 30.72                 aspect ratio
+     S : 3.043 [m²]            wing area
+     W : 4.921 [lbf]           wing weight
 ...constants
- e : 0.9         (-0.2478) span efficiency
+     e : 0.9         (-0.2478) span efficiency
+f_fill : 0.5         (~0)      fraction of the inside that contents can fill, around the spar
 
 wing.airfoil
 ...constants

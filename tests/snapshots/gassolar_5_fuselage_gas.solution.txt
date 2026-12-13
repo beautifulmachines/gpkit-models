@@ -61,6 +61,7 @@ Solution
    m_pay : 10    [lb]   (+0.6567)  payload mass
 rho_fuel : 0.72  [kg/l] (-0.06259) gasoline density
    V_pay : 0.3   [ft³]  (+0.04072) payload volume
+  V_wing : 0     [l]    (0)        volume held inside the wing: none, as the fuel is in the fuselage
 
 body.fuselage
      R : 0.1289 [m]               radius
@@ -153,11 +154,12 @@ state
 V_wind : 30      [kn]     (+0.07616) wind speed to hold station against
 
 wing
-AR : 26.09                 aspect ratio
- S : 5.403 [m²]            wing area
- W : 9.33  [lbf]           wing weight
+    AR : 26.09                 aspect ratio
+     S : 5.403 [m²]            wing area
+     W : 9.33  [lbf]           wing weight
 ...constants
- e : 0.9         (-0.4493) span efficiency
+     e : 0.9         (-0.4493) span efficiency
+f_fill : 0.5         (0)       fraction of the inside that contents can fill, around the spar
 
 wing.airfoil
 ...constants

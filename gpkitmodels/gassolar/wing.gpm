@@ -8,6 +8,7 @@ model SimpleWing "A wing sized by a chosen wing loading, with a weight that is a
   param Aero = aero.FixedLDAero
   uses W_ac [lbf] "aircraft weight"
   uses W_cent [lbf] "weight carried at the wing's center, for load cases"
+  uses V_held [l] "volume held inside the wing"
   uses state "the fastest flight condition, for load cases"
   S [m^2] "wing area"
   W [lbf] "wing weight"
@@ -24,11 +25,13 @@ model Wing "A wing: its planform, an airfoil, its skin and ribs, and a spar."
   param Spar = Spar
   uses W_ac [lbf] "aircraft weight"
   uses W_cent [lbf] "weight carried at the wing's center, for load cases"
+  uses V_held [l] "volume held inside the wing"
   uses state "the fastest flight condition, for load cases"
   S [m^2] "wing area"
   AR [-] "aspect ratio"
   W [lbf] "wing weight"
   e = 0.9 "span efficiency"
+  f_fill = 0.5 "fraction of the inside that contents can fill, around the spar"
   b = (AR*S)^0.5
   c = (S/AR)^0.5
   h = airfoil.tau*c
@@ -37,6 +40,8 @@ model Wing "A wing: its planform, an airfoil, its skin and ribs, and a spar."
   spar = Spar(b = b, h = h, S = S, W_ac = W_ac, W_cent = W_cent, state = state)
 
   weight: W >= skin.W + spar.W
+  # A rectangular wing of a 4-digit airfoil, whose section's area is about 0.68*tau*c^2.
+  holds: V_held <= f_fill*0.68*airfoil.tau*c^2*b
 
 
 model Airfoil "The wing's cross-section shape."

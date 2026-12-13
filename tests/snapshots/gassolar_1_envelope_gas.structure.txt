@@ -11,6 +11,7 @@
   fixed rho_fuel
   fixed t_end
   fixed V_pay
+  fixed V_wing
   fixed BSFC
   fixed g
   fixed powerplant.W

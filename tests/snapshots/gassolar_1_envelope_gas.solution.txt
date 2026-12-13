@@ -60,6 +60,7 @@ Solution
    t_end : 7      [d]    (+1.161) required endurance
    m_pay : 10     [lb]   (+1)     payload mass
    V_pay : 0.3    [ft³]  (0)      payload volume
+  V_wing : 0      [l]    (0)      volume held inside the wing: none, as the fuel is in the fuselage
 rho_fuel : 0.72   [kg/l] (0)      gasoline density
 
 body
