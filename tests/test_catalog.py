@@ -45,6 +45,7 @@ _NO_TOML = "TOML can't hold a computed value; gpkit-core #447 removes TOML model
             "gassolar_2_aero_solar": _NO_TOML,
             "gassolar_3_structure_solar": _NO_TOML,
             "gassolar_4_propulsion_solar": _NO_TOML,
+            "gassolar_5_fuselage_solar": _NO_TOML,
         },
     ),
 )

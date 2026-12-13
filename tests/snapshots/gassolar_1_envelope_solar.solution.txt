@@ -63,6 +63,7 @@ Solution
 eta_solar : 0.2             (-0.2344) solar cell efficiency
 rho_solar : 0.3   [kg/m²]   (+0.2344) solar cell mass per area
  eta_batt : 0.9             (-0.1388) battery round-trip efficiency
+    V_pay : 0.3   [ft³]     (0)       payload volume
   t_night : 13.6  [h]       (0)
 
 body
@@ -90,10 +91,11 @@ eta : 0.9       (-1.662) motor and controller efficiency
   W : 0   [lbf] (0)      motor and controller weight, not modeled
 
 state
-     V : 30  [kn]             airspeed
+     V : 30      [kn]              airspeed
 ...constants
-V_wind : 30  [kn]    (+1.662) wind speed to hold station against
-   rho : 0.4 [kg/m³] (0)      air density at altitude
+V_wind : 30      [kn]     (+1.662) wind speed to hold station against
+    mu : 1.5e-05 [kg/m/s] (0)      dynamic viscosity of air at altitude
+   rho : 0.4     [kg/m³]  (0)      air density at altitude
 
 wing
      S : 3.806 [m²]                wing area

@@ -50,15 +50,17 @@ W : 38.53 [lbf]
 
 Solution
 --------
-     W : 38.53  [lbf]           takeoff weight
-W_cent : 17.71  [lbf]           zero-fuel weight carried at the wing's center: all but the wing
-W_fuel : 15.04  [lbf]           fuel weight
-  W_zf : 23.49  [lbf]           zero-fuel weight
-     z : 0.4951                 Breguet endurance exponent, log of takeoff over zero-fuel weight
+       W : 38.53  [lbf]           takeoff weight
+  W_cent : 17.71  [lbf]           zero-fuel weight carried at the wing's center: all but the wing
+  W_fuel : 15.04  [lbf]           fuel weight
+    W_zf : 23.49  [lbf]           zero-fuel weight
+       z : 0.4951                 Breguet endurance exponent, log of takeoff over zero-fuel weight
 ...constants
-     g : 9.81   [m/s²] (+2.161) gravitational acceleration
- t_end : 7      [d]    (+1.161) required endurance
- m_pay : 10     [lb]   (+1)     payload mass
+       g : 9.81   [m/s²] (+2.161) gravitational acceleration
+   t_end : 7      [d]    (+1.161) required endurance
+   m_pay : 10     [lb]   (+1)     payload mass
+   V_pay : 0.3    [ft³]  (0)      payload volume
+rho_fuel : 0.72   [kg/l] (0)      gasoline density
 
 body
      W : 7.706 [lbf]           weight of the structure outside the wing
@@ -85,10 +87,11 @@ BSFC : 0.6 [lb/hp/h] (+1.161) brake specific fuel consumption
    W : 0   [lbf]     (0)      engine and tank weight, not modeled
 
 state
-     V : 30  [kn]             airspeed
+     V : 30      [kn]              airspeed
 ...constants
-V_wind : 30  [kn]    (+1.161) wind speed to hold station against
-   rho : 0.4 [kg/m³] (0)      air density at altitude
+V_wind : 30      [kn]     (+1.161) wind speed to hold station against
+    mu : 1.5e-05 [kg/m/s] (0)      dynamic viscosity of air at altitude
+   rho : 0.4     [kg/m³]  (0)      air density at altitude
 
 wing
      S : 3.58 [m²]                wing area

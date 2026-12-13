@@ -8,7 +8,9 @@
   free  body.W
   free  wing.W
   fixed m_pay
+  fixed rho_fuel
   fixed t_end
+  fixed V_pay
   fixed BSFC
   fixed g
   fixed powerplant.W
@@ -19,6 +21,7 @@
   cons (weights)  W_cent ≥ m_pay⋅g + body.W + powerplant.W
 [state]
   free  V
+  fixed mu
   fixed rho
   fixed V_wind
   cons  V ≥ V_wind
@@ -60,7 +63,6 @@
   free  S  [wing]
   free  V  [state]
   free  W
-  fixed mu
   fixed AR  [wing]
   fixed C_Lmax
   fixed e  [wing]
@@ -76,7 +78,7 @@
   free  V  [state]
   fixed C_Lmax
   fixed AR  [wing]
-  fixed mu  [flight.aero]
+  fixed mu  [state]
   fixed rho  [state]
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04

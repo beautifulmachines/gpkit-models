@@ -1,0 +1,251 @@
+[Gas]
+  free  W
+  free  W_cent
+  free  W_fuel
+  free  W_zf
+  free  z
+  free  BSFC
+  free  P
+  free  fuselage.W
+  free  tail.W
+  free  powerplant.W
+  free  wing.W
+  fixed m_pay
+  fixed rho_fuel
+  fixed t_end
+  fixed V_pay
+  fixed g
+  cons  z ≥ BSFC⋅g⋅P⋅t_end/W
+  cons  W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
+  cons  W ≥ W_zf + W_fuel
+  cons (weights)  W_zf ≥ W_cent + wing.W
+  cons (weights)  W_cent ≥ m_pay⋅g + fuselage.W + tail.W + powerplant.W
+[state]
+  free  V
+  fixed mu
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
+[wing]
+  free  AR
+  free  S
+  free  W
+  free  skin.W
+  free  caps.W
+  fixed e
+  cons  W ≥ skin.W + caps.W
+[wing.airfoil]
+  fixed tau
+[wing.skin]
+  free  W
+  free  S  [wing]
+  fixed rho_A
+  fixed g
+  cons  W ≥ rho_A⋅g⋅S
+[wing.spar]
+[wing.spar.caps]
+  free  A
+  free  W
+  free  AR  [wing]
+  free  S  [wing]
+  fixed E
+  fixed rho
+  fixed sigma
+  fixed g
+  cons  W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
+[wing.spar.maneuver]
+  free  A  [wing.spar.caps]
+  free  AR  [wing]
+  free  W_cent
+  free  W_fuel
+  fixed f_tip
+  fixed N
+  fixed SF
+  fixed E  [wing.spar.caps]
+  fixed sigma  [wing.spar.caps]
+  fixed tau  [wing.airfoil]
+  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma + 0.25⋅W_fuel⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip + 0.125⋅W_fuel⋅AR²⋅N/tau²/E/f_tip
+[wing.spar.gust]
+  free  N
+  free  A  [wing.spar.caps]
+  free  AR  [wing]
+  free  S  [wing]
+  free  V  [state]
+  free  W
+  free  W_cent
+  free  W_fuel
+  fixed f_tip
+  fixed SF
+  fixed U_gust
+  fixed E  [wing.spar.caps]
+  fixed rho  [state]
+  fixed sigma  [wing.spar.caps]
+  fixed tau  [wing.airfoil]
+  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma + 0.25⋅W_fuel⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip + 0.125⋅W_fuel⋅AR²⋅N/tau²/E/f_tip
+  cons  N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
+[body]
+[body.fuselage]
+  free  f
+  free  l
+  free  R
+  free  S
+  free  W
+  free  W_fuel
+  fixed f_fill
+  fixed rho_A
+  fixed g
+  fixed rho_fuel
+  fixed V_pay
+  cons  f = l/(2⋅R)
+  cons  f_fill⋅0.6667⋅π⋅l⋅R² ≥ V_pay + W_fuel/(rho_fuel⋅g)
+  cons  S ≥ π²/2⋅R⋅l
+  cons  W ≥ rho_A⋅g⋅S
+[body.tail]
+  free  tail.W
+  free  W
+  fixed f_rest
+  cons  tail.W ≥ f_rest⋅W
+[flight]
+  free  P
+  free  aero.D
+  free  fuselage.D
+  free  tail.D
+  free  V  [state]
+  fixed eta_prop
+  cons  P ≥ (aero.D + fuselage.D + tail.D)⋅V/eta_prop
+[flight.aero]
+  free  C_D
+  free  C_L
+  free  D
+  free  AR  [wing]
+  free  c_d
+  free  S  [wing]
+  free  V  [state]
+  free  W
+  fixed C_Lmax
+  fixed e  [wing]
+  fixed rho  [state]
+  cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+  cons  C_L ≤ C_Lmax
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
+[flight.aero.section]
+  free  c_d
+  free  AR  [wing]
+  free  C_L  [flight.aero]
+  free  S  [wing]
+  free  V  [state]
+  fixed C_Lmax
+  fixed mu  [state]
+  fixed rho  [state]
+  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+[flight.body_aero]
+[flight.body_aero.fuselage]
+  free  C_f
+  free  D
+  free  f  [body.fuselage]
+  free  l  [body.fuselage]
+  free  S  [body.fuselage]
+  free  V  [state]
+  fixed mu  [state]
+  fixed rho  [state]
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
+[flight.body_aero.tail]
+  free  D
+  free  V  [state]
+  fixed CDA_0
+  fixed rho  [state]
+  cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
+[powerplant]
+  free  BSFC
+  free  W
+  free  flight.P  [flight]
+  free  climb.P
+  free  P_max
+  free  engine.W
+  free  tank.W
+  cons  P_max ≥ climb.P
+  cons  P_max ≥ flight.P
+  cons  W ≥ engine.W + tank.W
+[powerplant.engine]
+  free  BSFC_best
+  free  P_max
+  free  W
+  cons  W ≥ 2.5⋅[lbf]⋅(P_max/[hp])^0.75
+  cons  BSFC_best ≥ 0.6⋅[lb/hp/h]⋅(P_max/[hp])^-0.1
+[powerplant.tank]
+  free  W
+  free  W_fuel
+  fixed f_tank
+  cons  W ≥ f_tank⋅W_fuel
+[powerplant.climb]
+  free  P
+  free  aero.D
+  free  fuselage.D
+  free  tail.D
+  free  V
+  free  W
+  fixed climb_rate
+  fixed eta_prop  [flight]
+  cons  P ≥ ((aero.D + fuselage.D + tail.D)⋅V + W⋅climb_rate)/eta_prop
+[powerplant.climb.state]
+  free  V
+  fixed mu
+  fixed rho
+[powerplant.climb.aero]
+  free  C_D
+  free  C_L
+  free  D
+  free  AR  [wing]
+  free  c_d
+  free  S  [wing]
+  free  V  [powerplant.climb.state]
+  free  W
+  fixed C_Lmax
+  fixed e  [wing]
+  fixed rho  [powerplant.climb.state]
+  cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+  cons  C_L ≤ C_Lmax
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
+[powerplant.climb.aero.section]
+  free  c_d
+  free  AR  [wing]
+  free  C_L  [powerplant.climb.aero]
+  free  S  [wing]
+  free  V  [powerplant.climb.state]
+  fixed C_Lmax
+  fixed mu  [powerplant.climb.state]
+  fixed rho  [powerplant.climb.state]
+  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+[powerplant.climb.body_aero]
+[powerplant.climb.body_aero.fuselage]
+  free  C_f
+  free  D
+  free  f  [body.fuselage]
+  free  l  [body.fuselage]
+  free  S  [body.fuselage]
+  free  V  [powerplant.climb.state]
+  fixed mu  [powerplant.climb.state]
+  fixed rho  [powerplant.climb.state]
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
+[powerplant.climb.body_aero.tail]
+  free  D
+  free  V  [powerplant.climb.state]
+  fixed CDA_0
+  fixed rho  [powerplant.climb.state]
+  cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
+[powerplant.loiter]
+  free  BSFC  [powerplant]
+  free  BSFC_best  [powerplant.engine]
+  free  P  [flight]
+  free  P_max  [powerplant.engine]
+  cons  BSFC ≥ BSFC_best⋅(P/P_max)^-0.3

@@ -39,7 +39,7 @@
        ┃┣╸flight.aero.D ≥ 0.5⋅state.rho⋅state.V²⋅flight.aero.C_D⋅S
        ┃┣╸body.W ≥ f_rest⋅W
        ┃┣╸wing.W ≥ skin.W + caps.W
-       ┃┣╸flight.aero.section.c_d ≥ (state.rho⋅state.V⋅(S/AR)^0.5/flight.aer…
+       ┃┣╸flight.aero.section.c_d ≥ (state.rho⋅state.V⋅(S/AR)^0.5/state.mu/2…
        ┃┣╸[15 terms]
        ┃┛
 
@@ -63,6 +63,7 @@ Solution
 eta_solar : 0.2             (-0.1052)  solar cell efficiency
 rho_solar : 0.3   [kg/m²]   (+0.1052)  solar cell mass per area
  eta_batt : 0.9             (-0.06231) battery round-trip efficiency
+    V_pay : 0.3   [ft³]     (0)        payload volume
   t_night : 13.6  [h]       (0)
 
 body
@@ -76,11 +77,9 @@ flight
 eta_prop : 0.75        (-0.7623) propeller efficiency
 
 flight.aero
-C_D : 0.02388                    drag coefficient
-C_L : 0.9385                     lift coefficient
-  D : 0.7893  [lbf]              drag
-...constants
- mu : 1.5e-05 [kg/m/s] (+0.1788) dynamic viscosity of air at altitude
+C_D : 0.02388        drag coefficient
+C_L : 0.9385         lift coefficient
+  D : 0.7893  [lbf]  drag
 
 flight.aero.section
    c_d : 0.01375       profile drag coefficient
@@ -98,11 +97,9 @@ powerplant.climb
 climb_rate : 100    [ft/min] (+0.008432) required rate of climb
 
 powerplant.climb.aero
-C_D : 0.02675                      drag coefficient
-C_L : 1.003                        lift coefficient
-  D : 0.8271  [lbf]                drag
-...constants
- mu : 1.5e-05 [kg/m/s] (+0.001874) dynamic viscosity of air at altitude
+C_D : 0.02675        drag coefficient
+C_L : 1.003          lift coefficient
+  D : 0.8271  [lbf]  drag
 
 powerplant.climb.aero.section
    c_d : 0.01518       profile drag coefficient
@@ -115,9 +112,10 @@ powerplant.climb.body_aero
 CDA_0 : 0.16   [ft²] (+0.001189) drag area of the fuselage, booms and tail, until they are modeled
 
 powerplant.climb.state
-  V : 29.02 [kn]                airspeed
+  V : 29.02   [kn]                 airspeed
 ...constants
-rho : 0.4   [kg/m³] (-0.004835) air density at altitude
+rho : 0.4     [kg/m³]  (-0.004835) air density at altitude
+ mu : 1.5e-05 [kg/m/s] (+0.001874) dynamic viscosity of air at altitude
 
 powerplant.motor
  P_max : 0.2412 [hp]               maximum shaft power
@@ -127,10 +125,11 @@ powerplant.motor
 p_spec : 2      [kW/kg] (-0.01623) specific power, motor and controller
 
 state
-     V : 30  [kn]              airspeed
+     V : 30      [kn]               airspeed
 ...constants
-   rho : 0.4 [kg/m³] (-0.3109) air density at altitude
-V_wind : 30  [kn]    (+0.255)  wind speed to hold station against
+   rho : 0.4     [kg/m³]  (-0.3109) air density at altitude
+V_wind : 30      [kn]     (+0.255)  wind speed to hold station against
+    mu : 1.5e-05 [kg/m/s] (+0.1788) dynamic viscosity of air at altitude
 
 wing
 AR : 30.76                 aspect ratio

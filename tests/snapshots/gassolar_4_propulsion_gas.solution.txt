@@ -50,15 +50,17 @@ W : 53.62 [lbf]
 
 Solution
 --------
-     W : 53.62 [lbf]            takeoff weight
-W_cent : 24.04 [lbf]            zero-fuel weight carried at the wing's center: all but the wing
-W_fuel : 20.5  [lbf]            fuel weight
-  W_zf : 33.12 [lbf]            zero-fuel weight
-     z : 0.482                  Breguet endurance exponent, log of takeoff over zero-fuel weight
+       W : 53.62 [lbf]            takeoff weight
+  W_cent : 24.04 [lbf]            zero-fuel weight carried at the wing's center: all but the wing
+  W_fuel : 20.5  [lbf]            fuel weight
+    W_zf : 33.12 [lbf]            zero-fuel weight
+       z : 0.482                  Breguet endurance exponent, log of takeoff over zero-fuel weight
 ...constants
-     g : 9.81  [m/s²] (+2.559)  gravitational acceleration
- t_end : 7     [d]    (+1.239)  required endurance
- m_pay : 10    [lb]   (+0.7069) payload mass
+       g : 9.81  [m/s²] (+2.559)  gravitational acceleration
+   t_end : 7     [d]    (+1.239)  required endurance
+   m_pay : 10    [lb]   (+0.7069) payload mass
+   V_pay : 0.3   [ft³]  (0)       payload volume
+rho_fuel : 0.72  [kg/l] (0)       gasoline density
 
 body
      W : 10.72 [lbf]           weight of the structure outside the wing
@@ -71,11 +73,9 @@ flight
 eta_prop : 0.75        (-1.182) propeller efficiency
 
 flight.aero
-C_D : 0.02393                    drag coefficient
-C_L : 0.9487                     lift coefficient
-  D : 1.352   [lbf]              drag
-...constants
- mu : 1.5e-05 [kg/m/s] (+0.1892) dynamic viscosity of air at altitude
+C_D : 0.02393        drag coefficient
+C_L : 0.9487         lift coefficient
+  D : 1.352   [lbf]  drag
 
 flight.aero.section
    c_d : 0.01167       profile drag coefficient
@@ -97,11 +97,9 @@ powerplant.climb
 climb_rate : 100    [ft/min] (+0.1696) required rate of climb
 
 powerplant.climb.aero
-C_D : 0.02328                     drag coefficient
-C_L : 0.9333                      lift coefficient
-  D : 1.337   [lbf]               drag
-...constants
- mu : 1.5e-05 [kg/m/s] (+0.03175) dynamic viscosity of air at altitude
+C_D : 0.02328        drag coefficient
+C_L : 0.9333         lift coefficient
+  D : 1.337   [lbf]  drag
 
 powerplant.climb.aero.section
    c_d : 0.01141       profile drag coefficient
@@ -114,9 +112,10 @@ powerplant.climb.body_aero
 CDA_0 : 0.16   [ft²] (+0.01567) drag area of the fuselage, booms and tail, until they are modeled
 
 powerplant.climb.state
-  V : 30.25 [kn]               airspeed
+  V : 30.25   [kn]                airspeed
 ...constants
-rho : 0.4   [kg/m³] (-0.08847) air density at altitude
+rho : 0.4     [kg/m³]  (-0.08847) air density at altitude
+ mu : 1.5e-05 [kg/m/s] (+0.03175) dynamic viscosity of air at altitude
 
 powerplant.engine
 BSFC_best : 0.6572 [lb/hp/h]  brake specific fuel consumption at full throttle
@@ -129,10 +128,11 @@ powerplant.tank
 f_tank : 0.1        (+0.1449) tank weight, as a fraction of fuel weight
 
 state
-     V : 30  [kn]               airspeed
+     V : 30      [kn]                airspeed
 ...constants
-   rho : 0.4 [kg/m³] (-0.457)   air density at altitude
-V_wind : 30  [kn]    (+0.04628) wind speed to hold station against
+   rho : 0.4     [kg/m³]  (-0.457)   air density at altitude
+    mu : 1.5e-05 [kg/m/s] (+0.1892)  dynamic viscosity of air at altitude
+V_wind : 30      [kn]     (+0.04628) wind speed to hold station against
 
 wing
 AR : 25.96                 aspect ratio

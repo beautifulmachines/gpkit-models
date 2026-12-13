@@ -8,7 +8,9 @@
   free  body.W
   free  wing.W
   fixed m_pay
+  fixed rho_fuel
   fixed t_end
+  fixed V_pay
   fixed BSFC
   fixed g
   fixed powerplant.W
@@ -19,6 +21,7 @@
   cons (weights)  W_cent ≥ m_pay⋅g + body.W + powerplant.W
 [state]
   free  V
+  fixed mu
   fixed rho
   fixed V_wind
   cons  V ≥ V_wind

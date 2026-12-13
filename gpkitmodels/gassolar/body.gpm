@@ -1,12 +1,55 @@
 # The body: the structure outside the wing that carries the payload and powerplant.
 
+import "flight.gpm"
 import "aero.gpm" as aero
 
 
 model LumpedBody "Structure outside the wing, with a weight that is a fraction of the aircraft's."
   param Aero = aero.DragInLD
   uses W_ac [lbf] "aircraft weight"
+  uses V_hold [ft^3] "volume of what the body holds"
   W [lbf] "weight of the structure outside the wing"
   f_rest = 0.2 "structure outside the wing, as a fraction of aircraft weight"
 
   weight: W >= f_rest*W_ac
+
+
+model Body "A fuselage, and a tail."
+  param Aero = aero.BodyAero
+  param Fuselage = Fuselage
+  param Tail = LumpedTail
+  uses W_ac [lbf] "aircraft weight"
+  uses V_hold [ft^3] "volume of what the fuselage holds"
+  fuselage = Fuselage(V_hold = V_hold)
+  tail = Tail(W_ac = W_ac)
+  W = fuselage.W + tail.W
+
+
+model LumpedTail "The tail, booms and systems, with a weight that is a fraction of the aircraft's."
+  param Aero = aero.TailDragArea
+  uses W_ac [lbf] "aircraft weight"
+  W [lbf] "weight of the tail, booms and systems"
+  # The level before's 0.2 for all structure outside the wing, less the fuselage's share at that
+  # level's design.
+  f_rest = 0.17 "tail, booms and systems, as a fraction of aircraft weight"
+
+  weight: W >= f_rest*W_ac
+
+
+model Fuselage "A streamlined shell, a prolate spheroid, that holds the payload and any fuel."
+  param Aero = aero.TurbulentFuselageAero
+  uses V_hold [ft^3] "volume of what it holds"
+  l [m] "length"
+  R [m] "radius"
+  f [-] "fineness ratio, length over diameter"
+  S [m^2] "wetted area"
+  W [lbf] "weight"
+  f_fill = 0.5 "fraction of the volume the contents fill: boxes and a tank in a tapering shell"
+  rho_A = 1 [kg/m^2] "shell mass per wetted area, with bulkheads and mounts"
+
+  fineness: f == l/(2*R)
+  # A spheroid's volume is 2/3 of its enclosing cylinder's.
+  holds: V_hold <= f_fill*(2/3)*pi*l*R^2
+  # The slender spheroid's area, within 3% of exact for fineness ratios above 4.
+  area: S >= (pi^2/2)*R*l
+  weight: W >= rho_A*g*S

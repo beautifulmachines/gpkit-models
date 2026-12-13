@@ -9,11 +9,13 @@ from gpkit.gpm import load
 
 HERE = Path(__file__).parent
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
+DASH_DOT_DOT = (0, (5, 1.5, 1, 1.5, 1, 1.5))  # on, off lengths in line widths
 LEVELS = {
     "1_envelope": ("Level 1, envelope", ":"),
     "2_aero": ("Level 2, aerodynamics", "--"),
     "3_structure": ("Level 3, wing structure", "-."),
-    "4_propulsion": ("Level 4, propulsion", "-"),
+    "4_propulsion": ("Level 4, propulsion", DASH_DOT_DOT),
+    "5_fuselage": ("Level 5, fuselage", "-"),
 }
 YMAX = 130
 winds = np.linspace(8, 52, 45)

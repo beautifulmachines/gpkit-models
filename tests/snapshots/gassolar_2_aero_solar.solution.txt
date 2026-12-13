@@ -63,6 +63,7 @@ Solution
 eta_solar : 0.2             (-0.1302)  solar cell efficiency
 rho_solar : 0.3   [kg/m²]   (+0.1302)  solar cell mass per area
  eta_batt : 0.9             (-0.07714) battery round-trip efficiency
+    V_pay : 0.3   [ft³]     (0)        payload volume
   t_night : 13.6  [h]       (0)
 
 body
@@ -76,11 +77,9 @@ flight
 eta_prop : 0.75        (-0.9236) propeller efficiency
 
 flight.aero
-C_D : 0.02513                    drag coefficient
-C_L : 0.8892                     lift coefficient
-  D : 1.001   [lbf]              drag
-...constants
- mu : 1.5e-05 [kg/m/s] (+0.1767) dynamic viscosity of air at altitude
+C_D : 0.02513        drag coefficient
+C_L : 0.8892         lift coefficient
+  D : 1.001   [lbf]  drag
 
 flight.aero.section
    c_d : 0.01115       profile drag coefficient
@@ -98,10 +97,11 @@ eta : 0.9       (-0.9236) motor and controller efficiency
   W : 0   [lbf] (0)       motor and controller weight, not modeled
 
 state
-     V : 30  [kn]              airspeed
+     V : 30      [kn]               airspeed
 ...constants
-   rho : 0.4 [kg/m³] (-0.4766) air density at altitude
-V_wind : 30  [kn]    (+0.1472) wind speed to hold station against
+   rho : 0.4     [kg/m³]  (-0.4766) air density at altitude
+    mu : 1.5e-05 [kg/m/s] (+0.1767) dynamic viscosity of air at altitude
+V_wind : 30      [kn]     (+0.1472) wind speed to hold station against
 
 wing
  S : 3.72  [m²]            wing area

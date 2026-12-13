@@ -63,6 +63,7 @@ rho_solar : 0.3   [kg/m²]   (+0.1044)  solar cell mass per area
     E_sun : 6     [h⋅kW/m²] (-0.1044)  solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
 eta_solar : 0.2             (-0.1044)  solar cell efficiency
  eta_batt : 0.9             (-0.06181) battery round-trip efficiency
+    V_pay : 0.3   [ft³]     (0)        payload volume
   t_night : 13.6  [h]       (0)
 
 body
@@ -76,11 +77,9 @@ flight
 eta_prop : 0.75        (-0.7402) propeller efficiency
 
 flight.aero
-C_D : 0.02401                    drag coefficient
-C_L : 0.9404                     lift coefficient
-  D : 0.7794  [lbf]              drag
-...constants
- mu : 1.5e-05 [kg/m/s] (+0.1772) dynamic viscosity of air at altitude
+C_D : 0.02401        drag coefficient
+C_L : 0.9404         lift coefficient
+  D : 0.7794  [lbf]  drag
 
 flight.aero.section
    c_d : 0.01385       profile drag coefficient
@@ -98,10 +97,11 @@ eta : 0.9       (-0.7402) motor and controller efficiency
   W : 0   [lbf] (0)       motor and controller weight, not modeled
 
 state
-     V : 30  [kn]              airspeed
+     V : 30      [kn]               airspeed
 ...constants
-   rho : 0.4 [kg/m³] (-0.3091) air density at altitude
-V_wind : 30  [kn]    (+0.2523) wind speed to hold station against
+   rho : 0.4     [kg/m³]  (-0.3091) air density at altitude
+V_wind : 30      [kn]     (+0.2523) wind speed to hold station against
+    mu : 1.5e-05 [kg/m/s] (+0.1772) dynamic viscosity of air at altitude
 
 wing
 AR : 30.78                 aspect ratio

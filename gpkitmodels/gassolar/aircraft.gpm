@@ -16,11 +16,13 @@ model Gas "A gas-powered aircraft that loiters for a required time."
   W_cent [lbf] "zero-fuel weight carried at the wing's center: all but the wing"
   z [-] "Breguet endurance exponent, log of takeoff over zero-fuel weight"
   m_pay = 10 [lb] "payload mass"
+  V_pay = 0.3 [ft^3] "payload volume"
+  rho_fuel = 0.72 [kg/l] "gasoline density"
   t_end = 7 [day] "required endurance"
   state = FlightState()
-  # The fuel sits at the center, and the spar is sized full of it.
+  # The fuel sits at the center, in the fuselage, and the spar is sized full of it.
   wing = Wing(W_ac = W, W_cent = W_cent + W_fuel, state = state)
-  body = Body(W_ac = W)
+  body = Body(W_ac = W, V_hold = V_pay + W_fuel/(rho_fuel*g))
   flight = Flight(wing = wing, body = body, W = W, state = state)
   powerplant = Powerplant(wing = wing, W_ac = W, flight = flight, W_fuel = W_fuel)
 
@@ -41,6 +43,7 @@ model Solar "A solar-electric aircraft that stores a day's surplus to fly throug
   E_batt [W*hr] "battery energy"
   W_cent [lbf] "weight carried at the wing's center: all but the wing and the battery and cells it holds"
   m_pay = 10 [lb] "payload mass"
+  V_pay = 0.3 [ft^3] "payload volume"
   eta_solar = 0.2 "solar cell efficiency"
   rho_solar = 0.3 [kg/m^2] "solar cell mass per area"
   h_batt = 350 [W*hr/kg] "battery specific energy"
@@ -49,8 +52,9 @@ model Solar "A solar-electric aircraft that stores a day's surplus to fly throug
   t_day = 10.4 [hr] "daylight, 25 deg N at the December solstice"
   computed t_night = 24 [hr] - t_day
   state = FlightState()
+  # The battery and cells are in and on the wing; the fuselage holds the payload.
   wing = Wing(W_ac = W, W_cent = W_cent, state = state)
-  body = Body(W_ac = W)
+  body = Body(W_ac = W, V_hold = V_pay)
   flight = Flight(wing = wing, body = body, W = W, state = state)
   powerplant = Powerplant(wing = wing, W_ac = W, flight = flight)
 

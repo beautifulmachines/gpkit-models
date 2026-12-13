@@ -1,0 +1,21 @@
+# Level 5: fuselage. A streamlined fuselage holds the payload, and for gas the fuel; its weight
+# comes from its surface, and its drag from skin friction and its shape. The tail, booms and
+# systems stay lumped.
+
+import "aircraft.gpm" as aircraft
+import "body.gpm" as bodies
+import "propulsion.gpm" as propulsion
+import "wing.gpm" as wings
+
+
+problem aircraft.Gas
+  minimize W
+  Wing = wings.Wing
+  Body = bodies.Body
+  Powerplant = propulsion.PistonPowerplant
+
+problem aircraft.Solar
+  minimize W
+  Wing = wings.Wing
+  Body = bodies.Body
+  Powerplant = propulsion.ElectricPowerplant

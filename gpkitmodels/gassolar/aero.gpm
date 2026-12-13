@@ -18,8 +18,7 @@ model WingAero "Lift and drag: the airfoil's profile drag, drag outside the wing
   C_L [-] "lift coefficient"
   C_D [-] "drag coefficient"
   D [lbf] "drag"
-  mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
-  Re = state.rho*state.V*wing.c/mu
+  Re = state.rho*state.V*wing.c/state.mu
   section = wing.airfoil.Aero(airfoil = wing.airfoil, C_L = C_L, Re = Re)
 
   lift: W <= 0.5*state.rho*state.V^2*C_L*wing.S
@@ -41,6 +40,39 @@ model FixedDragArea "The body's drag at a fixed drag area."
   CDA_0 = 0.16 [ft^2] "drag area of the fuselage, booms and tail, until they are modeled"
 
   drag: D >= 0.5*state.rho*state.V^2*CDA_0
+
+
+model BodyAero "The body's drag: its fuselage's and its tail's."
+  uses body "the body"
+  uses state "the flight condition"
+  fuselage = body.fuselage.Aero(fuselage = body.fuselage, state = state)
+  tail = body.tail.Aero(tail = body.tail, state = state)
+  D = fuselage.D + tail.D
+
+
+model TailDragArea "The tail's drag at a fixed drag area."
+  uses tail "the tail"
+  uses state "the flight condition"
+  D [lbf] "drag"
+  # The level before's drag area for the body, less the fuselage's at that level's design.
+  CDA_0 = 0.1 [ft^2] "drag area of the tail and booms"
+
+  drag: D >= 0.5*state.rho*state.V^2*CDA_0
+
+
+model TurbulentFuselageAero "A streamlined body's drag: turbulent skin friction on its wetted area, raised by a form factor for its thickness."
+  uses fuselage "the fuselage"
+  uses state "the flight condition"
+  D [lbf] "drag"
+  C_f [-] "skin friction coefficient"
+  Re = state.rho*state.V*fuselage.l/state.mu
+
+  # The turbulent flat plate's power law; turbulent from the nose, so conservative at a low
+  # Reynolds number.
+  friction: C_f >= 0.074*Re^-0.2
+  # Raymer's form factor for a fuselage: pressure drag rises as the body gets stubby, friction
+  # as it gets long.
+  drag: D >= 0.5*state.rho*state.V^2*C_f*fuselage.S*(1 + 60/fuselage.f^3 + fuselage.f/400)
 
 
 model LowReAero2D "The airfoil's section aerodynamics at low Reynolds number: profile drag rises toward stall and falls with Reynolds number."

@@ -10,7 +10,9 @@
   free  powerplant.W
   free  wing.W
   fixed m_pay
+  fixed rho_fuel
   fixed t_end
+  fixed V_pay
   fixed g
   cons  z ≥ BSFC⋅g⋅P⋅t_end/W
   cons  W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
@@ -19,6 +21,7 @@
   cons (weights)  W_cent ≥ m_pay⋅g + body.W + powerplant.W
 [state]
   free  V
+  fixed mu
   fixed rho
   fixed V_wind
   cons  V ≥ V_wind
@@ -102,7 +105,6 @@
   free  S  [wing]
   free  V  [state]
   free  W
-  fixed mu
   fixed C_Lmax
   fixed e  [wing]
   fixed rho  [state]
@@ -117,7 +119,7 @@
   free  S  [wing]
   free  V  [state]
   fixed C_Lmax
-  fixed mu  [flight.aero]
+  fixed mu  [state]
   fixed rho  [state]
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
@@ -161,6 +163,7 @@
   cons  P ≥ ((aero.D + body_aero.D)⋅V + W⋅climb_rate)/eta_prop
 [powerplant.climb.state]
   free  V
+  fixed mu
   fixed rho
 [powerplant.climb.aero]
   free  C_D
@@ -171,7 +174,6 @@
   free  S  [wing]
   free  V  [powerplant.climb.state]
   free  W
-  fixed mu
   fixed C_Lmax
   fixed e  [wing]
   fixed rho  [powerplant.climb.state]
@@ -186,7 +188,7 @@
   free  S  [wing]
   free  V  [powerplant.climb.state]
   fixed C_Lmax
-  fixed mu  [powerplant.climb.aero]
+  fixed mu  [powerplant.climb.state]
   fixed rho  [powerplant.climb.state]
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
