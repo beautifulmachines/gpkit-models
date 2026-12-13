@@ -1,5 +1,6 @@
 [Gas]
   free  W
+  free  W_cent
   free  W_fuel
   free  W_zf
   free  z
@@ -11,10 +12,11 @@
   fixed BSFC
   fixed g
   fixed powerplant.W
-  cons  W_zf ≥ m_pay⋅g + f_rest⋅W + wing.W + powerplant.W
   cons  z ≥ BSFC⋅g⋅P⋅t_end/W
   cons  W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W ≥ W_zf + W_fuel
+  cons (weights)  W_zf ≥ W_cent + wing.W
+  cons (weights)  W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
 [state]
   free  V
   fixed rho
@@ -50,15 +52,16 @@
 [wing.spar.maneuver]
   free  A  [wing.spar.caps]
   free  AR  [wing]
-  free  W
+  free  W_cent
+  free  W_fuel
   fixed f_tip
   fixed N
   fixed SF
   fixed E  [wing.spar.caps]
   fixed sigma  [wing.spar.caps]
   fixed tau  [wing.airfoil]
-  cons  A ≥ 0.25⋅W⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W⋅AR²⋅N/tau²/E/f_tip
+  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma + 0.25⋅W_fuel⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip + 0.125⋅W_fuel⋅AR²⋅N/tau²/E/f_tip
 [wing.spar.gust]
   free  N
   free  A  [wing.spar.caps]
@@ -66,6 +69,8 @@
   free  S  [wing]
   free  V  [state]
   free  W
+  free  W_cent
+  free  W_fuel
   fixed f_tip
   fixed SF
   fixed U_gust
@@ -73,8 +78,8 @@
   fixed rho  [state]
   fixed sigma  [wing.spar.caps]
   fixed tau  [wing.airfoil]
-  cons  A ≥ 0.25⋅W⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W⋅AR²⋅N/tau²/E/f_tip
+  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma + 0.25⋅W_fuel⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip + 0.125⋅W_fuel⋅AR²⋅N/tau²/E/f_tip
   cons  N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
 [flight]
   free  P

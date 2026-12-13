@@ -1,5 +1,6 @@
 [Gas]
   free  W
+  free  W_cent
   free  W_fuel
   free  W_zf
   free  z
@@ -11,10 +12,11 @@
   fixed BSFC
   fixed g
   fixed powerplant.W
-  cons  W_zf ≥ m_pay⋅g + f_rest⋅W + wing.W + powerplant.W
   cons  z ≥ BSFC⋅g⋅P⋅t_end/W
   cons  W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W ≥ W_zf + W_fuel
+  cons (weights)  W_zf ≥ W_cent + wing.W
+  cons (weights)  W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
 [state]
   free  V
   fixed rho

@@ -1,154 +1,155 @@
 
-           ┃┓           ┓
-           ┃┃           ┃
-           ┃┃           ┃
-           ┃┃           ┣╸g⋅m_pay
-           ┃┃           ┃ (98.1m⋅lb/s², fixed)
-           ┃┃           ┃
-           ┃┃           ┛
-           ┃┃           ┓            /┓
-           ┃┃           ┃             ┃
-      Cost╺┫┃           ┣╸E_batt     /┣╸V_wind
- (32.8lbf) ┃┣╸W         ┃ (1,420h⋅W)  ┃ (30kn, fixed)
-           ┃┃ (32.8lbf) ┛            /┛
-           ┃┃           ┓
-           ┃┃           ┃
-           ┃┃           ┣╸f_rest
-           ┃┃           ┛ (0.2, fixed)
-           ┃┃           ┓
-           ┃┃           ┣╸wing.W╶⎨
-           ┃┃           ┛ (5.59lbf)
-           ┃┛           ┣╸S_cells
+         ┃┓         ┓           ┓
+         ┃┃         ┃           ┃
+         ┃┃         ┃           ┃
+         ┃┃         ┃           ┣╸g⋅m_pay
+         ┃┃         ┃           ┃ (98.1m⋅lb/s², fixed)
+         ┃┃         ┣╸W_cent    ┃
+         ┃┃         ┃ (16.4lbf) ┛
+         ┃┃         ┃           ┓
+         ┃┃         ┃           ┃
+    Cost╺┫┃         ┃           ┣╸f_rest
+ (31lbf) ┃┣╸W       ┛           ┛ (0.2, fixed)
+         ┃┃ (31lbf) ┓            /┓
+         ┃┃         ┃             ┃
+         ┃┃         ┣╸E_batt     /┣╸V_wind
+         ┃┃         ┃ (1,312h⋅W)  ┃ (30kn, fixed)
+         ┃┃         ┛            /┛
+         ┃┃         ┓
+         ┃┃         ┣╸wing.W╶⎨
+         ┃┃         ┛ (4.99lbf)
+         ┃┛         ┣╸S_cells
 
 
 
        ┃┓
        ┃┃
-       ┃┣╸W ≥ m_pay⋅g + f_rest⋅W + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h…
+       ┃┣╸W ≥ W_cent + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
        ┃┃
        ┃┛
        ┃┓
+       ┃┣╸W_cent ≥ m_pay⋅g + f_rest⋅W + motor.W
+       ┃┛
        ┃┣╸W ≤ 0.5⋅state.rho⋅state.V²⋅flight.aero.C_L⋅S
-       ┃┛
-       ┃┣╸flight.P ≥ flight.aero.D⋅state.V/eta_prop
  Model╺┫┛
-       ┃┣╸flight.aero.C_D ≥ flight.aero.CDA_0/S + flight.aero.section.c_d + …
+       ┃┣╸flight.P ≥ flight.aero.D⋅state.V/eta_prop
        ┃┛
-       ┃┣╸flight.aero.D ≥ 0.5⋅state.rho⋅state.V²⋅flight.aero.C_D⋅S
-       ┃┛
-       ┃┣╸E_batt ≥ flight.P⋅t_night/eta
-       ┃┛
-       ┃┣╸wing.W ≥ skin.W + caps.W
        ┃┓
-       ┃┣╸[14 terms]
+       ┃┃
+       ┃┃
+       ┃┃
+       ┃┣╸[18 terms]
+       ┃┃
+       ┃┃
        ┃┛
 
 
 Optimal Cost
 ------------
-W : 32.78 [lbf]
+W : 31.02 [lbf]
 
 Solution
 --------
-   E_batt : 1420  [h⋅W]                battery energy
-  S_cells : 2.22  [m²]                 solar cell area
-        W : 32.78 [lbf]                weight
+   E_batt : 1312  [h⋅W]                battery energy
+  S_cells : 2.051 [m²]                 solar cell area
+        W : 31.02 [lbf]                weight
+   W_cent : 16.41 [lbf]                weight carried at the wing's center: all but the wing and the battery and cells it holds
 ...constants
-        g : 9.81  [m/s²]    (+2.154)   gravitational acceleration
-    m_pay : 10    [lb]      (+0.8216)  payload mass
-   h_batt : 350   [h⋅W/kg]  (-0.7349)  battery specific energy
-    t_day : 10.4  [h]       (-0.5675)  daylight, 25 deg N at the December solstice
-   f_rest : 0.2             (+0.5385)  structure outside the wing, as a fraction of weight
-    E_sun : 6     [h⋅kW/m²] (-0.1206)  solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
-eta_solar : 0.2             (-0.1206)  solar cell efficiency
-rho_solar : 0.3   [kg/m²]   (+0.1206)  solar cell mass per area
- eta_batt : 0.9             (-0.07145) battery round-trip efficiency
+        g : 9.81  [m/s²]    (+1.968)   gravitational acceleration
+    m_pay : 10    [lb]      (+0.8184)  payload mass
+   h_batt : 350   [h⋅W/kg]  (-0.6409)  battery specific energy
+   f_rest : 0.2             (+0.5076)  structure outside the wing, as a fraction of weight
+    t_day : 10.4  [h]       (-0.4948)  daylight, 25 deg N at the December solstice
+    E_sun : 6     [h⋅kW/m²] (-0.1052)  solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
+eta_solar : 0.2             (-0.1052)  solar cell efficiency
+rho_solar : 0.3   [kg/m²]   (+0.1052)  solar cell mass per area
+ eta_batt : 0.9             (-0.06231) battery round-trip efficiency
   t_night : 13.6  [h]       (0)
 
 flight
-       P : 0.126 [hp]          shaft power
+       P : 0.1164 [hp]           shaft power
 ...constants
-eta_prop : 0.75       (-0.873) propeller efficiency
+eta_prop : 0.75        (-0.7623) propeller efficiency
 
 flight.aero
-  C_D : 0.02911                    drag coefficient
-  C_L : 0.9296                     lift coefficient
-    D : 1.027   [lbf]              drag
+  C_D : 0.0287                     drag coefficient
+  C_L : 0.9385                     lift coefficient
+    D : 0.9485  [lbf]              drag
 ...constants
-   mu : 1.5e-05 [kg/m/s] (+0.1886) dynamic viscosity of air at altitude
-CDA_0 : 0.16    [ft²]    (+0.1327) drag area of the fuselage, booms and tail, until they are modeled
+   mu : 1.5e-05 [kg/m/s] (+0.1788) dynamic viscosity of air at altitude
+CDA_0 : 0.16    [ft²]    (+0.1252) drag area of the fuselage, booms and tail, until they are modeled
 
 flight.aero.section
-   c_d : 0.01284       profile drag coefficient
+   c_d : 0.01375       profile drag coefficient
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
 
 powerplant.climb
-         P : 0.2581 [hp]                 shaft power to climb
+         P : 0.2412 [hp]                 shaft power to climb
 ...constants
-climb_rate : 100    [ft/min] (+0.008946) required rate of climb
+climb_rate : 100    [ft/min] (+0.008432) required rate of climb
 
 powerplant.climb.aero
-  C_D : 0.03147                      drag coefficient
-  C_L : 0.981                        lift coefficient
-    D : 1.052   [lbf]                drag
+  C_D : 0.03157                      drag coefficient
+  C_L : 1.003                        lift coefficient
+    D : 0.976   [lbf]                drag
 ...constants
-   mu : 1.5e-05 [kg/m/s] (+0.001869) dynamic viscosity of air at altitude
-CDA_0 : 0.16    [ft²]    (+0.001217) drag area of the fuselage, booms and tail, until they are modeled
+   mu : 1.5e-05 [kg/m/s] (+0.001874) dynamic viscosity of air at altitude
+CDA_0 : 0.16    [ft²]    (+0.001189) drag area of the fuselage, booms and tail, until they are modeled
 
 powerplant.climb.aero.section
-   c_d : 0.01386       profile drag coefficient
+   c_d : 0.01518       profile drag coefficient
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
 
 powerplant.climb.state
-  V : 29.2 [kn]                airspeed
+  V : 29.02 [kn]                airspeed
 ...constants
-rho : 0.4  [kg/m³] (-0.005178) air density at altitude
+rho : 0.4   [kg/m³] (-0.004835) air density at altitude
 
 powerplant.motor
- P_max : 0.2581 [hp]               maximum shaft power
-     W : 0.2122 [lbf]              motor and controller weight
+ P_max : 0.2412 [hp]               maximum shaft power
+     W : 0.1983 [lbf]              motor and controller weight
 ...constants
-   eta : 0.9            (-0.8555)  motor and controller efficiency
-p_spec : 2      [kW/kg] (-0.01743) specific power, motor and controller
+   eta : 0.9            (-0.7461)  motor and controller efficiency
+p_spec : 2      [kW/kg] (-0.01623) specific power, motor and controller
 
 state
      V : 30  [kn]              airspeed
 ...constants
-   rho : 0.4 [kg/m³] (-0.3649) air density at altitude
-V_wind : 30  [kn]    (+0.2447) wind speed to hold station against
+   rho : 0.4 [kg/m³] (-0.3109) air density at altitude
+V_wind : 30  [kn]    (+0.255)  wind speed to hold station against
 
 wing
-AR : 25.99                 aspect ratio
- S : 3.293 [m²]            wing area
- W : 5.594 [lbf]           wing weight
+AR : 30.76                 aspect ratio
+ S : 3.086 [m²]            wing area
+ W : 4.991 [lbf]           wing weight
 ...constants
- e : 0.9         (-0.3491) span efficiency
+ e : 0.9         (-0.2661) span efficiency
 
 wing.airfoil
 ...constants
-tau : 0.12  (-0.2031) thickness-to-chord ratio
+tau : 0.12  (-0.1407) thickness-to-chord ratio
 
 wing.skin
-    W : 4.357 [lbf]             skin and rib weight
+    W : 4.084 [lbf]             skin and rib weight
 ...constants
-rho_A : 0.6   [kg/m²] (+0.3579) skin and rib mass per area
+rho_A : 0.6   [kg/m²] (+0.3166) skin and rib mass per area
 
 wing.spar.caps
-    A : 0.0001136 [m²]              cap area at the root, both caps
-    W : 1.236     [lbf]             cap weight
+    A : 7.915e-05 [m²]               cap area at the root, both caps
+    W : 0.9071    [lbf]              cap weight
 ...constants
-    E : 120       [GPa]   (-0.1016) modulus, carbon fiber
-  rho : 1600      [kg/m³] (+0.1016) density
-sigma : 500       [MPa]   (~0)      allowable stress, carbon fiber
+    E : 120       [GPa]   (-0.07033) modulus, carbon fiber
+  rho : 1600      [kg/m³] (+0.07033) density
+sigma : 500       [MPa]   (~0)       allowable stress, carbon fiber
 
 wing.spar.gust
-     N : 3.19                  limit load factor from the gust
+     N : 3.169                  limit load factor from the gust
 ...constants
- f_tip : 0.2        (-0.1016)  allowable tip deflection, as a fraction of semi-span
-U_gust : 5    [m/s] (+0.06972) design vertical gust velocity
-    SF : 1.5        (~0)       safety factor from limit to ultimate load
+ f_tip : 0.2         (-0.07033) allowable tip deflection, as a fraction of semi-span
+U_gust : 5     [m/s] (+0.04814) design vertical gust velocity
+    SF : 1.5         (~0)       safety factor from limit to ultimate load
 
 wing.spar.maneuver
 ...constants
@@ -158,21 +159,22 @@ f_tip : 0.2  (~0) allowable tip deflection, as a fraction of semi-span
 
 Most Sensitive Constraints
 --------------------------
-+2.154   : W ≥ m_pay⋅g + f_rest⋅W + W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt + W
-+1.101   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+0.8555  : C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
-+0.8555  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-+0.8555  : P ≥ D⋅V/eta_prop
-+0.8064  : E_batt ≥ P⋅t_night/eta
-+0.4594  : W ≥ W + W
-+0.3773  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-+0.3579  : W ≥ rho_A⋅g⋅S
-+0.2447  : V ≥ V_wind
-+0.1206  : eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
-+0.1016  : A ≥ 0.125⋅W⋅AR²⋅N/tau²/E/f_tip
-+0.1016  : N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
-+0.1016  : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
-+0.01743 : P ≥ (D⋅V + W⋅climb_rate)/eta_prop
-+0.01743 : P_max ≥ P
-+0.01743 : W ≥ P_max⋅g/p_spec
-+0.0118  : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
++2.405   : W ≥ W_cent + W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
++1.342   : W_cent ≥ m_pay⋅g + f_rest⋅W + W
++0.9263  : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
++0.7461  : C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
++0.7461  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
++0.7461  : P ≥ D⋅V/eta_prop
++0.7032  : E_batt ≥ P⋅t_night/eta
++0.387   : W ≥ W + W
++0.3576  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
++0.3166  : W ≥ rho_A⋅g⋅S
++0.255   : V ≥ V_wind
++0.1052  : eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
++0.07033 : A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
++0.07033 : N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
++0.07033 : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
++0.01623 : P ≥ (D⋅V + W⋅climb_rate)/eta_prop
++0.01623 : P_max ≥ P
++0.01623 : W ≥ P_max⋅g/p_spec
++0.01076 : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S

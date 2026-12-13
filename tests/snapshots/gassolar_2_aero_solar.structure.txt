@@ -2,6 +2,7 @@
   free  E_batt
   free  S_cells
   free  W
+  free  W_cent
   free  P
   free  S
   free  wing.W
@@ -17,10 +18,11 @@
   fixed eta
   fixed g
   fixed powerplant.W
-  cons  W ≥ m_pay⋅g + f_rest⋅W + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt + powerplant.W
   cons  eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
   cons  E_batt ≥ P⋅t_night/eta
   cons  S_cells ≤ S
+  cons (weights)  W ≥ W_cent + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
+  cons (weights)  W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
 [state]
   free  V
   fixed rho
