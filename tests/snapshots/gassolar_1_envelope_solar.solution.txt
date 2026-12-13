@@ -4,10 +4,10 @@
          ┃┃         ┃           ┣╸g⋅m_pay
          ┃┃         ┃           ┃ (98.1m⋅lb/s², fixed)
          ┃┃         ┣╸W_cent    ┛
-         ┃┃         ┃ (18.2lbf) ┓
-         ┃┃         ┃           ┃
-         ┃┃         ┃           ┣╸f_rest
-         ┃┃         ┛           ┛ (0.2, fixed)
+         ┃┃         ┃ (18.2lbf) ┓           ┓
+         ┃┃         ┃           ┃           ┃
+         ┃┃         ┃           ┣╸body.W    ┣╸f_rest
+         ┃┃         ┛           ┛ (8.19lbf) ┛ (0.2, fixed)
     Cost╺┫┃         ┓            ┓
  (41lbf) ┃┣╸W       ┃            ┃
          ┃┃ (41lbf) ┃            ┃
@@ -30,17 +30,17 @@
        ┃┃
        ┃┛
        ┃┓
-       ┃┃
- Model╺┫┣╸W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
-       ┃┛
-       ┃┣╸D ≥ W/L_D
-       ┃┛
-       ┃┣╸P ≥ D⋅V/eta_prop
+       ┃┣╸W_cent ≥ m_pay⋅g + body.W + powerplant.W
+ Model╺┫┛
+       ┃┣╸P ≥ (aero.D + body_aero.D)⋅V/eta_prop
        ┃┛
        ┃┣╸V ≥ V_wind
        ┃┛
+       ┃┣╸aero.D ≥ W/L_D
+       ┃┛
        ┃┣╸E_batt ≥ P⋅t_night/eta
        ┃┛
+       ┃┣╸body.W ≥ f_rest⋅W
        ┃┣╸wing.W ≥ f_wing⋅W
 
 
@@ -59,12 +59,16 @@ Solution
    h_batt : 350   [h⋅W/kg]  (-1.428)  battery specific energy
     t_day : 10.4  [h]       (-1.103)  daylight, 25 deg N at the December solstice
     m_pay : 10    [lb]      (+1)      payload mass
-   f_rest : 0.2             (+0.8191) structure outside the wing, as a fraction of weight
     E_sun : 6     [h⋅kW/m²] (-0.2344) solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
 eta_solar : 0.2             (-0.2344) solar cell efficiency
 rho_solar : 0.3   [kg/m²]   (+0.2344) solar cell mass per area
  eta_batt : 0.9             (-0.1388) battery round-trip efficiency
   t_night : 13.6  [h]       (0)
+
+body
+     W : 8.194 [lbf]           weight of the structure outside the wing
+...constants
+f_rest : 0.2         (+0.8191) structure outside the wing, as a fraction of aircraft weight
 
 flight
        P : 0.2012 [hp]          shaft power
@@ -75,6 +79,10 @@ flight.aero
   D : 1.639 [lbf]          drag
 ...constants
 L_D : 25          (-1.662) lift-to-drag ratio
+
+flight.body_aero
+...constants
+D : 0 [lbf] (0) drag, counted in the aircraft's lift-to-drag ratio
 
 powerplant
 ...constants
@@ -97,10 +105,11 @@ f_wing : 0.15            (+0.6144) wing weight, as a fraction of aircraft weight
 Most Sensitive Constraints
 --------------------------
 +4.096  : W ≥ W_cent + W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
-+1.819  : W_cent ≥ m_pay⋅g + f_rest⋅W + W
++1.819  : W_cent ≥ m_pay⋅g + W + W
 +1.662  : D ≥ W/L_D
-+1.662  : P ≥ D⋅V/eta_prop
++1.662  : P ≥ (D + D)⋅V/eta_prop
 +1.662  : V ≥ V_wind
 +1.567  : E_batt ≥ P⋅t_night/eta
++0.8191 : W ≥ f_rest⋅W
 +0.6144 : W ≥ f_wing⋅W
 +0.2344 : eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt

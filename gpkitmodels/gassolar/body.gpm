@@ -1,0 +1,12 @@
+# The body: the structure outside the wing that carries the payload and powerplant.
+
+import "aero.gpm" as aero
+
+
+model LumpedBody "Structure outside the wing, with a weight that is a fraction of the aircraft's."
+  param Aero = aero.DragInLD
+  uses W_ac [lbf] "aircraft weight"
+  W [lbf] "weight of the structure outside the wing"
+  f_rest = 0.2 "structure outside the wing, as a fraction of aircraft weight"
+
+  weight: W >= f_rest*W_ac

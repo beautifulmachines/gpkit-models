@@ -3,12 +3,14 @@
 # area is sized against a skin mass per area that also covers the spar; aspect ratio is chosen.
 
 import "aircraft.gpm" as aircraft
+import "aero.gpm" as aero
 import "wing.gpm" as wings
 
 
 problem aircraft.Gas
   minimize W
   Wing = wings.Wing
+  body.Aero = aero.FixedDragArea
   wing.Spar = wings.LumpedSpar
   wing.AR = 20
   wing.skin.rho_A = 0.8 [kg/m^2]
@@ -16,6 +18,7 @@ problem aircraft.Gas
 problem aircraft.Solar
   minimize W
   Wing = wings.Wing
+  body.Aero = aero.FixedDragArea
   wing.Spar = wings.LumpedSpar
   wing.AR = 20
   wing.skin.rho_A = 0.8 [kg/m^2]

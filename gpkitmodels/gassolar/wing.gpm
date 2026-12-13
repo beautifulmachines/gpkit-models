@@ -1,6 +1,6 @@
 # The wing: its planform and parts, and the load cases its spar is sized for.
 
-import "flight.gpm" as flights
+import "flight.gpm"
 import "aero.gpm" as aero
 
 
@@ -49,7 +49,7 @@ model Skin "Skin and ribs, with a mass per area."
   W [lbf] "skin and rib weight"
   rho_A = 0.6 [kg/m^2] "skin and rib mass per area"
 
-  weight: W >= rho_A*flights.g*S
+  weight: W >= rho_A*g*S
 
 
 model LumpedSpar "A spar whose weight isn't modeled separately."
@@ -84,7 +84,7 @@ model SparCaps "Carbon spar caps that taper with the bending moment of a uniform
   rho = 1600 [kg/m^3] "density"
 
   # The caps taper with the bending moment, so their mass is a third of the root's times the span.
-  weight: W >= rho*flights.g*A*b/3
+  weight: W >= rho*g*A*b/3
 
 
 model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular planform: strong enough at ultimate load, stiff enough at limit load."

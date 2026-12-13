@@ -6,15 +6,15 @@
            ┃┃           ┃           ┃ (98.1m⋅lb/s², fixed)
            ┃┃           ┣╸W_cent    ┃
            ┃┃           ┃ (16.1lbf) ┛
-           ┃┃           ┃           ┓
-           ┃┃           ┃           ┃
-      Cost╺┫┃           ┃           ┣╸f_rest
- (30.5lbf) ┃┣╸W         ┛           ┛ (0.2, fixed)
-           ┃┃ (30.5lbf) ┓            /┓
-           ┃┃           ┃             ┃
-           ┃┃           ┣╸E_batt     /┣╸V_wind
-           ┃┃           ┃ (1,298h⋅W)  ┃ (30kn, fixed)
-           ┃┃           ┛            /┛
+           ┃┃           ┃           ┓          ┓
+           ┃┃           ┃           ┃          ┃
+      Cost╺┫┃           ┃           ┣╸body.W   ┣╸f_rest
+ (30.5lbf) ┃┣╸W         ┛           ┛ (6.1lbf) ┛ (0.2, fixed)
+           ┃┃ (30.5lbf) ┓            ┓           ┓            /
+           ┃┃           ┃            ┃           ┃
+           ┃┃           ┣╸E_batt     ┣╸P         ┣╸aero.D     /
+           ┃┃           ┃ (1,298h⋅W) ┃ (0.115hp) ┛ (0.779lbf) /
+           ┃┃           ┛            ┛           ┣╸V
            ┃┃           ┓
            ┃┃           ┣╸wing.W╶⎨
            ┃┃           ┛ (4.89lbf)
@@ -28,20 +28,20 @@
        ┃┃
        ┃┛
        ┃┓
-       ┃┣╸W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
+       ┃┣╸W_cent ≥ m_pay⋅g + body.W + powerplant.W
        ┃┛
        ┃┣╸W ≤ 0.5⋅state.rho⋅V²⋅C_L⋅S
  Model╺┫┛
-       ┃┣╸C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
+       ┃┣╸P ≥ (aero.D + body_aero.D)⋅V/eta_prop
        ┃┛
-       ┃┓
-       ┃┃
-       ┃┃
-       ┃┃
-       ┃┣╸[11 terms]
-       ┃┃
-       ┃┃
-       ┃┛
+       ┃┣╸E_batt ≥ P⋅t_night/eta
+       ┃┣╸C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+       ┃┣╸aero.D ≥ 0.5⋅state.rho⋅V²⋅C_D⋅S
+       ┃┣╸body.W ≥ f_rest⋅W
+       ┃┣╸wing.W ≥ skin.W + caps.W
+       ┃┣╸c_d ≥ (state.rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
+       ┃┣╸skin.W ≥ rho_A⋅g⋅S
+       ┃┣╸[6 terms]
 
 
 Optimal Cost
@@ -58,7 +58,6 @@ Solution
         g : 9.81  [m/s²]    (+1.941)   gravitational acceleration
     m_pay : 10    [lb]      (+0.8201)  payload mass
    h_batt : 350   [h⋅W/kg]  (-0.6358)  battery specific energy
-   f_rest : 0.2             (+0.5005)  structure outside the wing, as a fraction of weight
     t_day : 10.4  [h]       (-0.4909)  daylight, 25 deg N at the December solstice
 rho_solar : 0.3   [kg/m²]   (+0.1044)  solar cell mass per area
     E_sun : 6     [h⋅kW/m²] (-0.1044)  solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
@@ -66,23 +65,32 @@ eta_solar : 0.2             (-0.1044)  solar cell efficiency
  eta_batt : 0.9             (-0.06181) battery round-trip efficiency
   t_night : 13.6  [h]       (0)
 
+body
+     W : 6.105 [lbf]           weight of the structure outside the wing
+...constants
+f_rest : 0.2         (+0.5005) structure outside the wing, as a fraction of aircraft weight
+
 flight
        P : 0.1152 [hp]           shaft power
 ...constants
 eta_prop : 0.75        (-0.7402) propeller efficiency
 
 flight.aero
-  C_D : 0.02892                    drag coefficient
-  C_L : 0.9404                     lift coefficient
-    D : 0.9385  [lbf]              drag
+C_D : 0.02401                    drag coefficient
+C_L : 0.9404                     lift coefficient
+  D : 0.7794  [lbf]              drag
 ...constants
-   mu : 1.5e-05 [kg/m/s] (+0.1772) dynamic viscosity of air at altitude
-CDA_0 : 0.16    [ft²]    (+0.1255) drag area of the fuselage, booms and tail, until they are modeled
+ mu : 1.5e-05 [kg/m/s] (+0.1772) dynamic viscosity of air at altitude
 
 flight.aero.section
    c_d : 0.01385       profile drag coefficient
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
+
+flight.body_aero
+    D : 0.1592 [lbf]           drag
+...constants
+CDA_0 : 0.16   [ft²] (+0.1255) drag area of the fuselage, booms and tail, until they are modeled
 
 powerplant
 ...constants
@@ -128,23 +136,25 @@ U_gust : 5     [m/s] (+0.04692) design vertical gust velocity
 
 wing.spar.maneuver
 ...constants
-    N : 2.5  (+2.505e-07) limit load factor
-f_tip : 0.2  (-2.338e-07) allowable tip deflection, as a fraction of semi-span
+    N : 2.5  (+1.082e-07) limit load factor
+f_tip : 0.2  (-1.003e-07) allowable tip deflection, as a fraction of semi-span
    SF : 1.5  (~0)         safety factor from limit to ultimate load
 
 Most Sensitive Constraints
 --------------------------
 +2.373  : W ≥ W_cent + W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
-+1.321  : W_cent ≥ m_pay⋅g + f_rest⋅W + W
++1.321  : W_cent ≥ m_pay⋅g + W + W
 +0.9189 : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+0.7402 : C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
-+0.7402 : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-+0.7402 : P ≥ D⋅V/eta_prop
++0.7402 : P ≥ (D + D)⋅V/eta_prop
 +0.6976 : E_batt ≥ P⋅t_night/eta
++0.6146 : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
++0.6146 : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
++0.5005 : W ≥ f_rest⋅W
 +0.3803 : W ≥ W + W
 +0.3545 : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
 +0.3117 : W ≥ rho_A⋅g⋅S
 +0.2523 : V ≥ V_wind
++0.1255 : D ≥ 0.5⋅rho⋅V²⋅CDA_0
 +0.1044 : eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
 +0.0686 : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
 +0.0686 : N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W

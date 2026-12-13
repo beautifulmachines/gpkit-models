@@ -5,17 +5,17 @@
            ┃┃           ┃           ┃           ┣╸g⋅m_pay
            ┃┃           ┃           ┃           ┃ (98.1m⋅lb/s², fixed)
            ┃┃           ┃           ┣╸W_cent    ┛
-           ┃┃           ┣╸W_zf      ┃ (16.4lbf) ┓
-           ┃┃           ┃ (21.5lbf) ┃           ┃
-           ┃┃           ┃           ┃           ┣╸f_rest
-      Cost╺┫┃           ┃           ┛           ┛ (0.2, fixed)
+           ┃┃           ┣╸W_zf      ┃ (16.4lbf) ┓           ┓
+           ┃┃           ┃ (21.5lbf) ┃           ┃           ┃
+           ┃┃           ┃           ┃           ┣╸body.W    ┣╸f_rest
+      Cost╺┫┃           ┃           ┛           ┛ (6.39lbf) ┛ (0.2, fixed)
  (31.9lbf) ┃┣╸W         ┃           ┓
            ┃┃ (31.9lbf) ┃           ┣╸wing.W╶⎨
            ┃┃           ┛           ┛ (5.12lbf)
            ┃┃           ┓           ┓      ┓        ┓
            ┃┃           ┃           ┃      ┃        ┣╸g⋅m_pay
            ┃┃           ┃           ┃      ┣╸W_cent ┛
-           ┃┃           ┣╸W_fuel    ┣╸W_zf ┃        ┣╸f_rest
+           ┃┃           ┣╸W_fuel    ┣╸W_zf ┃        ┣╸body.W╶⎨
            ┃┃           ┃ (10.4lbf) ┃      ┛        ┛
            ┃┃           ┃           ┃      ┣╸wing.W /
            ┃┛           ┛           ┛      ┛        /
@@ -28,20 +28,20 @@
        ┃┓
        ┃┣╸W ≥ W_zf + W_fuel
        ┃┛
-       ┃┓
-       ┃┣╸W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
+       ┃┣╸W_cent ≥ m_pay⋅g + body.W + powerplant.W
        ┃┛
- Model╺┫┣╸W ≤ 0.5⋅state.rho⋅V²⋅C_L⋅S
-       ┃┛
-       ┃┣╸C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
-       ┃┣╸D ≥ 0.5⋅state.rho⋅V²⋅C_D⋅S
-       ┃┣╸P ≥ D⋅V/eta_prop
+       ┃┣╸W ≤ 0.5⋅state.rho⋅V²⋅C_L⋅S
+ Model╺┫┛
+       ┃┣╸P ≥ (aero.D + body_aero.D)⋅V/eta_prop
        ┃┣╸z ≥ BSFC⋅g⋅P⋅t_end/W
+       ┃┣╸C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+       ┃┣╸aero.D ≥ 0.5⋅state.rho⋅V²⋅C_D⋅S
        ┃┣╸W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
+       ┃┣╸body.W ≥ f_rest⋅W
        ┃┣╸wing.W ≥ skin.W + caps.W
        ┃┣╸skin.W ≥ rho_A⋅g⋅S
        ┃┣╸c_d ≥ (state.rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-       ┃┣╸[4 terms]
+       ┃┣╸[5 terms]
 
 
 Optimal Cost
@@ -59,7 +59,11 @@ W_fuel : 10.43  [lbf]            fuel weight
      g : 9.81   [m/s²] (+1.989)  gravitational acceleration
  m_pay : 10     [lb]   (+0.8491) payload mass
  t_end : 7      [d]    (+0.7214) required endurance
-f_rest : 0.2           (+0.5422) structure outside the wing, as a fraction of takeoff weight
+
+body
+     W : 6.388 [lbf]           weight of the structure outside the wing
+...constants
+f_rest : 0.2         (+0.5422) structure outside the wing, as a fraction of aircraft weight
 
 flight
        P : 0.1252 [hp]           shaft power
@@ -67,17 +71,21 @@ flight
 eta_prop : 0.75        (-0.7214) propeller efficiency
 
 flight.aero
-  C_D : 0.03076                    drag coefficient
-  C_L : 0.9629                     lift coefficient
-    D : 1.02    [lbf]              drag
+C_D : 0.02596                    drag coefficient
+C_L : 0.9629                     lift coefficient
+  D : 0.8611  [lbf]              drag
 ...constants
-   mu : 1.5e-05 [kg/m/s] (+0.1601) dynamic viscosity of air at altitude
-CDA_0 : 0.16    [ft²]    (+0.1126) drag area of the fuselage, booms and tail, until they are modeled
+ mu : 1.5e-05 [kg/m/s] (+0.1601) dynamic viscosity of air at altitude
 
 flight.aero.section
    c_d : 0.01366               profile drag coefficient
 ...constants
-C_Lmax : 1.4      (-1.391e-07) maximum lift coefficient
+C_Lmax : 1.4      (-1.122e-07) maximum lift coefficient
+
+flight.body_aero
+    D : 0.1592 [lbf]           drag
+...constants
+CDA_0 : 0.16   [ft²] (+0.1126) drag area of the fuselage, booms and tail, until they are modeled
 
 powerplant
 ...constants
@@ -87,7 +95,7 @@ BSFC : 0.6 [lb/hp/h] (+0.7214) brake specific fuel consumption
 state
      V : 30  [kn]              airspeed
 ...constants
-   rho : 0.4 [kg/m³] (-0.3444) air density at altitude
+   rho : 0.4 [kg/m³] (-0.3443) air density at altitude
 V_wind : 30  [kn]    (+0.1362) wind speed to hold station against
 
 wing
@@ -112,36 +120,38 @@ wing.spar.caps
 ...constants
   rho : 1600      [kg/m³] (+0.0834)    density
     E : 120       [GPa]   (-0.0834)    modulus, carbon fiber
-sigma : 500       [MPa]   (-2.298e-07) allowable stress, carbon fiber
+sigma : 500       [MPa]   (-2.261e-07) allowable stress, carbon fiber
 
 wing.spar.gust
      N : 3.114                    limit load factor from the gust
 ...constants
  f_tip : 0.2         (-0.0834)    allowable tip deflection, as a fraction of semi-span
 U_gust : 5     [m/s] (+0.05662)   design vertical gust velocity
-    SF : 1.5         (+1.576e-07) safety factor from limit to ultimate load
+    SF : 1.5         (+1.491e-07) safety factor from limit to ultimate load
 
 wing.spar.maneuver
 ...constants
-    N : 2.5  (+7.593e-07) limit load factor
-f_tip : 0.2  (-6.871e-07) allowable tip deflection, as a fraction of semi-span
+    N : 2.5  (+7.489e-07) limit load factor
+f_tip : 0.2  (-6.719e-07) allowable tip deflection, as a fraction of semi-span
    SF : 1.5  (~0)         safety factor from limit to ultimate load
 
 Most Sensitive Constraints
 --------------------------
 +1.759  : W_zf ≥ W_cent + W
 +1.726  : W ≥ W_zf + W_fuel
-+1.391  : W_cent ≥ m_pay⋅g + f_rest⋅W + W
++1.391  : W_cent ≥ m_pay⋅g + W + W
 +0.9622 : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+0.7214 : C_D ≥ CDA_0/S + c_d + C_L²/(π⋅e⋅AR)
-+0.7214 : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-+0.7214 : P ≥ D⋅V/eta_prop
++0.7214 : P ≥ (D + D)⋅V/eta_prop
 +0.7214 : z ≥ BSFC⋅g⋅P⋅t_end/W
++0.6089 : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
++0.6089 : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 +0.5962 : W_fuel ≥ W_zf⋅(z + z²/2 + z³/6 + z⁴/24)
++0.5422 : W ≥ f_rest⋅W
 +0.4185 : W ≥ W + W
 +0.3351 : W ≥ rho_A⋅g⋅S
 +0.3203 : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
 +0.1362 : V ≥ V_wind
++0.1126 : D ≥ 0.5⋅rho⋅V²⋅CDA_0
 +0.0834 : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
 +0.0834 : N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
 +0.0834 : A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip + 0.125⋅W_fuel⋅AR²⋅N/tau²/E/f_tip

@@ -2,6 +2,7 @@
 # more fuel per unit of power when small and when throttled back; the fuel tank has weight.
 
 import "aircraft.gpm" as aircraft
+import "aero.gpm" as aero
 import "propulsion.gpm" as propulsion
 import "wing.gpm" as wings
 
@@ -9,9 +10,11 @@ import "wing.gpm" as wings
 problem aircraft.Gas
   minimize W
   Wing = wings.Wing
+  body.Aero = aero.FixedDragArea
   Powerplant = propulsion.PistonPowerplant
 
 problem aircraft.Solar
   minimize W
   Wing = wings.Wing
+  body.Aero = aero.FixedDragArea
   Powerplant = propulsion.ElectricPowerplant

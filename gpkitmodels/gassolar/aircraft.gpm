@@ -1,12 +1,14 @@
-# The two aircraft. Each level of detail chooses their wing and powerplant.
+# The two aircraft. Each level of detail chooses their wing, body and powerplant.
 
-import "flight.gpm" as flights
+import "flight.gpm"
 import "wing.gpm" as wings
+import "body.gpm" as bodies
 import "propulsion.gpm" as propulsion
 
 
 model Gas "A gas-powered aircraft that loiters for a required time."
   param Wing = wings.SimpleWing
+  param Body = bodies.LumpedBody
   param Powerplant = propulsion.FixedBSFC
   W [lbf] "takeoff weight"
   W_zf [lbf] "zero-fuel weight"
@@ -14,31 +16,31 @@ model Gas "A gas-powered aircraft that loiters for a required time."
   W_cent [lbf] "zero-fuel weight carried at the wing's center: all but the wing"
   z [-] "Breguet endurance exponent, log of takeoff over zero-fuel weight"
   m_pay = 10 [lb] "payload mass"
-  f_rest = 0.2 "structure outside the wing, as a fraction of takeoff weight"
   t_end = 7 [day] "required endurance"
-  state = flights.FlightState()
+  state = FlightState()
   # The fuel sits at the center, and the spar is sized full of it.
   wing = Wing(W_ac = W, W_cent = W_cent + W_fuel, state = state)
-  flight = flights.Flight(wing = wing, W = W, state = state)
+  body = Body(W_ac = W)
+  flight = Flight(wing = wing, body = body, W = W, state = state)
   powerplant = Powerplant(wing = wing, W_ac = W, flight = flight, W_fuel = W_fuel)
 
   weights:
     W_zf >= W_cent + wing.W
-    W_cent >= m_pay*flights.g + f_rest*W + powerplant.W
-  exponent: z >= powerplant.BSFC*flights.g*flight.P*t_end/W
+    W_cent >= m_pay*g + body.W + powerplant.W
+  exponent: z >= powerplant.BSFC*g*flight.P*t_end/W
   fuel: W_fuel >= W_zf*(z + z^2/2 + z^3/6 + z^4/24)
   breguet: W_zf + W_fuel <= W
 
 
 model Solar "A solar-electric aircraft that stores a day's surplus to fly through the night."
   param Wing = wings.SimpleWing
+  param Body = bodies.LumpedBody
   param Powerplant = propulsion.FixedMotor
   W [lbf] "weight"
   S_cells [m^2] "solar cell area"
   E_batt [W*hr] "battery energy"
   W_cent [lbf] "weight carried at the wing's center: all but the wing and the battery and cells it holds"
   m_pay = 10 [lb] "payload mass"
-  f_rest = 0.2 "structure outside the wing, as a fraction of weight"
   eta_solar = 0.2 "solar cell efficiency"
   rho_solar = 0.3 [kg/m^2] "solar cell mass per area"
   h_batt = 350 [W*hr/kg] "battery specific energy"
@@ -46,14 +48,15 @@ model Solar "A solar-electric aircraft that stores a day's surplus to fly throug
   E_sun = 6 [kW*hr/m^2] "solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice"
   t_day = 10.4 [hr] "daylight, 25 deg N at the December solstice"
   computed t_night = 24 [hr] - t_day
-  state = flights.FlightState()
+  state = FlightState()
   wing = Wing(W_ac = W, W_cent = W_cent, state = state)
-  flight = flights.Flight(wing = wing, W = W, state = state)
+  body = Body(W_ac = W)
+  flight = Flight(wing = wing, body = body, W = W, state = state)
   powerplant = Powerplant(wing = wing, W_ac = W, flight = flight)
 
   weights:
-    W >= W_cent + wing.W + rho_solar*flights.g*S_cells + E_batt*flights.g/h_batt
-    W_cent >= m_pay*flights.g + f_rest*W + powerplant.W
+    W >= W_cent + wing.W + rho_solar*g*S_cells + E_batt*g/h_batt
+    W_cent >= m_pay*g + body.W + powerplant.W
   day: eta_solar*E_sun*S_cells >= flight.P*t_day/powerplant.eta + E_batt/eta_batt
   night: E_batt >= flight.P*t_night/powerplant.eta
   cells_fit: S_cells <= wing.S

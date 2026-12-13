@@ -1,4 +1,4 @@
-# Aerodynamics: of the whole aircraft at a flight condition, and of its airfoil.
+# Aerodynamics at a flight condition: of the wing, its airfoil, and the body.
 
 
 model FixedLDAero "Drag at one lift-to-drag ratio, the same at every speed, though a real wing's falls away from its best speed."
@@ -18,15 +18,29 @@ model WingAero "Lift and drag: the airfoil's profile drag, drag outside the wing
   C_L [-] "lift coefficient"
   C_D [-] "drag coefficient"
   D [lbf] "drag"
-  CDA_0 = 0.16 [ft^2] "drag area of the fuselage, booms and tail, until they are modeled"
   mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
   Re = state.rho*state.V*wing.c/mu
   section = wing.airfoil.Aero(airfoil = wing.airfoil, C_L = C_L, Re = Re)
 
   lift: W <= 0.5*state.rho*state.V^2*C_L*wing.S
-  polar: C_D >= CDA_0/wing.S + section.c_d + C_L^2/(pi*wing.e*wing.AR)
+  polar: C_D >= section.c_d + C_L^2/(pi*wing.e*wing.AR)
   stall: C_L <= section.C_Lmax
   drag: D >= 0.5*state.rho*state.V^2*C_D*wing.S
+
+
+model DragInLD "The body's drag, counted in the aircraft's lift-to-drag ratio."
+  uses body "the body"
+  uses state "the flight condition"
+  D = 0 [lbf] "drag, counted in the aircraft's lift-to-drag ratio"
+
+
+model FixedDragArea "The body's drag at a fixed drag area."
+  uses body "the body"
+  uses state "the flight condition"
+  D [lbf] "drag"
+  CDA_0 = 0.16 [ft^2] "drag area of the fuselage, booms and tail, until they are modeled"
+
+  drag: D >= 0.5*state.rho*state.V^2*CDA_0
 
 
 model LowReAero2D "The airfoil's section aerodynamics at low Reynolds number: profile drag rises toward stall and falls with Reynolds number."

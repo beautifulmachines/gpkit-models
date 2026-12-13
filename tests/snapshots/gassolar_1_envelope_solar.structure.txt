@@ -5,11 +5,11 @@
   free  W_cent
   free  P
   free  S
+  free  body.W
   free  wing.W
   fixed E_sun
   fixed eta_batt
   fixed eta_solar
-  fixed f_rest
   fixed h_batt
   fixed m_pay
   fixed rho_solar
@@ -22,7 +22,7 @@
   cons  E_batt ≥ P⋅t_night/eta
   cons  S_cells ≤ S
   cons (weights)  W ≥ W_cent + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
-  cons (weights)  W_cent ≥ m_pay⋅g + f_rest⋅W + powerplant.W
+  cons (weights)  W_cent ≥ m_pay⋅g + body.W + powerplant.W
 [state]
   free  V
   fixed rho
@@ -36,17 +36,25 @@
   fixed W_S
   cons  S = W/W_S
   cons  wing.W ≥ f_wing⋅W
+[body]
+  free  body.W
+  free  W
+  fixed f_rest
+  cons  body.W ≥ f_rest⋅W
 [flight]
   free  P
-  free  D
+  free  aero.D
   free  V  [state]
   fixed eta_prop
-  cons  P ≥ D⋅V/eta_prop
+  fixed body_aero.D
+  cons  P ≥ (aero.D + body_aero.D)⋅V/eta_prop
 [flight.aero]
   free  D
   free  W
   fixed L_D
   cons  D ≥ W/L_D
+[flight.body_aero]
+  fixed D
 [powerplant]
   fixed eta
   fixed W

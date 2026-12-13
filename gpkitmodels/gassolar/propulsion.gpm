@@ -1,6 +1,6 @@
 # Powerplants: an engine and its fuel tank, or a motor, each sized to climb.
 
-import "flight.gpm" as flights
+import "flight.gpm"
 
 
 model FixedBSFC "An engine and fuel tank whose weights aren't modeled, burning fuel at one rate."
@@ -21,7 +21,7 @@ model PistonPowerplant "A piston engine sized to climb, burning more fuel per un
   BSFC [lb/(hp*hr)] "brake specific fuel consumption in loiter"
   engine = Engine()
   tank = FuelTank(W_fuel = W_fuel)
-  climb = flights.ClimbCase(wing = wing, W = W_ac, flight = flight)
+  climb = ClimbCase(wing = wing, W = W_ac, flight = flight)
   loiter = EngineAtThrottle(engine = engine, P = flight.P, BSFC = BSFC)
 
   sizing: engine.P_max >= climb.P
@@ -69,7 +69,7 @@ model ElectricPowerplant "An electric motor and controller, sized to climb."
   uses W_ac [lbf] "aircraft weight"
   uses flight "the loiter flight"
   motor = Motor()
-  climb = flights.ClimbCase(wing = wing, W = W_ac, flight = flight)
+  climb = ClimbCase(wing = wing, W = W_ac, flight = flight)
   W = motor.W
   eta = motor.eta
 
@@ -83,4 +83,4 @@ model Motor "An electric motor and its controller, sized by maximum shaft power.
   p_spec = 2 [kW/kg] "specific power, motor and controller"
   eta = 0.9 "motor and controller efficiency"
 
-  weight: W >= P_max*flights.g/p_spec
+  weight: W >= P_max*g/p_spec
