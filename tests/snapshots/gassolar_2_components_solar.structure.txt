@@ -35,8 +35,11 @@
   cons (power_fits)  P ≤ P_max
 [state]
   free  V
+  fixed E_sun
+  fixed k
   fixed mu
   fixed rho
+  fixed t_night
   fixed V_wind
   cons  V ≥ V_wind
 [payload]
@@ -210,18 +213,18 @@
   fixed rho_A
 [battery]
   free  E_max
-  fixed eta
   fixed h
+  fixed loss
   fixed rho
 [balance]
   free  E
   free  P  [loiter]
   free  S  [cells]
-  fixed E_sun
   fixed t_day
-  fixed t_night
-  fixed battery.eta  [battery]
+  fixed E_sun  [state]
   fixed cells.eta  [cells]
   fixed motor.eta  [motor]
-  cons  cells.eta⋅E_sun⋅S ≥ P/motor.eta⋅t_day + E/battery.eta
+  fixed loss  [battery]
+  fixed t_night  [state]
+  cons  cells.eta⋅E_sun⋅S ≥ P/motor.eta⋅t_day + (1 + loss)⋅E
   cons  E ≥ P/motor.eta⋅t_night

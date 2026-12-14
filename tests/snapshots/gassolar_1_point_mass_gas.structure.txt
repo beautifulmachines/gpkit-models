@@ -8,8 +8,11 @@
   cons  W_end ≥ m⋅g + f_struct⋅W
 [state]
   free  V
+  fixed E_sun
+  fixed k
   fixed mu
   fixed rho
+  fixed t_night
   fixed V_wind
   cons  V ≥ V_wind
 [payload]

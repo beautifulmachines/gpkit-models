@@ -46,10 +46,11 @@ model Gas extends Aircraft "A gas-powered aircraft that loiters for a required t
 
 
 model Solar extends Aircraft "A solar-electric aircraft that stores a day's surplus to fly through the night, with its battery in the wing and cells on it."
+  param Balance = SquareDay
   motor = Motor()
   cells = SolarCells()
   battery = Battery()
-  balance = EnergyBalance(P = loiter.P/motor.eta, cells = cells, battery = battery)
+  balance = Balance(P = loiter.P/motor.eta, cells = cells, battery = battery, state = state)
 
   weights:
     W >= W_cent + wing.W + cells.W + battery.W
