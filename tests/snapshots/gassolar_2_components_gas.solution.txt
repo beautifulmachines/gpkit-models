@@ -1,20 +1,20 @@
 
            ┃┓           ┓           ┓           ┓           ┓
            ┃┃           ┃           ┃           ┃           ┃
-           ┃┃           ┃           ┃           ┃           ┣╸W_end╶⎨
-           ┃┃           ┃           ┣╸W_max     ┣╸W_fuel    ┃ (28.8lbf)
-           ┃┃           ┃           ┃ (13.8lbf) ┃ (13.8lbf) ┛
+           ┃┃           ┃           ┣╸W_max     ┣╸W_fuel    ┣╸W_end╶⎨
+           ┃┃           ┃           ┃ (13.8lbf) ┃ (13.8lbf) ┛ (28.8lbf)
            ┃┃           ┃           ┛           ┛           ┣╸z╶⎨
            ┃┃           ┃           ┓                   /┣╸l╶⎨
            ┃┃           ┃           ┃                   /┛ (1.15m)
-           ┃┃           ┣╸W_cent    ┣╸g                 ┓       ┓
-      Cost╺┫┃           ┃ (34.7lbf) ┃ (9.81m/s², fixed) ┣╸W_max ┣╸W_fuel╶⎨
- (42.6lbf) ┃┣╸W         ┃           ┛                   ┛       ┛
-           ┃┃ (42.6lbf) ┃           ┓           ┓
-           ┃┃           ┃           ┣╸tail.W    ┣╸f_rest
-           ┃┃           ┃           ┛ (7.23lbf) ┛ (0.17, fixed)
+           ┃┃           ┃           ┣╸g                 ┓       ┓
+           ┃┃           ┣╸W_cent    ┃ (9.81m/s², fixed) ┣╸W_max ┣╸W_fuel╶⎨
+      Cost╺┫┃           ┃ (34.7lbf) ┛                   ┛       ┛
+ (42.6lbf) ┃┣╸W         ┃           ┓           ┓
+           ┃┃ (42.6lbf) ┃           ┣╸systems.W ┣╸f_sys
+           ┃┃           ┃           ┛ (5.96lbf) ┛ (0.14, fixed)
            ┃┃           ┃           ┣╸fuselage.W
-           ┃┃           ┛           ┣╸tank.W
+           ┃┃           ┃           ┣╸tank.W
+           ┃┃           ┛           ┣╸tail.W
            ┃┃           ┓           /┓
            ┃┃           ┃            ┃
            ┃┃           ┣╸wing.W    /┣╸V_wind
@@ -22,13 +22,13 @@
 
 
 
-       ┃┣╸W ≥ W_cent + wing.W
-       ┃┛
        ┃┣╸W ≤ 0.5⋅state.rho⋅state.V²⋅loiter.wing_aero.C_L⋅wing.S
        ┃┛
-       ┃┣╸W_end ≥ m⋅g + wing.W + fuselage.W + tail.W + engine.W + tank.W
+       ┃┣╸W ≥ W_cent + wing.W
        ┃┛
-       ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + engine.W + tank.W + W_max
+       ┃┣╸W_end ≥ m⋅g + wing.W + fuselage.W + tail.W + systems.W + engine.W …
+       ┃┛
+       ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + engine.W + tank.W…
        ┃┛
        ┃┣╸loiter.P ≥ (loiter.wing_aero.D + loiter.fuselage_aero.D + loiter.t…
  Model╺┫┣╸z ≥ BSFC_best⋅g⋅loiter.P⋅t_end/W
@@ -39,8 +39,8 @@
        ┃┣╸W_fuel ≤ W_max
        ┃┣╸skin.W ≥ skin.rho_A⋅g⋅wing.S
        ┃┣╸wing.W ≥ skin.W + spar.W
-       ┃┣╸tail.W ≥ f_rest⋅W
-       ┃┣╸[21 terms]
+       ┃┣╸systems.W ≥ f_sys⋅W
+       ┃┣╸[22 terms]
        ┃┛
 
 
@@ -76,7 +76,7 @@ C_f : 0.005431        skin friction coefficient
 climb.tail_aero
     D : 0.09764 [lbf]             drag
 ...constants
-CDA_0 : 0.1     [ft²] (+0.002172) drag area of the tail and booms
+CDA_0 : 0.1     [ft²] (+0.002172) drag area of the tail and boom
 
 climb.wing_aero
 C_D : 0.02571        drag coefficient
@@ -123,7 +123,7 @@ C_f : 0.005421        skin friction coefficient
 loiter.tail_aero
     D : 0.09949 [lbf]            drag
 ...constants
-CDA_0 : 0.1     [ft²] (+0.07002) drag area of the tail and booms
+CDA_0 : 0.1     [ft²] (+0.07002) drag area of the tail and boom
 
 loiter.wing_aero
 C_D : 0.02492        drag coefficient
@@ -147,10 +147,15 @@ state
     mu : 1.5e-05 [kg/m/s] (+0.1881)  dynamic viscosity of air at altitude
 V_wind : 30      [kn]     (+0.05467) wind speed to hold station against
 
-tail
-     W : 7.234 [lbf]           weight
+systems
+    W : 5.957 [lbf]           weight
 ...constants
-f_rest : 0.17        (+0.5292) tail, booms and systems, as a fraction of aircraft weight
+f_sys : 0.14        (+0.4358) systems, as a fraction of aircraft weight
+
+tail
+     W : 1.277 [lbf]            weight
+...constants
+f_tail : 0.03        (+0.09339) tail and boom, as a fraction of aircraft weight
 
 tank
        W : 1.377 [lbf]             weight, empty
@@ -182,25 +187,26 @@ W : 0 [lbf] (0) spar weight, counted in the skin's
 
 Most Sensitive Constraints
 --------------------------
-+1.352   : W ≥ W_cent + W
++1.334   : W ≥ W_cent + W
 +1.298   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+1.191   : W_end ≥ m⋅g + W + W + W + W + W
-+1.103   : W_cent ≥ m⋅g + W + W + W + W + W_max
++1.203   : W_end ≥ m⋅g + W + W + W + W + W + W
++1.088   : W_cent ≥ m⋅g + W + W + W + W + W + W_max
 +0.9462  : P ≥ (D + D + D)⋅V/eta_prop
 +0.9462  : z ≥ BSFC_best⋅g⋅P⋅t_end/W
 +0.8333  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.8333  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 +0.7835  : W_fuel ≥ W_end⋅(z + z²/2 + z³/6 + z⁴/24)
-+0.6027  : W ≥ W_end + W_fuel
-+0.5885  : W_fuel ≤ W_max
++0.6209  : W ≥ W_end + W_fuel
++0.5826  : W_fuel ≤ W_max
 +0.5727  : W ≥ W + W
 +0.5727  : W ≥ rho_A⋅g⋅S
-+0.5292  : W ≥ f_rest⋅W
++0.4358  : W ≥ f_sys⋅W
 +0.3591  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
 +0.1536  : S ≥ π²/2⋅R⋅l
 +0.1094  : W ≥ rho_A⋅g⋅S
 +0.1007  : W ≥ f_tank⋅W_max
 +0.09943 : f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + W_max/(rho_fuel⋅g)
++0.09339 : W ≥ f_tail⋅W
 +0.07002 : D ≥ 0.5⋅rho⋅V²⋅CDA_0
 +0.06162 : P_climb ≤ P_max
 +0.06162 : P_climb ≥ P + W⋅climb_rate/eta_prop

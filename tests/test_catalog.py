@@ -49,6 +49,7 @@ _TOML_UNITS = (
             "gassolar_2_components_solar": _NO_TOML,
             "gassolar_3_structure_solar": _NO_TOML,
             "gassolar_4_propulsion_solar": _NO_TOML,
+            "gassolar_5_tail_solar": _NO_TOML,
         },
     ),
 )

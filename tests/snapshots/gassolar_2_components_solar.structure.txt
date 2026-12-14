@@ -12,6 +12,7 @@
   free  wing.S
   free  fuselage.W
   free  motor.W
+  free  systems.W
   free  tail.W
   free  wing.W
   fixed AR
@@ -29,7 +30,7 @@
   cons  E_max/(h⋅rho) ≤ wing.f_fill⋅0.68⋅tau⋅((wing.S/AR)^0.5)²⋅(AR⋅wing.S)^0.5
   cons  V ≤ fuselage.f_fill⋅0.6667⋅π⋅l⋅R²
   cons (weights)  W ≥ W_cent + wing.W + rho_A⋅g⋅cells.S + E_max⋅g/h
-  cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + motor.W
+  cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + motor.W
   cons (power_fits)  P_climb ≤ P_max
   cons (power_fits)  P ≤ P_max
 [state]
@@ -79,8 +80,13 @@
 [tail]
   free  tail.W
   free  W
-  fixed f_rest
-  cons  tail.W ≥ f_rest⋅W
+  fixed f_tail
+  cons  tail.W ≥ f_tail⋅W
+[systems]
+  free  systems.W
+  free  W
+  fixed f_sys
+  cons  systems.W ≥ f_sys⋅W
 [loiter]
   free  P
   free  fuselage_aero.D

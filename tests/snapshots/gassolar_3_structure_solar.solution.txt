@@ -5,11 +5,11 @@
            ┃┃           ┃           ┣╸g⋅m
            ┃┃           ┃           ┃ (98.1m⋅lb/s², fixed)
            ┃┃           ┣╸W_cent    ┛
-           ┃┃           ┃ (16.3lbf) ┓          ┓
-           ┃┃           ┃           ┃          ┃
-           ┃┃           ┃           ┣╸tail.W   ┣╸f_rest
-      Cost╺┫┃           ┃           ┛ (5.2lbf) ┛ (0.17, fixed)
- (30.6lbf) ┃┣╸W         ┛           ┣╸fuselage.W
+           ┃┃           ┃ (16.3lbf) ┓           ┓
+           ┃┃           ┃           ┣╸systems.W ┣╸f_sys
+           ┃┃           ┃           ┛ (4.28lbf) ┛ (0.14, fixed)
+      Cost╺┫┃           ┃           ┣╸fuselage.W
+ (30.6lbf) ┃┣╸W         ┛           ┣╸tail.W
            ┃┃ (30.6lbf) ┓            ┓           ┓                    /
            ┃┃           ┃            ┃           ┃
            ┃┃           ┣╸E_max      ┣╸loiter.P  ┣╸loiter.wing_aero.D /
@@ -28,7 +28,7 @@
        ┃┃
        ┃┛
        ┃┓
-       ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + motor.W
+       ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + motor.W
        ┃┛
        ┃┣╸W ≤ 0.5⋅state.rho⋅state.V²⋅loiter.wing_aero.C_L⋅wing.S
  Model╺┫┛
@@ -37,10 +37,10 @@
        ┃┣╸balance.E ≤ E_max
        ┃┣╸loiter.wing_aero.C_D ≥ loiter.wing_aero.section.c_d + loiter.wing_…
        ┃┣╸loiter.wing_aero.D ≥ 0.5⋅state.rho⋅state.V²⋅loiter.wing_aero.C_D⋅w…
-       ┃┣╸tail.W ≥ f_rest⋅W
        ┃┣╸wing.W ≥ skin.W + spar.W
        ┃┓
-       ┃┣╸[26 terms]
+       ┃┃
+       ┃┣╸[28 terms]
        ┃┛
 
 
@@ -89,7 +89,7 @@ C_f : 0.005705        skin friction coefficient
 climb.tail_aero
     D : 0.09438 [lbf]              drag
 ...constants
-CDA_0 : 0.1     [ft²] (+0.0007158) drag area of the tail and booms
+CDA_0 : 0.1     [ft²] (+0.0007158) drag area of the tail and boom
 
 climb.wing_aero
 C_D : 0.02615        drag coefficient
@@ -129,7 +129,7 @@ C_f : 0.005675        skin friction coefficient
 loiter.tail_aero
     D : 0.09949 [lbf]            drag
 ...constants
-CDA_0 : 0.1     [ft²] (+0.07384) drag area of the tail and booms
+CDA_0 : 0.1     [ft²] (+0.07384) drag area of the tail and boom
 
 loiter.wing_aero
 C_D : 0.02392        drag coefficient
@@ -160,10 +160,15 @@ state
 V_wind : 30      [kn]     (+0.1924) wind speed to hold station against
     mu : 1.5e-05 [kg/m/s] (+0.1727) dynamic viscosity of air at altitude
 
-tail
-     W : 5.198 [lbf]           weight
+systems
+    W : 4.281 [lbf]           weight
 ...constants
-f_rest : 0.17        (+0.4011) tail, booms and systems, as a fraction of aircraft weight
+f_sys : 0.14        (+0.3303) systems, as a fraction of aircraft weight
+
+tail
+     W : 0.9173 [lbf]            weight
+...constants
+f_tail : 0.03         (+0.07078) tail and boom, as a fraction of aircraft weight
 
 wing
     AR : 30.72                 aspect ratio
@@ -196,7 +201,7 @@ sigma : 500       [MPa]   (~0)      allowable stress, carbon fiber
 wing.spar.climb_gust
      N : 3.146                    limit load factor from the gust
 ...constants
- f_tip : 0.2         (-1.085e-07) allowable tip deflection, as a fraction of semi-span
+ f_tip : 0.2         (-1.178e-07) allowable tip deflection, as a fraction of semi-span
 U_gust : 5     [m/s] (~0)         design vertical gust velocity
     SF : 1.5         (~0)         safety factor from limit to ultimate load
 
@@ -216,22 +221,23 @@ f_tip : 0.2  (~0) allowable tip deflection, as a fraction of semi-span
 Most Sensitive Constraints
 --------------------------
 +2.237   : W ≥ W_cent + W + rho_A⋅g⋅S + E_max⋅g/h
-+1.26    : W_cent ≥ m⋅g + W + W + W
++1.26    : W_cent ≥ m⋅g + W + W + W + W
 +0.8628  : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.682   : P ≥ (D + D + D)⋅V/eta_prop
 +0.6428  : E ≥ P/eta⋅t_night
 +0.5858  : E ≤ E_max
 +0.5787  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.5787  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-+0.4011  : W ≥ f_rest⋅W
 +0.36    : W ≥ W + W
 +0.3336  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
++0.3303  : W ≥ f_sys⋅W
 +0.2946  : W ≥ rho_A⋅g⋅S
 +0.1924  : V ≥ V_wind
 +0.1021  : S ≥ π²/2⋅R⋅l
 +0.09616 : eta⋅E_sun⋅S ≥ P/eta⋅t_day + E/eta
 +0.07384 : D ≥ 0.5⋅rho⋅V²⋅CDA_0
 +0.07237 : W ≥ rho_A⋅g⋅S
++0.07078 : W ≥ f_tail⋅W
 +0.06607 : V ≤ f_fill⋅0.6667⋅π⋅l⋅R²
 +0.0654  : W ≥ W
 +0.0654  : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3

@@ -1,5 +1,5 @@
-# The aircraft of components: a wing, a fuselage, a tail and a payload, in loiter and climb. Gas
-# and solar each add their powerplant and energy system, and the couplings they bring.
+# The aircraft of components: a wing, a fuselage, a tail, systems and a payload, in loiter and
+# climb. Gas and solar each add their powerplant and energy system, and the couplings they bring.
 
 import "flight.gpm"
 import "wing.gpm"
@@ -8,6 +8,7 @@ import "tail.gpm"
 import "propulsion.gpm"
 import "energy.gpm"
 import "payload.gpm"
+import "systems.gpm"
 
 
 model Aircraft "An aircraft of components: a wing, a fuselage and a tail, carrying a payload."
@@ -19,7 +20,8 @@ model Aircraft "An aircraft of components: a wing, a fuselage and a tail, carryi
   climb_state = AirState()
   wing = Wing(W_ac = W, W_cent = W_cent, loiter_state = state, climb_state = climb_state)
   fuselage = Fuselage()
-  tail = Tail(W_ac = W)
+  tail = Tail(wing = wing, W_ac = W, loiter_state = state, climb_state = climb_state)
+  systems = Systems(W_ac = W)
   loiter = Flight(wing = wing, fuselage = fuselage, tail = tail, W = W, state = state)
   climb = Climb(wing = wing, fuselage = fuselage, tail = tail, W = W, state = climb_state)
 
@@ -34,8 +36,8 @@ model Gas extends Aircraft "A gas-powered aircraft that loiters for a required t
   # It takes off with its tank full, which the spar is sized for.
   weights:
     W >= W_cent + wing.W
-    W_cent >= payload.W + fuselage.W + tail.W + engine.W + tank.W + tank.W_max
-    breguet.W_end >= payload.W + wing.W + fuselage.W + tail.W + engine.W + tank.W
+    W_cent >= payload.W + fuselage.W + tail.W + systems.W + engine.W + tank.W + tank.W_max
+    breguet.W_end >= payload.W + wing.W + fuselage.W + tail.W + systems.W + engine.W + tank.W
   power_fits:
     climb.P_climb <= engine.P_max
     loiter.P <= engine.P_max
@@ -51,7 +53,7 @@ model Solar extends Aircraft "A solar-electric aircraft that stores a day's surp
 
   weights:
     W >= W_cent + wing.W + cells.W + battery.W
-    W_cent >= payload.W + fuselage.W + tail.W + motor.W
+    W_cent >= payload.W + fuselage.W + tail.W + systems.W + motor.W
   power_fits:
     climb.P_climb <= motor.P_max
     loiter.P <= motor.P_max
