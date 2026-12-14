@@ -5,9 +5,9 @@
            ┃┃           ┃           ┃ (98.1m⋅lb/s², fixed)
            ┃┃           ┣╸W_cent    ┛
            ┃┃           ┃ (17.2lbf) ┓           ┓
-           ┃┃           ┃           ┣╸tail.W    ┣╸f_rest
-           ┃┃           ┃           ┛ (5.98lbf) ┛ (0.17, fixed)
-           ┃┃           ┛           ┣╸[2 terms]
+           ┃┃           ┃           ┣╸systems.W ┣╸f_sys
+           ┃┃           ┃           ┛ (4.92lbf) ┛ (0.14, fixed)
+           ┃┃           ┛           ┣╸[3 terms]
       Cost╺┫┃           ┓            ┓           ┓                    /
  (35.2lbf) ┃┣╸W         ┃            ┃           ┃
            ┃┃ (35.2lbf) ┃            ┃           ┣╸loiter.wing_aero.D /
@@ -27,7 +27,7 @@
        ┃┣╸W ≥ W_cent + wing.W + cells.rho_A⋅g⋅cells.S + E_max⋅g/h
        ┃┃
        ┃┛
-       ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + motor.W
+       ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + motor.W
        ┃┛
        ┃┣╸W ≤ 0.5⋅state.rho⋅state.V²⋅loiter.wing_aero.C_L⋅wing.S
        ┃┛
@@ -39,9 +39,9 @@
        ┃┣╸E ≤ E_max
        ┃┣╸skin.W ≥ skin.rho_A⋅g⋅wing.S
        ┃┣╸wing.W ≥ skin.W + spar.W
-       ┃┣╸tail.W ≥ f_rest⋅W
+       ┃┣╸systems.W ≥ f_sys⋅W
        ┃┣╸loiter.wing_aero.section.c_d ≥ (state.rho⋅state.V⋅(wing.S/AR)^0.5/…
-       ┃┣╸[20 terms]
+       ┃┣╸[21 terms]
 
 
 Optimal Cost
@@ -89,7 +89,7 @@ C_f : 0.005685        skin friction coefficient
 climb.tail_aero
     D : 0.09601 [lbf]              drag
 ...constants
-CDA_0 : 0.1     [ft²] (+0.0007053) drag area of the tail and booms
+CDA_0 : 0.1     [ft²] (+0.0007053) drag area of the tail and boom
 
 climb.wing_aero
 C_D : 0.02656        drag coefficient
@@ -129,7 +129,7 @@ C_f : 0.005665        skin friction coefficient
 loiter.tail_aero
     D : 0.09949 [lbf]            drag
 ...constants
-CDA_0 : 0.1     [ft²] (+0.07479) drag area of the tail and booms
+CDA_0 : 0.1     [ft²] (+0.07479) drag area of the tail and boom
 
 loiter.wing_aero
 C_D : 0.02503        drag coefficient
@@ -160,10 +160,15 @@ state
     mu : 1.5e-05 [kg/m/s] (+0.1718)  dynamic viscosity of air at altitude
 V_wind : 30      [kn]     (+0.09522) wind speed to hold station against
 
-tail
-     W : 5.979 [lbf]          weight
+systems
+    W : 4.924 [lbf]           weight
 ...constants
-f_rest : 0.17        (+0.443) tail, booms and systems, as a fraction of aircraft weight
+f_sys : 0.14        (+0.3648) systems, as a fraction of aircraft weight
+
+tail
+     W : 1.055 [lbf]            weight
+...constants
+f_tail : 0.03        (+0.07818) tail and boom, as a fraction of aircraft weight
 
 wing
      S : 3.704 [m²]            wing area
@@ -189,7 +194,7 @@ W : 0 [lbf] (0) spar weight, counted in the skin's
 Most Sensitive Constraints
 --------------------------
 +2.606   : W ≥ W_cent + W + rho_A⋅g⋅S + E_max⋅g/h
-+1.271   : W_cent ≥ m⋅g + W + W + W
++1.271   : W_cent ≥ m⋅g + W + W + W + W
 +1.142   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.8507  : P ≥ (D + D + D)⋅V/eta_prop
 +0.8018  : E ≥ P/eta⋅t_night
@@ -198,11 +203,12 @@ Most Sensitive Constraints
 +0.7307  : E ≤ E_max
 +0.4842  : W ≥ W + W
 +0.4842  : W ≥ rho_A⋅g⋅S
-+0.443   : W ≥ f_rest⋅W
++0.3648  : W ≥ f_sys⋅W
 +0.3318  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
 +0.1199  : eta⋅E_sun⋅S ≥ P/eta⋅t_day + E/eta
 +0.09957 : S ≥ π²/2⋅R⋅l
 +0.09522 : V ≥ V_wind
++0.07818 : W ≥ f_tail⋅W
 +0.07479 : D ≥ 0.5⋅rho⋅V²⋅CDA_0
 +0.06983 : W ≥ rho_A⋅g⋅S
 +0.0644  : V ≤ f_fill⋅0.6667⋅π⋅l⋅R²

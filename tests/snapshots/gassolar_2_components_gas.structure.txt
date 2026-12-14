@@ -8,6 +8,7 @@
   free  R
   free  engine.W
   free  fuselage.W
+  free  systems.W
   free  tail.W
   free  tank.W
   free  wing.W
@@ -22,8 +23,8 @@
   cons  W_fuel ≤ W_max
   cons  f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + W_max/(rho_fuel⋅g)
   cons (weights)  W ≥ W_cent + wing.W
-  cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + engine.W + tank.W + W_max
-  cons (weights)  W_end ≥ m⋅g + wing.W + fuselage.W + tail.W + engine.W + tank.W
+  cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + engine.W + tank.W + W_max
+  cons (weights)  W_end ≥ m⋅g + wing.W + fuselage.W + tail.W + systems.W + engine.W + tank.W
   cons (power_fits)  P_climb ≤ P_max
   cons (power_fits)  P ≤ P_max
 [state]
@@ -73,8 +74,13 @@
 [tail]
   free  tail.W
   free  W
-  fixed f_rest
-  cons  tail.W ≥ f_rest⋅W
+  fixed f_tail
+  cons  tail.W ≥ f_tail⋅W
+[systems]
+  free  systems.W
+  free  W
+  fixed f_sys
+  cons  systems.W ≥ f_sys⋅W
 [loiter]
   free  P
   free  fuselage_aero.D

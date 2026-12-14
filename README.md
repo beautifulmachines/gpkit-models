@@ -11,6 +11,9 @@ This repository contains those GP-/SP-compatible models that we consider well do
   * [Cylindrical Beam Moment of Inertia](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/misc/Moment%20of%20Inertia%20(cylindrical%20beam)): GP approximation of cylindrical beam MOI
   * [Net Present Value](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/misc/Net%20Present%20Value): financial tradeoff between cash and equipment
   * [Raymer Weights](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/misc/Raymer%20Weights): rule-of-thumb weight relations for aircraft design
+* **Top-down modeling**
+  * [Gas vs solar](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/gassolar/): a long-endurance aircraft built level by level, from a point mass to components with structure, propulsion and a tail, solving both architectures at every level
+  * [Building a model top-down](docs/top-down-modeling.md): the method, and what each level taught about it
 * **GP models**
   * Aircraft
     * [Wing Structural and Aero Models](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/GP/aircraft/wing)
