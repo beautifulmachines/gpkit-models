@@ -2,8 +2,8 @@
   free  W
   free  W_cent
   free  l
-  free  climb.P
-  free  loiter.P
+  free  P
+  free  P_climb
   free  P_max
   free  R
   free  engine.W
@@ -24,8 +24,8 @@
   cons (weights)  W ≥ W_cent + wing.W
   cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + engine.W + tank.W + W_max
   cons (weights)  W_end ≥ m⋅g + wing.W + fuselage.W + tail.W + engine.W + tank.W
-  cons (power_fits)  climb.P ≤ P_max
-  cons (power_fits)  loiter.P ≤ P_max
+  cons (power_fits)  P_climb ≤ P_max
+  cons (power_fits)  P ≤ P_max
 [state]
   free  V
   fixed mu
@@ -35,6 +35,10 @@
 [payload]
   fixed m
   fixed V
+[climb_state]
+  free  V
+  fixed mu
+  fixed rho
 [wing]
   free  S
   free  W
@@ -126,30 +130,28 @@
   cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
 [climb]
   free  P
+  free  P_climb
   free  fuselage_aero.D
   free  tail_aero.D
   free  wing_aero.D
-  free  V
+  free  V  [climb_state]
   free  W
   fixed climb_rate
-  fixed eta_prop  [loiter]
-  cons  P ≥ ((wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V + W⋅climb_rate)/eta_prop
-[climb.state]
-  free  V
-  fixed mu
-  fixed rho
+  fixed eta_prop
+  cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
+  cons  P_climb ≥ P + W⋅climb_rate/eta_prop
 [climb.wing_aero]
   free  C_D
   free  C_L
   free  D
   free  c_d
   free  S  [wing]
-  free  V  [climb.state]
+  free  V  [climb_state]
   free  W
   fixed AR  [wing]
   fixed C_Lmax
   fixed e  [wing]
-  fixed rho  [climb.state]
+  fixed rho  [climb_state]
   cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -158,11 +160,11 @@
   free  c_d
   free  C_L  [climb.wing_aero]
   free  S  [wing]
-  free  V  [climb.state]
+  free  V  [climb_state]
   fixed C_Lmax
   fixed AR  [wing]
-  fixed mu  [climb.state]
-  fixed rho  [climb.state]
+  fixed mu  [climb_state]
+  fixed rho  [climb_state]
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
@@ -172,16 +174,16 @@
   free  f  [fuselage]
   free  l  [fuselage]
   free  S  [fuselage]
-  free  V  [climb.state]
-  fixed mu  [climb.state]
-  fixed rho  [climb.state]
+  free  V  [climb_state]
+  fixed mu  [climb_state]
+  fixed rho  [climb_state]
   cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [climb.tail_aero]
   free  D
-  free  V  [climb.state]
+  free  V  [climb_state]
   fixed CDA_0
-  fixed rho  [climb.state]
+  fixed rho  [climb_state]
   cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
 [engine]
   free  P_max

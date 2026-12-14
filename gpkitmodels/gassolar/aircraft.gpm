@@ -16,11 +16,12 @@ model Aircraft "An aircraft of components: a wing, a fuselage and a tail, carryi
   W_cent [lbf] "weight carried at the wing's center"
   state = FlightState()
   payload = Payload()
-  wing = Wing(W_ac = W, W_cent = W_cent, state = state)
+  climb_state = AirState()
+  wing = Wing(W_ac = W, W_cent = W_cent, loiter_state = state, climb_state = climb_state)
   fuselage = Fuselage()
   tail = Tail(W_ac = W)
   loiter = Flight(wing = wing, fuselage = fuselage, tail = tail, W = W, state = state)
-  climb = Climb(flight = loiter, W = W)
+  climb = Climb(wing = wing, fuselage = fuselage, tail = tail, W = W, state = climb_state)
 
 
 model Gas extends Aircraft "A gas-powered aircraft that loiters for a required time, with its fuel in the fuselage."
@@ -36,7 +37,7 @@ model Gas extends Aircraft "A gas-powered aircraft that loiters for a required t
     W_cent >= payload.W + fuselage.W + tail.W + engine.W + tank.W + tank.W_max
     breguet.W_end >= payload.W + wing.W + fuselage.W + tail.W + engine.W + tank.W
   power_fits:
-    climb.P <= engine.P_max
+    climb.P_climb <= engine.P_max
     loiter.P <= engine.P_max
   fuel_fits: breguet.W_fuel <= tank.W_max
   fuselage_holds: payload.V + tank.V <= fuselage.V
@@ -52,7 +53,7 @@ model Solar extends Aircraft "A solar-electric aircraft that stores a day's surp
     W >= W_cent + wing.W + cells.W + battery.W
     W_cent >= payload.W + fuselage.W + tail.W + motor.W
   power_fits:
-    climb.P <= motor.P_max
+    climb.P_climb <= motor.P_max
     loiter.P <= motor.P_max
   night_fits: balance.E <= battery.E_max
   cells_fit: cells.S <= wing.S

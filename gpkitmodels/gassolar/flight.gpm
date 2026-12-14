@@ -12,7 +12,7 @@ model FlightState "Steady flight at altitude, holding station in a wind."
   station: V >= V_wind
 
 
-model ClimbState "Climbing flight at altitude, at an airspeed of its own."
+model AirState "Flight at altitude."
   V [knot] "airspeed"
   rho = 0.4 [kg/m^3] "air density at altitude"
   mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
@@ -27,7 +27,7 @@ model PointMassFlight "Steady, level flight of a point mass: its drag is its wei
   P = D*state.V/eta_prop
 
 
-model Flight "Steady, level flight holding station: lift equals weight, and shaft power overcomes the drag of every part."
+model Flight "Steady, level flight: lift equals weight, and shaft power overcomes the drag of every part."
   uses wing "the wing"
   uses fuselage "the fuselage"
   uses tail "the tail"
@@ -42,15 +42,9 @@ model Flight "Steady, level flight holding station: lift equals weight, and shaf
   power: P >= (wing_aero.D + fuselage_aero.D + tail_aero.D)*state.V/eta_prop
 
 
-model Climb "Climbing at the airspeed that suits it: the shaft power to overcome drag and gain height."
-  uses flight "the loiter flight, for the parts that fly and the propeller"
-  uses W [lbf] "aircraft weight"
-  P [hp] "shaft power to climb"
+model Climb extends Flight "Climbing: the shaft power to overcome drag and gain height."
   climb_rate = 100 [ft/min] "required rate of climb"
-  state = ClimbState()
-  wing_aero = flight.wing.Aero(wing = flight.wing, state = state, L = W)
-  fuselage_aero = flight.fuselage.Aero(fuselage = flight.fuselage, state = state)
-  tail_aero = flight.tail.Aero(tail = flight.tail, state = state)
+  P_climb [hp] "shaft power to climb"
 
   # Lift equals weight, as in level flight: the climb angle is small.
-  power: P >= ((wing_aero.D + fuselage_aero.D + tail_aero.D)*state.V + W*climb_rate)/flight.eta_prop
+  climb_power: P_climb >= P + W*climb_rate/eta_prop

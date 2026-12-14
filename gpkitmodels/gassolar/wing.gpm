@@ -9,7 +9,8 @@ model Wing "A rectangular wing: its planform, an airfoil, its skin and ribs, and
   param Spar = CapSpar
   uses W_ac [lbf] "aircraft weight"
   uses W_cent [lbf] "weight carried at the wing's center, for load cases"
-  uses state "the fastest flight condition, for load cases"
+  uses loiter_state "station keeping, for load cases"
+  uses climb_state "climbing, for load cases"
   S [m^2] "wing area"
   AR [-] "aspect ratio"
   W [lbf] "wing weight"
@@ -22,7 +23,7 @@ model Wing "A rectangular wing: its planform, an airfoil, its skin and ribs, and
   V_inside = f_fill*0.68*airfoil.tau*c^2*b
   airfoil = Airfoil()
   skin = Skin(S = S)
-  spar = Spar(b = b, h = h, S = S, W_ac = W_ac, W_cent = W_cent, state = state)
+  spar = Spar(b = b, h = h, S = S, W_ac = W_ac, W_cent = W_cent, loiter_state = loiter_state, climb_state = climb_state)
 
   weight: W >= skin.W + spar.W
 
@@ -46,7 +47,8 @@ model Spar "The wing's spar: what it carries, and its weight."
   uses S [m^2] "wing area"
   uses W_ac [lbf] "aircraft weight"
   uses W_cent [lbf] "weight carried at the wing's center"
-  uses state "the fastest flight condition, where a gust is met"
+  uses loiter_state "station keeping, where a gust is met"
+  uses climb_state "climbing, where a gust is met"
   W [lbf] "spar weight"
 
 
@@ -54,10 +56,11 @@ model LumpedSpar extends Spar "A spar whose weight is counted in the skin's."
   override W = 0 [lbf] "spar weight, counted in the skin's"
 
 
-model CapSpar extends Spar "A spar of carbon caps, sized for a maneuver and a gust."
+model CapSpar extends Spar "A spar of carbon caps, sized for a maneuver and a gust in each flight condition."
   caps = SparCaps(b = b)
   maneuver = ManeuverCase(caps = caps, b = b, h = h, W_cent = W_cent)
-  gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac, W_cent = W_cent, state = state)
+  loiter_gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac, W_cent = W_cent, state = loiter_state)
+  climb_gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac, W_cent = W_cent, state = climb_state)
 
   weight: W >= caps.W
 
@@ -92,7 +95,7 @@ model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular pl
   stiffness: caps.A >= N*W_cent*b^2/(8*caps.E*h^2*f_tip)
 
 
-model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust while holding station, the fastest the aircraft flies."
+model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust in a flight condition."
   uses S [m^2] "wing area"
   uses W [lbf] "aircraft weight, whose wing loading sets the gust's acceleration"
   uses state "the flight condition the gust is met in"
