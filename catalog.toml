@@ -79,3 +79,17 @@ name = "Solar, level 5: tail"
 gpm = "gpkitmodels/gassolar/5_tail.gpm"
 problem = "Solar"
 expected_cost = 29.117
+
+[[models]]
+id = "gassolar_6_sun_gas"
+name = "Gas, level 6: sun"
+gpm = "gpkitmodels/gassolar/6_sun.gpm"
+problem = "Gas"
+expected_cost = 53.637
+
+[[models]]
+id = "gassolar_6_sun_solar"
+name = "Solar, level 6: sun"
+gpm = "gpkitmodels/gassolar/6_sun.gpm"
+problem = "Solar"
+expected_cost = 30.217

@@ -1,0 +1,19 @@
+# Level 6: the sun's daily curve. Sunlight rises and falls through the day instead of holding
+# steady through the daylight hours, so the battery also carries the twilight, when the sun is up
+# but gives less than the aircraft draws. Gas is unchanged.
+
+import "aircraft.gpm" as aircraft
+import "propulsion.gpm"
+import "tail.gpm"
+import "energy.gpm"
+
+
+problem aircraft.Gas
+  minimize W
+  Engine = PistonEngine
+  Tail = BoomTail
+
+problem aircraft.Solar
+  minimize W
+  Tail = BoomTail
+  Balance = SunCurve

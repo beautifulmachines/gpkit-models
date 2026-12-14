@@ -57,3 +57,15 @@ model SquareDay extends EnergyBalance "Sunlight as steady through the daylight h
 
   day: cells.eta*state.E_sun*cells.S >= P*t_day + (1 + battery.loss)*E
   night: E >= P*state.t_night
+
+
+model SunCurve extends EnergyBalance "Sunlight that rises and falls through the day: the battery carries the night and the twilight."
+  D [W*hr/m^2] "the day's shortfall per cell area, which the battery delivers"
+  p = P/(cells.eta*cells.S)
+
+  # Near sunrise and sunset sunlight is close to linear in time, so each twilight shortfall is a
+  # triangle: p^2/(2*k) at dawn and again at dusk.
+  shortfall: D >= p*state.t_night + p^2/state.k
+  # The day's sunlight covers a full day's draw, plus the battery's losses on what it delivers.
+  day: state.E_sun >= 24 [hr]*p + battery.loss*D
+  delivered: E >= cells.eta*cells.S*D
