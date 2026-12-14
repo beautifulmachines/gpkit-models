@@ -35,8 +35,7 @@ def test_catalog_to_ir(model_entry):
 
 _NO_TOML = "TOML can't hold a computed value; gpkit-core #447 removes TOML models"
 _TOML_UNITS = (
-    "a relation whose variable cancels prints its unit-conversion factor, "
-    "which TOML reads back as physics; gpkit-core #447 removes TOML models"
+    "gpkit-core #472: TOML reads a cancelled relation's folded units as physics"
 )
 
 
