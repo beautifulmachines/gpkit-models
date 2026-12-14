@@ -1,0 +1,9 @@
+# The payload the aircraft carries.
+
+import "flight.gpm"
+
+
+model Payload "What the aircraft carries: a mass and a volume."
+  m = 10 [lb] "mass"
+  V = 0.3 [ft^3] "volume"
+  W = m*g

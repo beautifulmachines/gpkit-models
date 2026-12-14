@@ -1,41 +1,59 @@
 [Solar]
-  free  E_batt
-  free  S_cells
   free  W
   free  W_cent
+  free  AR
+  free  E
+  free  E_max
+  free  l
   free  P
-  free  S
-  free  body.W
+  free  P_climb
+  free  P_max
+  free  R
+  free  cells.S
+  free  wing.S
+  free  fuselage.W
   free  motor.W
+  free  tail.W
   free  wing.W
-  fixed E_sun
-  fixed eta_batt
-  fixed eta_solar
-  fixed h_batt
-  fixed m_pay
-  fixed rho_solar
-  fixed t_day
-  fixed t_night
-  fixed eta
+  fixed fuselage.f_fill
+  fixed wing.f_fill
   fixed g
-  cons  eta_solar⋅E_sun⋅S_cells ≥ P⋅t_day/eta + E_batt/eta_batt
-  cons  E_batt ≥ P⋅t_night/eta
-  cons  S_cells ≤ S
-  cons (weights)  W ≥ W_cent + wing.W + rho_solar⋅g⋅S_cells + E_batt⋅g/h_batt
-  cons (weights)  W_cent ≥ m_pay⋅g + body.W + motor.W
+  fixed h
+  fixed m
+  fixed rho
+  fixed rho_A
+  fixed tau
+  fixed V
+  cons  E ≤ E_max
+  cons  cells.S ≤ wing.S
+  cons  E_max/(h⋅rho) ≤ wing.f_fill⋅0.68⋅tau⋅((wing.S/AR)^0.5)²⋅(AR⋅wing.S)^0.5
+  cons  V ≤ fuselage.f_fill⋅0.6667⋅π⋅l⋅R²
+  cons (weights)  W ≥ W_cent + wing.W + rho_A⋅g⋅cells.S + E_max⋅g/h
+  cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + motor.W
+  cons (power_fits)  P_climb ≤ P_max
+  cons (power_fits)  P ≤ P_max
 [state]
   free  V
+  fixed mu
   fixed rho
   fixed V_wind
   cons  V ≥ V_wind
+[payload]
+  fixed m
+  fixed V
+[climb_state]
+  free  V
+  fixed mu
+  fixed rho
 [wing]
   free  AR
   free  S
   free  W
   free  skin.W
-  free  caps.W
+  free  spar.W
   fixed e
-  cons  W ≥ skin.W + caps.W
+  fixed f_fill
+  cons  W ≥ skin.W + spar.W
 [wing.airfoil]
   fixed tau
 [wing.skin]
@@ -45,6 +63,9 @@
   fixed g
   cons  W ≥ rho_A⋅g⋅S
 [wing.spar]
+  free  W
+  free  caps.W
+  cons  W ≥ caps.W
 [wing.spar.caps]
   free  A
   free  W
@@ -67,7 +88,7 @@
   fixed tau  [wing.airfoil]
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
   cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
-[wing.spar.gust]
+[wing.spar.loiter_gust]
   free  N
   free  A  [wing.spar.caps]
   free  AR  [wing]
@@ -85,19 +106,50 @@
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
   cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
   cons  N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
-[body]
-  free  body.W
+[wing.spar.climb_gust]
+  free  N
+  free  A  [wing.spar.caps]
+  free  AR  [wing]
+  free  S  [wing]
+  free  V  [climb_state]
+  free  W
+  free  W_cent
+  fixed f_tip
+  fixed SF
+  fixed U_gust
+  fixed E  [wing.spar.caps]
+  fixed rho  [climb_state]
+  fixed sigma  [wing.spar.caps]
+  fixed tau  [wing.airfoil]
+  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
+  cons  N ≥ 1 + 0.5⋅rho⋅V⋅2⋅π⋅U_gust⋅S/W
+[fuselage]
+  free  f
+  free  l
+  free  R
+  free  S
+  free  W
+  fixed f_fill
+  fixed rho_A
+  fixed g
+  cons  f = l/(2⋅R)
+  cons  S ≥ π²/2⋅R⋅l
+  cons  W ≥ rho_A⋅g⋅S
+[tail]
+  free  tail.W
   free  W
   fixed f_rest
-  cons  body.W ≥ f_rest⋅W
-[flight]
+  cons  tail.W ≥ f_rest⋅W
+[loiter]
   free  P
-  free  aero.D
-  free  body_aero.D
+  free  fuselage_aero.D
+  free  tail_aero.D
+  free  wing_aero.D
   free  V  [state]
   fixed eta_prop
-  cons  P ≥ (aero.D + body_aero.D)⋅V/eta_prop
-[flight.aero]
+  cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
+[loiter.wing_aero]
   free  C_D
   free  C_L
   free  D
@@ -106,7 +158,6 @@
   free  S  [wing]
   free  V  [state]
   free  W
-  fixed mu
   fixed C_Lmax
   fixed e  [wing]
   fixed rho  [state]
@@ -114,81 +165,117 @@
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-[flight.aero.section]
+[loiter.wing_aero.section]
   free  c_d
   free  AR  [wing]
-  free  C_L  [flight.aero]
+  free  C_L  [loiter.wing_aero]
   free  S  [wing]
   free  V  [state]
   fixed C_Lmax
-  fixed mu  [flight.aero]
+  fixed mu  [state]
   fixed rho  [state]
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
-[flight.body_aero]
+[loiter.fuselage_aero]
+  free  C_f
+  free  D
+  free  f  [fuselage]
+  free  l  [fuselage]
+  free  S  [fuselage]
+  free  V  [state]
+  fixed mu  [state]
+  fixed rho  [state]
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
+[loiter.tail_aero]
   free  D
   free  V  [state]
   fixed CDA_0
   fixed rho  [state]
   cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
-[powerplant]
-  free  flight.P  [flight]
-  free  climb.P
-  free  P_max
-  cons  P_max ≥ climb.P
-  cons  P_max ≥ flight.P
-[powerplant.motor]
+[climb]
+  free  P
+  free  P_climb
+  free  fuselage_aero.D
+  free  tail_aero.D
+  free  wing_aero.D
+  free  V  [climb_state]
+  free  W
+  fixed climb_rate
+  fixed eta_prop
+  cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
+  cons  P_climb ≥ P + W⋅climb_rate/eta_prop
+[climb.wing_aero]
+  free  C_D
+  free  C_L
+  free  D
+  free  AR  [wing]
+  free  c_d
+  free  S  [wing]
+  free  V  [climb_state]
+  free  W
+  fixed C_Lmax
+  fixed e  [wing]
+  fixed rho  [climb_state]
+  cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+  cons  C_L ≤ C_Lmax
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
+[climb.wing_aero.section]
+  free  c_d
+  free  AR  [wing]
+  free  C_L  [climb.wing_aero]
+  free  S  [wing]
+  free  V  [climb_state]
+  fixed C_Lmax
+  fixed mu  [climb_state]
+  fixed rho  [climb_state]
+  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+[climb.fuselage_aero]
+  free  C_f
+  free  D
+  free  f  [fuselage]
+  free  l  [fuselage]
+  free  S  [fuselage]
+  free  V  [climb_state]
+  fixed mu  [climb_state]
+  fixed rho  [climb_state]
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
+[climb.tail_aero]
+  free  D
+  free  V  [climb_state]
+  fixed CDA_0
+  fixed rho  [climb_state]
+  cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
+[motor]
   free  P_max
   free  W
   fixed eta
   fixed p_spec
   fixed g
   cons  W ≥ P_max⋅g/p_spec
-[powerplant.climb]
-  free  P
-  free  aero.D
-  free  body_aero.D
-  free  V
-  free  W
-  fixed climb_rate
-  fixed eta_prop  [flight]
-  cons  P ≥ ((aero.D + body_aero.D)⋅V + W⋅climb_rate)/eta_prop
-[powerplant.climb.state]
-  free  V
+[cells]
+  free  S
+  fixed eta
+  fixed rho_A
+[battery]
+  free  E_max
+  fixed eta
+  fixed h
   fixed rho
-[powerplant.climb.aero]
-  free  C_D
-  free  C_L
-  free  D
-  free  AR  [wing]
-  free  c_d
-  free  S  [wing]
-  free  V  [powerplant.climb.state]
-  free  W
-  fixed mu
-  fixed C_Lmax
-  fixed e  [wing]
-  fixed rho  [powerplant.climb.state]
-  cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-  cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
-  cons  C_L ≤ C_Lmax
-  cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-[powerplant.climb.aero.section]
-  free  c_d
-  free  AR  [wing]
-  free  C_L  [powerplant.climb.aero]
-  free  S  [wing]
-  free  V  [powerplant.climb.state]
-  fixed C_Lmax
-  fixed mu  [powerplant.climb.aero]
-  fixed rho  [powerplant.climb.state]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
-[powerplant.climb.body_aero]
-  free  D
-  free  V  [powerplant.climb.state]
-  fixed CDA_0
-  fixed rho  [powerplant.climb.state]
-  cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
+[balance]
+  free  E
+  free  P  [loiter]
+  free  S  [cells]
+  fixed E_sun
+  fixed t_day
+  fixed t_night
+  fixed battery.eta  [battery]
+  fixed cells.eta  [cells]
+  fixed motor.eta  [motor]
+  cons  cells.eta⋅E_sun⋅S ≥ P/motor.eta⋅t_day + E/battery.eta
+  cons  E ≥ P/motor.eta⋅t_night

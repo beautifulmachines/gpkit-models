@@ -10,8 +10,8 @@ from gpkit.gpm import load
 HERE = Path(__file__).parent
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
 LEVELS = {
-    "1_envelope": ("Level 1, envelope", ":"),
-    "2_aero": ("Level 2, aerodynamics", "--"),
+    "1_point_mass": ("Level 1, point mass", ":"),
+    "2_components": ("Level 2, components", "--"),
     "3_structure": ("Level 3, wing structure", "-."),
     "4_propulsion": ("Level 4, propulsion", "-"),
 }

@@ -1,20 +1,13 @@
-# Level 4: propulsion. The engine or motor has weight and is sized to climb; the engine burns
-# more fuel per unit of power when small and when throttled back; the fuel tank has weight.
+# Level 4: propulsion. A small piston engine weighs more per unit of power and is less efficient,
+# and burns more fuel per unit of power when throttled back. The solar motor is unchanged.
 
 import "aircraft.gpm" as aircraft
-import "aero.gpm" as aero
-import "propulsion.gpm" as propulsion
-import "wing.gpm" as wings
+import "propulsion.gpm"
 
 
 problem aircraft.Gas
   minimize W
-  Wing = wings.Wing
-  body.Aero = aero.FixedDragArea
-  Powerplant = propulsion.PistonPowerplant
+  Engine = PistonEngine
 
 problem aircraft.Solar
   minimize W
-  Wing = wings.Wing
-  body.Aero = aero.FixedDragArea
-  Powerplant = propulsion.ElectricPowerplant
