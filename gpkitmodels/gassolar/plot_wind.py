@@ -10,12 +10,14 @@ from gpkit.gpm import load
 HERE = Path(__file__).parent
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
 DASH_DOT_DOT = (0, (5, 1.5, 1, 1.5, 1, 1.5))  # on, off lengths in line widths
+LONG_DASH_DOT = (0, (9, 2, 2, 2))
 LEVELS = {
     "1_point_mass": ("Level 1, point mass", ":"),
     "2_components": ("Level 2, components", "--"),
     "3_structure": ("Level 3, wing structure", "-."),
     "4_propulsion": ("Level 4, propulsion", DASH_DOT_DOT),
-    "5_tail": ("Level 5, tail", "-"),
+    "5_tail": ("Level 5, tail", LONG_DASH_DOT),
+    "6_sun": ("Level 6, sun", "-"),
 }
 YMAX = 130
 winds = np.linspace(8, 52, 45)

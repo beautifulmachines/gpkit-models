@@ -142,11 +142,14 @@ m : 10  [lb]  (+0.6568)  mass
 V : 0.3 [ft³] (+0.04072) volume
 
 state
-     V : 30      [kn]                airspeed
+      V : 30      [kn]                 airspeed
 ...constants
-   rho : 0.4     [kg/m³]  (-0.4384)  air density at altitude
-    mu : 1.5e-05 [kg/m/s] (+0.1928)  dynamic viscosity of air at altitude
-V_wind : 30      [kn]     (+0.07515) wind speed to hold station against
+    rho : 0.4     [kg/m³]   (-0.4384)  air density at altitude
+     mu : 1.5e-05 [kg/m/s]  (+0.1928)  dynamic viscosity of air at altitude
+ V_wind : 30      [kn]      (+0.07515) wind speed to hold station against
+  E_sun : 6.29    [h⋅kW/m²] (0)        the day's sunlight per area
+      k : 300     [W/h/m²]  (0)        how fast sunlight rises after sunrise and falls before sunset
+t_night : 13.55   [h]       (0)        night, with the sun below the horizon
 
 systems
     W : 7.616 [lbf]        weight

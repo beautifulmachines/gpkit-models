@@ -29,8 +29,11 @@
   cons (power_fits)  P ≤ P_max
 [state]
   free  V
+  fixed E_sun
+  fixed k
   fixed mu
   fixed rho
+  fixed t_night
   fixed V_wind
   cons  V ≥ V_wind
 [payload]

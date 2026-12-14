@@ -25,7 +25,7 @@ model Solar extends PointMassAircraft "A solar-electric aircraft that stores a d
   eta_motor = 0.9 "motor and controller efficiency"
   cells = SolarCells()
   battery = Battery()
-  balance = EnergyBalance(P = loiter.P/eta_motor, cells = cells, battery = battery)
+  balance = SquareDay(P = loiter.P/eta_motor, cells = cells, battery = battery, state = state)
 
   weights: W >= payload.W + f_struct*W + cells.W + battery.W
   night_fits: balance.E <= battery.E_max

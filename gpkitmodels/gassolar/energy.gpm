@@ -38,7 +38,7 @@ model SolarCells "Solar cells, with an efficiency and a mass per area."
 model Battery "A battery, with a mass and a volume per unit of energy it can store."
   E_max [W*hr] "energy it can store"
   h = 350 [W*hr/kg] "specific energy"
-  eta = 0.9 "round-trip efficiency"
+  loss = 0.11 "energy lost charging and discharging, per unit delivered: a 90% round trip"
   rho = 1.5 [kg/l] "pack density"
   W = E_max*g/h
   V = E_max/(h*rho)
@@ -48,10 +48,24 @@ model EnergyBalance "A day's sun on the cells powers the aircraft and charges th
   uses P [W] "electrical power in loiter"
   uses cells "the solar cells"
   uses battery "the battery"
-  E [W*hr] "energy drawn from the battery overnight"
-  E_sun = 6 [kW*hr/m^2] "solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice"
-  t_day = 10.4 [hr] "daylight, 25 deg N at the December solstice"
-  computed t_night = 24 [hr] - t_day
+  uses state "the station, with its sun"
+  E [W*hr] "energy the battery delivers each day"
 
-  day: cells.eta*E_sun*cells.S >= P*t_day + E/battery.eta
-  night: E >= P*t_night
+
+model SquareDay extends EnergyBalance "Sunlight as steady through the daylight hours, and none at night."
+  computed t_day = 24 [hr] - state.t_night
+
+  day: cells.eta*state.E_sun*cells.S >= P*t_day + (1 + battery.loss)*E
+  night: E >= P*state.t_night
+
+
+model SunCurve extends EnergyBalance "Sunlight that rises and falls through the day: the battery carries the night and the twilight."
+  D [W*hr/m^2] "the day's shortfall per cell area, which the battery delivers"
+  p = P/(cells.eta*cells.S)
+
+  # Near sunrise and sunset sunlight is close to linear in time, so each twilight shortfall is a
+  # triangle: p^2/(2*k) at dawn and again at dusk.
+  shortfall: D >= p*state.t_night + p^2/state.k
+  # The day's sunlight covers a full day's draw, plus the battery's losses on what it delivers.
+  day: state.E_sun >= 24 [hr]*p + battery.loss*D
+  delivered: E >= cells.eta*cells.S*D
