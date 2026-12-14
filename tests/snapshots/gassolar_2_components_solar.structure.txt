@@ -4,10 +4,14 @@
   free  E
   free  E_max
   free  l
+  free  climb.P
+  free  loiter.P
+  free  P_max
   free  R
   free  cells.S
   free  wing.S
   free  fuselage.W
+  free  motor.W
   free  tail.W
   free  wing.W
   fixed AR
@@ -20,13 +24,14 @@
   fixed rho_A
   fixed tau
   fixed V
-  fixed motor.W
   cons  E ≤ E_max
   cons  cells.S ≤ wing.S
   cons  E_max/(h⋅rho) ≤ wing.f_fill⋅0.68⋅tau⋅((wing.S/AR)^0.5)²⋅(AR⋅wing.S)^0.5
   cons  V ≤ fuselage.f_fill⋅0.6667⋅π⋅l⋅R²
   cons (weights)  W ≥ W_cent + wing.W + rho_A⋅g⋅cells.S + E_max⋅g/h
   cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + motor.W
+  cons (power_fits)  climb.P ≤ P_max
+  cons (power_fits)  loiter.P ≤ P_max
 [state]
   free  V
   fixed mu
@@ -125,9 +130,72 @@
   fixed CDA_0
   fixed rho  [state]
   cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
+[climb]
+  free  P
+  free  fuselage_aero.D
+  free  tail_aero.D
+  free  wing_aero.D
+  free  V
+  free  W
+  fixed climb_rate
+  fixed eta_prop  [loiter]
+  cons  P ≥ ((wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V + W⋅climb_rate)/eta_prop
+[climb.state]
+  free  V
+  fixed mu
+  fixed rho
+[climb.wing_aero]
+  free  C_D
+  free  C_L
+  free  D
+  free  c_d
+  free  S  [wing]
+  free  V  [climb.state]
+  free  W
+  fixed AR  [wing]
+  fixed C_Lmax
+  fixed e  [wing]
+  fixed rho  [climb.state]
+  cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+  cons  C_L ≤ C_Lmax
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
+[climb.wing_aero.section]
+  free  c_d
+  free  C_L  [climb.wing_aero]
+  free  S  [wing]
+  free  V  [climb.state]
+  fixed C_Lmax
+  fixed AR  [wing]
+  fixed mu  [climb.state]
+  fixed rho  [climb.state]
+  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+[climb.fuselage_aero]
+  free  C_f
+  free  D
+  free  f  [fuselage]
+  free  l  [fuselage]
+  free  S  [fuselage]
+  free  V  [climb.state]
+  fixed mu  [climb.state]
+  fixed rho  [climb.state]
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
+[climb.tail_aero]
+  free  D
+  free  V  [climb.state]
+  fixed CDA_0
+  fixed rho  [climb.state]
+  cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
 [motor]
+  free  P_max
+  free  W
   fixed eta
-  fixed W
+  fixed p_spec
+  fixed g
+  cons  W ≥ P_max⋅g/p_spec
 [cells]
   free  S
   fixed eta

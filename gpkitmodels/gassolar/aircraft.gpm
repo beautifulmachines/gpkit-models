@@ -1,5 +1,5 @@
-# The aircraft of components: a wing, a fuselage, a tail and a payload, in loiter. Gas and solar
-# each add their powerplant and energy system, and the couplings they bring.
+# The aircraft of components: a wing, a fuselage, a tail and a payload, in loiter and climb. Gas
+# and solar each add their powerplant and energy system, and the couplings they bring.
 
 import "flight.gpm"
 import "wing.gpm"
@@ -20,26 +20,30 @@ model Aircraft "An aircraft of components: a wing, a fuselage and a tail, carryi
   fuselage = Fuselage()
   tail = Tail(W_ac = W)
   loiter = Flight(wing = wing, fuselage = fuselage, tail = tail, W = W, state = state)
+  climb = Climb(flight = loiter, W = W)
 
 
 model Gas extends Aircraft "A gas-powered aircraft that loiters for a required time, with its fuel in the fuselage."
-  param Engine = FixedEngine
-  engine = Engine(loiter = loiter, W_ac = W)
+  param Engine = RubberEngine
+  engine = Engine()
+  burn = engine.Burn(engine = engine, P = loiter.P)
   tank = FuelTank()
-  breguet = Breguet(W = W, P = loiter.P, BSFC = engine.BSFC)
+  breguet = Breguet(W = W, P = loiter.P, BSFC = burn.BSFC)
 
   # It takes off with its tank full, which the spar is sized for.
   weights:
     W >= W_cent + wing.W
     W_cent >= payload.W + fuselage.W + tail.W + engine.W + tank.W + tank.W_max
     breguet.W_end >= payload.W + wing.W + fuselage.W + tail.W + engine.W + tank.W
+  power_fits:
+    climb.P <= engine.P_max
+    loiter.P <= engine.P_max
   fuel_fits: breguet.W_fuel <= tank.W_max
   fuselage_holds: payload.V + tank.V <= fuselage.V
 
 
 model Solar extends Aircraft "A solar-electric aircraft that stores a day's surplus to fly through the night, with its battery in the wing and cells on it."
-  param Motor = FixedMotor
-  motor = Motor(loiter = loiter, W_ac = W)
+  motor = Motor()
   cells = SolarCells()
   battery = Battery()
   balance = EnergyBalance(P = loiter.P/motor.eta, cells = cells, battery = battery)
@@ -47,6 +51,9 @@ model Solar extends Aircraft "A solar-electric aircraft that stores a day's surp
   weights:
     W >= W_cent + wing.W + cells.W + battery.W
     W_cent >= payload.W + fuselage.W + tail.W + motor.W
+  power_fits:
+    climb.P <= motor.P_max
+    loiter.P <= motor.P_max
   night_fits: balance.E <= battery.E_max
   cells_fit: cells.S <= wing.S
   wing_holds: battery.V <= wing.V_inside

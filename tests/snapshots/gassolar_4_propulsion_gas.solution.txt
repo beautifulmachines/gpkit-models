@@ -62,41 +62,43 @@ W_fuel : 20.73 [lbf]          fuel burned
 ...constants
  t_end : 7     [d]   (+1.214) required endurance
 
-engine
-     BSFC : 0.8283 [lb/hp/h]  brake specific fuel consumption in loiter
-BSFC_best : 0.6564 [lb/hp/h]  brake specific fuel consumption at full throttle
-    P_max : 0.4074 [hp]       maximum shaft power
-        W : 1.275  [lbf]      weight
+burn
+BSFC : 0.8283 [lb/hp/h]  brake specific fuel consumption
 
-engine.climb
+climb
          P : 0.4074 [hp]               shaft power to climb
 ...constants
 climb_rate : 100    [ft/min] (+0.1649) required rate of climb
 
-engine.climb.fuselage_aero
+climb.fuselage_aero
 C_f : 0.005339        skin friction coefficient
   D : 0.07037  [lbf]  drag
 
-engine.climb.state
+climb.state
   V : 30.09   [kn]                airspeed
 ...constants
 rho : 0.4     [kg/m³]  (-0.08632) air density at altitude
  mu : 1.5e-05 [kg/m/s] (+0.03195) dynamic viscosity of air at altitude
 
-engine.climb.tail_aero
+climb.tail_aero
     D : 0.1001 [lbf]            drag
 ...constants
 CDA_0 : 0.1    [ft²] (+0.00924) drag area of the tail and booms
 
-engine.climb.wing_aero
+climb.wing_aero
 C_D : 0.02325        drag coefficient
 C_L : 0.9348         lift coefficient
   D : 1.353   [lbf]  drag
 
-engine.climb.wing_aero.section
+climb.wing_aero.section
    c_d : 0.01141       profile drag coefficient
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
+
+engine
+BSFC_best : 0.6564 [lb/hp/h]  brake specific fuel consumption at its best
+    P_max : 0.4074 [hp]       maximum shaft power
+        W : 1.275  [lbf]      weight
 
 fuselage
      R : 0.1289 [m]               radius
@@ -216,8 +218,8 @@ Most Sensitive Constraints
 +0.5842  : W ≥ W + W
 +0.4476  : W ≥ rho_A⋅g⋅S
 +0.3699  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
++0.3056  : P ≤ P_max
 +0.3056  : P ≥ ((D + D + D)⋅V + W⋅climb_rate)/eta_prop
-+0.3056  : P_max ≥ P
 +0.1951  : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.1595  : S ≥ π²/2⋅R⋅l
 +0.1366  : W ≥ W

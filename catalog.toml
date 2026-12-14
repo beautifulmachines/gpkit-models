@@ -29,28 +29,28 @@ id = "gassolar_2_components_gas"
 name = "Gas, level 2: components"
 gpm = "gpkitmodels/gassolar/2_components.gpm"
 problem = "Gas"
-expected_cost = 40.057
+expected_cost = 42.551
 
 [[models]]
 id = "gassolar_2_components_solar"
 name = "Solar, level 2: components"
 gpm = "gpkitmodels/gassolar/2_components.gpm"
 problem = "Solar"
-expected_cost = 34.580
+expected_cost = 35.173
 
 [[models]]
 id = "gassolar_3_structure_gas"
 name = "Gas, level 3: wing structure"
 gpm = "gpkitmodels/gassolar/3_structure.gpm"
 problem = "Gas"
-expected_cost = 35.841
+expected_cost = 37.857
 
 [[models]]
 id = "gassolar_3_structure_solar"
 name = "Solar, level 3: wing structure"
 gpm = "gpkitmodels/gassolar/3_structure.gpm"
 problem = "Solar"
-expected_cost = 30.126
+expected_cost = 30.578
 
 [[models]]
 id = "gassolar_4_propulsion_gas"
