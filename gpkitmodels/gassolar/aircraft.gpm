@@ -1,62 +1,53 @@
-# The two aircraft. Each level of detail chooses their wing, body and powerplant.
+# The aircraft of components: a wing, a fuselage, a tail and a payload, in loiter. Gas and solar
+# each add their powerplant and energy system, and the couplings they bring.
 
 import "flight.gpm"
-import "wing.gpm" as wings
-import "body.gpm" as bodies
-import "propulsion.gpm" as propulsion
+import "wing.gpm"
+import "fuselage.gpm"
+import "tail.gpm"
+import "propulsion.gpm"
+import "energy.gpm"
+import "payload.gpm"
 
 
-model Gas "A gas-powered aircraft that loiters for a required time."
-  param Wing = wings.SimpleWing
-  param Body = bodies.LumpedBody
-  param Powerplant = propulsion.FixedBSFC
+model Aircraft "An aircraft of components: a wing, a fuselage and a tail, carrying a payload."
+  param Tail = LumpedTail
   W [lbf] "takeoff weight"
-  W_zf [lbf] "zero-fuel weight"
-  W_fuel [lbf] "fuel weight"
-  W_cent [lbf] "zero-fuel weight carried at the wing's center: all but the wing"
-  z [-] "Breguet endurance exponent, log of takeoff over zero-fuel weight"
-  m_pay = 10 [lb] "payload mass"
-  t_end = 7 [day] "required endurance"
+  W_cent [lbf] "weight carried at the wing's center"
   state = FlightState()
-  # The fuel sits at the center, and the spar is sized full of it.
-  wing = Wing(W_ac = W, W_cent = W_cent + W_fuel, state = state)
-  body = Body(W_ac = W)
-  flight = Flight(wing = wing, body = body, W = W, state = state)
-  powerplant = Powerplant(wing = wing, W_ac = W, flight = flight, W_fuel = W_fuel)
-
-  weights:
-    W_zf >= W_cent + wing.W
-    W_cent >= m_pay*g + body.W + powerplant.W
-  exponent: z >= powerplant.BSFC*g*flight.P*t_end/W
-  fuel: W_fuel >= W_zf*(z + z^2/2 + z^3/6 + z^4/24)
-  breguet: W_zf + W_fuel <= W
-
-
-model Solar "A solar-electric aircraft that stores a day's surplus to fly through the night."
-  param Wing = wings.SimpleWing
-  param Body = bodies.LumpedBody
-  param Powerplant = propulsion.FixedMotor
-  W [lbf] "weight"
-  S_cells [m^2] "solar cell area"
-  E_batt [W*hr] "battery energy"
-  W_cent [lbf] "weight carried at the wing's center: all but the wing and the battery and cells it holds"
-  m_pay = 10 [lb] "payload mass"
-  eta_solar = 0.2 "solar cell efficiency"
-  rho_solar = 0.3 [kg/m^2] "solar cell mass per area"
-  h_batt = 350 [W*hr/kg] "battery specific energy"
-  eta_batt = 0.9 "battery round-trip efficiency"
-  E_sun = 6 [kW*hr/m^2] "solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice"
-  t_day = 10.4 [hr] "daylight, 25 deg N at the December solstice"
-  computed t_night = 24 [hr] - t_day
-  state = FlightState()
+  payload = Payload()
   wing = Wing(W_ac = W, W_cent = W_cent, state = state)
-  body = Body(W_ac = W)
-  flight = Flight(wing = wing, body = body, W = W, state = state)
-  powerplant = Powerplant(wing = wing, W_ac = W, flight = flight)
+  fuselage = Fuselage()
+  tail = Tail(W_ac = W)
+  loiter = Flight(wing = wing, fuselage = fuselage, tail = tail, W = W, state = state)
+
+
+model Gas extends Aircraft "A gas-powered aircraft that loiters for a required time, with its fuel in the fuselage."
+  param Engine = FixedEngine
+  engine = Engine(loiter = loiter, W_ac = W)
+  tank = FuelTank()
+  breguet = Breguet(W = W, P = loiter.P, BSFC = engine.BSFC)
+
+  # It takes off with its tank full, which the spar is sized for.
+  weights:
+    W >= W_cent + wing.W
+    W_cent >= payload.W + fuselage.W + tail.W + engine.W + tank.W + tank.W_max
+    breguet.W_end >= payload.W + wing.W + fuselage.W + tail.W + engine.W + tank.W
+  fuel_fits: breguet.W_fuel <= tank.W_max
+  fuselage_holds: payload.V + tank.V <= fuselage.V
+
+
+model Solar extends Aircraft "A solar-electric aircraft that stores a day's surplus to fly through the night, with its battery in the wing and cells on it."
+  param Motor = FixedMotor
+  motor = Motor(loiter = loiter, W_ac = W)
+  cells = SolarCells()
+  battery = Battery()
+  balance = EnergyBalance(P = loiter.P/motor.eta, cells = cells, battery = battery)
 
   weights:
-    W >= W_cent + wing.W + rho_solar*g*S_cells + E_batt*g/h_batt
-    W_cent >= m_pay*g + body.W + powerplant.W
-  day: eta_solar*E_sun*S_cells >= flight.P*t_day/powerplant.eta + E_batt/eta_batt
-  night: E_batt >= flight.P*t_night/powerplant.eta
-  cells_fit: S_cells <= wing.S
+    W >= W_cent + wing.W + cells.W + battery.W
+    W_cent >= payload.W + fuselage.W + tail.W + motor.W
+  night_fits: balance.E <= battery.E_max
+  cells_fit: cells.S <= wing.S
+  wing_holds: battery.V <= wing.V_inside
+  fuselage_holds: payload.V <= fuselage.V

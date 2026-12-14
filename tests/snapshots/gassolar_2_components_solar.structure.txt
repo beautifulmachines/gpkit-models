@@ -1,0 +1,151 @@
+[Solar]
+  free  W
+  free  W_cent
+  free  E
+  free  E_max
+  free  l
+  free  R
+  free  cells.S
+  free  wing.S
+  free  fuselage.W
+  free  tail.W
+  free  wing.W
+  fixed AR
+  fixed fuselage.f_fill
+  fixed wing.f_fill
+  fixed g
+  fixed h
+  fixed m
+  fixed rho
+  fixed rho_A
+  fixed tau
+  fixed V
+  fixed motor.W
+  cons  E ≤ E_max
+  cons  cells.S ≤ wing.S
+  cons  E_max/(h⋅rho) ≤ wing.f_fill⋅0.68⋅tau⋅((wing.S/AR)^0.5)²⋅(AR⋅wing.S)^0.5
+  cons  V ≤ fuselage.f_fill⋅0.6667⋅π⋅l⋅R²
+  cons (weights)  W ≥ W_cent + wing.W + rho_A⋅g⋅cells.S + E_max⋅g/h
+  cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + motor.W
+[state]
+  free  V
+  fixed mu
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
+[payload]
+  fixed m
+  fixed V
+[wing]
+  free  S
+  free  W
+  free  skin.W
+  fixed AR
+  fixed e
+  fixed f_fill
+  fixed spar.W
+  cons  W ≥ skin.W + spar.W
+[wing.airfoil]
+  fixed tau
+[wing.skin]
+  free  W
+  free  S  [wing]
+  fixed rho_A
+  fixed g
+  cons  W ≥ rho_A⋅g⋅S
+[wing.spar]
+  fixed W
+[fuselage]
+  free  f
+  free  l
+  free  R
+  free  S
+  free  W
+  fixed f_fill
+  fixed rho_A
+  fixed g
+  cons  f = l/(2⋅R)
+  cons  S ≥ π²/2⋅R⋅l
+  cons  W ≥ rho_A⋅g⋅S
+[tail]
+  free  tail.W
+  free  W
+  fixed f_rest
+  cons  tail.W ≥ f_rest⋅W
+[loiter]
+  free  P
+  free  fuselage_aero.D
+  free  tail_aero.D
+  free  wing_aero.D
+  free  V  [state]
+  fixed eta_prop
+  cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
+[loiter.wing_aero]
+  free  C_D
+  free  C_L
+  free  D
+  free  c_d
+  free  S  [wing]
+  free  V  [state]
+  free  W
+  fixed AR  [wing]
+  fixed C_Lmax
+  fixed e  [wing]
+  fixed rho  [state]
+  cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+  cons  C_L ≤ C_Lmax
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
+[loiter.wing_aero.section]
+  free  c_d
+  free  C_L  [loiter.wing_aero]
+  free  S  [wing]
+  free  V  [state]
+  fixed C_Lmax
+  fixed AR  [wing]
+  fixed mu  [state]
+  fixed rho  [state]
+  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+[loiter.fuselage_aero]
+  free  C_f
+  free  D
+  free  f  [fuselage]
+  free  l  [fuselage]
+  free  S  [fuselage]
+  free  V  [state]
+  fixed mu  [state]
+  fixed rho  [state]
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
+  cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
+[loiter.tail_aero]
+  free  D
+  free  V  [state]
+  fixed CDA_0
+  fixed rho  [state]
+  cons  D ≥ 0.5⋅rho⋅V²⋅CDA_0
+[motor]
+  fixed eta
+  fixed W
+[cells]
+  free  S
+  fixed eta
+  fixed rho_A
+[battery]
+  free  E_max
+  fixed eta
+  fixed h
+  fixed rho
+[balance]
+  free  E
+  free  P  [loiter]
+  free  S  [cells]
+  fixed E_sun
+  fixed t_day
+  fixed t_night
+  fixed battery.eta  [battery]
+  fixed cells.eta  [cells]
+  fixed motor.eta  [motor]
+  cons  cells.eta⋅E_sun⋅S ≥ P/motor.eta⋅t_day + E/battery.eta
+  cons  E ≥ P/motor.eta⋅t_night

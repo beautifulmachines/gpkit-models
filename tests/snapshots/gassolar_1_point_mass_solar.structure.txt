@@ -1,0 +1,49 @@
+[Solar]
+  free  W
+  free  E
+  free  E_max
+  free  S
+  fixed eta_motor
+  fixed f_struct
+  fixed g
+  fixed h
+  fixed m
+  fixed rho_A
+  cons  W ≥ m⋅g + f_struct⋅W + rho_A⋅g⋅S + E_max⋅g/h
+  cons  E ≤ E_max
+[state]
+  free  V
+  fixed mu
+  fixed rho
+  fixed V_wind
+  cons  V ≥ V_wind
+[payload]
+  fixed m
+  fixed V
+[loiter]
+  fixed eta_prop
+  fixed L_D
+[cells]
+  free  S
+  fixed eta
+  fixed rho_A
+[battery]
+  free  E_max
+  fixed eta
+  fixed h
+  fixed rho
+[balance]
+  free  E
+  free  S  [cells]
+  free  V  [state]
+  free  W
+  fixed E_sun
+  fixed t_day
+  fixed t_night
+  fixed battery.eta  [battery]
+  fixed cells.eta  [cells]
+  fixed eta_motor
+  fixed eta_prop  [loiter]
+  fixed L_D  [loiter]
+  cons  cells.eta⋅E_sun⋅S ≥ W/L_D⋅V/eta_prop/eta_motor⋅t_day + E/battery.eta
+  cons  E ≥ W/L_D⋅V/eta_prop/eta_motor⋅t_night

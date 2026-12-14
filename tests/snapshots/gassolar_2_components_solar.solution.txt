@@ -1,0 +1,177 @@
+
+           ┃┓           ┓           ┓
+           ┃┃           ┃           ┃
+           ┃┃           ┃           ┣╸g⋅m
+           ┃┃           ┃           ┃ (98.1m⋅lb/s², fixed)
+           ┃┃           ┣╸W_cent    ┛
+           ┃┃           ┃ (16.8lbf) ┓           ┓
+           ┃┃           ┃           ┣╸tail.W    ┣╸f_rest
+           ┃┃           ┃           ┛ (5.88lbf) ┛ (0.17, fixed)
+           ┃┃           ┛           ┣╸fuselage.W
+      Cost╺┫┃           ┓            ┓           ┓             /
+ (34.6lbf) ┃┣╸W         ┃            ┃           ┃
+           ┃┃ (34.6lbf) ┃            ┃           ┣╸wing_aero.D /
+           ┃┃           ┣╸E_max      ┣╸P         ┃ (0.98lbf)
+           ┃┃           ┃ (1,547h⋅W) ┃ (0.137hp) ┛             /
+           ┃┃           ┛            ┛           ┣╸state.V
+           ┃┃           ┓           /┓
+           ┃┃           ┃            ┃
+           ┃┃           ┣╸wing.W    /┣╸V_wind
+           ┃┃           ┛ (6.41lbf) /┛ (30kn, fixed)
+           ┃┛           ┣╸cells.S
+
+
+
+       ┃┓
+       ┃┃
+       ┃┣╸W ≥ W_cent + wing.W + cells.rho_A⋅g⋅cells.S + E_max⋅g/h
+       ┃┃
+       ┃┛
+       ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + motor.W
+       ┃┛
+       ┃┣╸W ≤ 0.5⋅state.rho⋅state.V²⋅C_L⋅wing.S
+       ┃┛
+ Model╺┫┣╸P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅state.V/eta_prop
+       ┃┛
+       ┃┣╸E ≥ P/motor.eta⋅t_night
+       ┃┣╸C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+       ┃┣╸wing_aero.D ≥ 0.5⋅state.rho⋅state.V²⋅C_D⋅wing.S
+       ┃┣╸E ≤ E_max
+       ┃┣╸skin.W ≥ skin.rho_A⋅g⋅wing.S
+       ┃┣╸wing.W ≥ skin.W + spar.W
+       ┃┣╸tail.W ≥ f_rest⋅W
+       ┃┣╸c_d ≥ (state.rho⋅state.V⋅(wing.S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0…
+       ┃┣╸[9 terms]
+
+
+Optimal Cost
+------------
+W : 34.58 [lbf]
+
+Solution
+--------
+     W : 34.58 [lbf]           takeoff weight
+W_cent : 16.82 [lbf]           weight carried at the wing's center
+...constants
+     g : 9.81  [m/s²] (+2.132) gravitational acceleration
+
+balance
+      E : 1547 [h⋅W]               energy drawn from the battery overnight
+...constants
+  t_day : 10.4 [h]       (-0.5592) daylight, 25 deg N at the December solstice
+  E_sun : 6    [h⋅kW/m²] (-0.1189) solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
+t_night : 13.6 [h]       (0)
+
+battery
+E_max : 1547 [h⋅W]               energy it can store
+...constants
+    h : 350  [h⋅W/kg] (-0.7243)  specific energy
+  eta : 0.9           (-0.07041) round-trip efficiency
+  rho : 1.5  [kg/l]   (~0)       pack density
+
+cells
+    S : 2.418 [m²]              area
+...constants
+  eta : 0.2           (-0.1189) efficiency
+rho_A : 0.3   [kg/m²] (+0.1189) mass per area
+
+fuselage
+     R : 0.09375 [m]                radius
+     S : 0.427   [m²]               wetted area
+     W : 0.9417  [lbf]              weight
+     f : 4.922                      fineness ratio, length over diameter
+     l : 0.9229  [m]                length
+...constants
+ rho_A : 1       [kg/m²] (+0.06997) shell mass per wetted area, with bulkheads and mounts
+f_fill : 0.5             (-0.06441) fraction of the inside that contents can fill: boxes and a tank in a tapering shell
+
+loiter
+       P : 0.1373 [hp]           shaft power
+...constants
+eta_prop : 0.75        (-0.8431) propeller efficiency
+
+loiter.fuselage_aero
+C_f : 0.005666        skin friction coefficient
+  D : 0.03927  [lbf]  drag
+
+loiter.tail_aero
+    D : 0.09949 [lbf]          drag
+...constants
+CDA_0 : 0.1     [ft²] (+0.075) drag area of the tail and booms
+
+loiter.wing_aero
+C_D : 0.02519        drag coefficient
+C_L : 0.889          lift coefficient
+  D : 0.9797  [lbf]  drag
+
+loiter.wing_aero.section
+   c_d : 0.01121       profile drag coefficient
+...constants
+C_Lmax : 1.4      (~0) maximum lift coefficient
+
+motor
+...constants
+eta : 0.9       (-0.8431) efficiency
+  W : 0   [lbf] (0)       weight, not modeled
+
+payload
+...constants
+m : 10  [lb]  (+0.7432)  mass
+V : 0.3 [ft³] (+0.06441) volume
+
+state
+     V : 30      [kn]                airspeed
+...constants
+   rho : 0.4     [kg/m³]  (-0.4596)  air density at altitude
+    mu : 1.5e-05 [kg/m/s] (+0.1703)  dynamic viscosity of air at altitude
+V_wind : 30      [kn]     (+0.09415) wind speed to hold station against
+
+tail
+     W : 5.879 [lbf]           weight
+...constants
+f_rest : 0.17        (+0.4368) tail, booms and systems, as a fraction of aircraft weight
+
+wing
+     S : 3.632 [m²]            wing area
+     W : 6.408 [lbf]           wing weight
+...constants
+     e : 0.9         (-0.4098) span efficiency
+    AR : 20          (-0.3276) aspect ratio
+f_fill : 0.5         (~0)      fraction of the inside that contents can fill, around the spar
+
+wing.airfoil
+...constants
+tau : 0.12  (~0) thickness-to-chord ratio
+
+wing.skin
+    W : 6.408 [lbf]             skin and rib weight
+...constants
+rho_A : 0.8   [kg/m²] (+0.4761) skin and rib mass per area
+
+wing.spar
+...constants
+W : 0 [lbf] (0) spar weight, counted in the skin's
+
+Most Sensitive Constraints
+--------------------------
++2.569   : W ≥ W_cent + W + rho_A⋅g⋅S + E_max⋅g/h
++1.25    : W_cent ≥ m⋅g + W + W + W
++1.132   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
++0.8431  : P ≥ (D + D + D)⋅V/eta_prop
++0.7947  : E ≥ P/eta⋅t_night
++0.7385  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
++0.7385  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
++0.7243  : E ≤ E_max
++0.4761  : W ≥ W + W
++0.4761  : W ≥ rho_A⋅g⋅S
++0.4368  : W ≥ f_rest⋅W
++0.3287  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
++0.1189  : eta⋅E_sun⋅S ≥ P/eta⋅t_day + E/eta
++0.09957 : S ≥ π²/2⋅R⋅l
++0.09415 : V ≥ V_wind
++0.075   : D ≥ 0.5⋅rho⋅V²⋅CDA_0
++0.06997 : W ≥ rho_A⋅g⋅S
++0.06441 : V ≤ f_fill⋅0.6667⋅π⋅l⋅R²
++0.0296  : C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
++0.0296  : D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
++0.02924 : f = l/(2⋅R)

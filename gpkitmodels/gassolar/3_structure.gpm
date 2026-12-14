@@ -4,16 +4,10 @@
 # which carries only the center weight.
 
 import "aircraft.gpm" as aircraft
-import "aero.gpm" as aero
-import "wing.gpm" as wings
 
 
 problem aircraft.Gas
   minimize W
-  Wing = wings.Wing
-  body.Aero = aero.FixedDragArea
 
 problem aircraft.Solar
   minimize W
-  Wing = wings.Wing
-  body.Aero = aero.FixedDragArea

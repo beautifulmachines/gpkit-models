@@ -1,0 +1,98 @@
+
+         ┃┓         ┓            ┓
+         ┃┃         ┃            ┃
+         ┃┃         ┃            ┃
+         ┃┃         ┣╸E_max      ┣╸V_wind
+         ┃┃         ┃ (2,267h⋅W) ┃ (30kn, fixed)
+         ┃┃         ┛            ┛
+         ┃┃         ┓
+    Cost╺┫┃         ┃
+ (41lbf) ┃┣╸W       ┣╸f_struct
+         ┃┃ (41lbf) ┃ (0.35, fixed)
+         ┃┃         ┛
+         ┃┃         ┓
+         ┃┃         ┃
+         ┃┃         ┣╸g⋅m
+         ┃┃         ┛ (98.1m⋅lb/s², fixed)
+         ┃┛         ┣╸S╶⎨
+
+
+
+       ┃┓
+       ┃┃
+       ┃┃
+       ┃┣╸W ≥ m⋅g + f_struct⋅W + rho_A⋅g⋅S + E_max⋅g/h
+       ┃┃
+       ┃┃
+       ┃┛
+       ┃┓
+       ┃┃
+ Model╺┫┣╸state.V ≥ V_wind
+       ┃┛
+       ┃┓
+       ┃┃
+       ┃┣╸E ≥ W/L_D⋅state.V/eta_prop/eta_motor⋅t_night
+       ┃┛
+       ┃┓
+       ┃┃
+       ┃┣╸E ≤ E_max
+       ┃┛
+       ┃┣╸cells.eta⋅E_sun⋅S ≥ W/L_D⋅state.V/eta_prop/eta_motor⋅t_day + E/bat…
+
+
+Optimal Cost
+------------
+W : 40.97 [lbf]
+
+Solution
+--------
+        W : 40.97 [lbf]           takeoff weight
+...constants
+        g : 9.81  [m/s²] (+2.662) gravitational acceleration
+eta_motor : 0.9          (-1.662) motor and controller efficiency
+ f_struct : 0.35         (+1.434) structure, as a fraction of takeoff weight
+
+balance
+      E : 2267 [h⋅W]               energy drawn from the battery overnight
+...constants
+  t_day : 10.4 [h]       (-1.103)  daylight, 25 deg N at the December solstice
+  E_sun : 6    [h⋅kW/m²] (-0.2344) solar energy per day on a horizontal surface, top of atmosphere, 25 deg N at the December solstice
+t_night : 13.6 [h]       (0)
+
+battery
+E_max : 2267 [h⋅W]              energy it can store
+...constants
+    h : 350  [h⋅W/kg] (-1.428)  specific energy
+  eta : 0.9           (-0.1388) round-trip efficiency
+  rho : 1.5  [kg/l]   (0)       pack density
+
+cells
+    S : 3.543 [m²]              area
+...constants
+  eta : 0.2           (-0.2344) efficiency
+rho_A : 0.3   [kg/m²] (+0.2344) mass per area
+
+loiter
+...constants
+     L_D : 25    (-1.662) lift-to-drag ratio
+eta_prop : 0.75  (-1.662) propeller efficiency
+
+payload
+...constants
+m : 10  [lb]  (+1) mass
+V : 0.3 [ft³] (0)  volume
+
+state
+     V : 30      [kn]              airspeed
+...constants
+V_wind : 30      [kn]     (+1.662) wind speed to hold station against
+    mu : 1.5e-05 [kg/m/s] (0)      dynamic viscosity of air at altitude
+   rho : 0.4     [kg/m³]  (0)      air density at altitude
+
+Most Sensitive Constraints
+--------------------------
++2.662  : W ≥ m⋅g + f_struct⋅W + rho_A⋅g⋅S + E_max⋅g/h
++1.662  : V ≥ V_wind
++1.567  : E ≥ W/L_D⋅V/eta_prop/eta_motor⋅t_night
++1.428  : E ≤ E_max
++0.2344 : eta⋅E_sun⋅S ≥ W/L_D⋅V/eta_prop/eta_motor⋅t_day + E/eta

@@ -1,0 +1,15 @@
+# The tail: what keeps the aircraft stable and trimmed, carried on booms behind the wing.
+
+import "aero.gpm" as aero
+
+
+model Tail "The tail: its weight, and its drag through its aerodynamics."
+  uses W_ac [lbf] "aircraft weight"
+  W [lbf] "weight"
+
+
+model LumpedTail extends Tail "The tail, booms and systems, with a weight that is a fraction of the aircraft's and a fixed drag area."
+  param Aero = aero.FixedDragArea
+  f_rest = 0.17 "tail, booms and systems, as a fraction of aircraft weight"
+
+  weight: W >= f_rest*W_ac

@@ -1,0 +1,31 @@
+# The aircraft as a point mass: a weight that flies at a lift-to-drag ratio, with no shape, so
+# nothing about it is sized or has to fit.
+
+import "flight.gpm"
+import "energy.gpm"
+import "payload.gpm"
+
+
+model PointMassAircraft "An aircraft as a point mass, with its structure a fraction of its weight."
+  W [lbf] "takeoff weight"
+  f_struct = 0.35 "structure, as a fraction of takeoff weight"
+  state = FlightState()
+  payload = Payload()
+  loiter = PointMassFlight(W = W, state = state)
+
+
+model Gas extends PointMassAircraft "A gas-powered aircraft that loiters for a required time, burning fuel."
+  BSFC = 0.6 [lb/(hp*hr)] "brake specific fuel consumption"
+  breguet = Breguet(W = W, P = loiter.P, BSFC = BSFC)
+
+  weights: breguet.W_end >= payload.W + f_struct*W
+
+
+model Solar extends PointMassAircraft "A solar-electric aircraft that stores a day's surplus to fly through the night."
+  eta_motor = 0.9 "motor and controller efficiency"
+  cells = SolarCells()
+  battery = Battery()
+  balance = EnergyBalance(P = loiter.P/eta_motor, cells = cells, battery = battery)
+
+  weights: W >= payload.W + f_struct*W + cells.W + battery.W
+  night_fits: balance.E <= battery.E_max

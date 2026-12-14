@@ -1,46 +1,20 @@
-# Aerodynamics at a flight condition: of the wing, its airfoil, and the body.
+# Aerodynamics at a flight condition: of the wing and its airfoil, the fuselage, and the tail.
 
 
-model FixedLDAero "Drag at one lift-to-drag ratio, the same at every speed, though a real wing's falls away from its best speed."
+model WingAero "Lift and drag: the airfoil's profile drag, and induced drag."
   uses wing "the wing"
   uses state "the flight condition"
-  uses W [lbf] "weight in flight"
-  D [lbf] "drag"
-  L_D = 25 "lift-to-drag ratio"
-
-  drag: D >= W/L_D
-
-
-model WingAero "Lift and drag: the airfoil's profile drag, drag outside the wing, and induced drag."
-  uses wing "the wing"
-  uses state "the flight condition"
-  uses W [lbf] "weight in flight"
+  uses L [lbf] "lift"
   C_L [-] "lift coefficient"
   C_D [-] "drag coefficient"
   D [lbf] "drag"
-  mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
-  Re = state.rho*state.V*wing.c/mu
+  Re = state.rho*state.V*wing.c/state.mu
   section = wing.airfoil.Aero(airfoil = wing.airfoil, C_L = C_L, Re = Re)
 
-  lift: W <= 0.5*state.rho*state.V^2*C_L*wing.S
+  lift: L <= 0.5*state.rho*state.V^2*C_L*wing.S
   polar: C_D >= section.c_d + C_L^2/(pi*wing.e*wing.AR)
   stall: C_L <= section.C_Lmax
   drag: D >= 0.5*state.rho*state.V^2*C_D*wing.S
-
-
-model DragInLD "The body's drag, counted in the aircraft's lift-to-drag ratio."
-  uses body "the body"
-  uses state "the flight condition"
-  D = 0 [lbf] "drag, counted in the aircraft's lift-to-drag ratio"
-
-
-model FixedDragArea "The body's drag at a fixed drag area."
-  uses body "the body"
-  uses state "the flight condition"
-  D [lbf] "drag"
-  CDA_0 = 0.16 [ft^2] "drag area of the fuselage, booms and tail, until they are modeled"
-
-  drag: D >= 0.5*state.rho*state.V^2*CDA_0
 
 
 model LowReAero2D "The airfoil's section aerodynamics at low Reynolds number: profile drag rises toward stall and falls with Reynolds number."
@@ -56,3 +30,27 @@ model LowReAero2D "The airfoil's section aerodynamics at low Reynolds number: pr
   loose fit_range:
     Re >= 5e4
     Re <= 1e6
+
+
+model TurbulentFuselageAero "A streamlined body's drag: turbulent skin friction on its wetted area, raised by a form factor for its thickness."
+  uses fuselage "the fuselage"
+  uses state "the flight condition"
+  D [lbf] "drag"
+  C_f [-] "skin friction coefficient"
+  Re = state.rho*state.V*fuselage.l/state.mu
+
+  # The turbulent flat plate's power law; turbulent from the nose, so conservative at a low
+  # Reynolds number.
+  friction: C_f >= 0.074*Re^-0.2
+  # Raymer's form factor for a fuselage: pressure drag rises as the body gets stubby, friction
+  # as it gets long.
+  drag: D >= 0.5*state.rho*state.V^2*C_f*fuselage.S*(1 + 60/fuselage.f^3 + fuselage.f/400)
+
+
+model FixedDragArea "Drag at a fixed drag area."
+  uses tail "the tail"
+  uses state "the flight condition"
+  D [lbf] "drag"
+  CDA_0 = 0.1 [ft^2] "drag area of the tail and booms"
+
+  drag: D >= 0.5*state.rho*state.V^2*CDA_0

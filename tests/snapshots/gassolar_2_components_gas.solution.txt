@@ -1,0 +1,174 @@
+
+           ┃┓           ┓           ┓           ┓           ┓
+           ┃┃           ┃           ┃           ┃           ┃
+           ┃┃           ┃           ┃           ┃           ┣╸W_end╶⎨
+           ┃┃           ┃           ┣╸W_max     ┣╸W_fuel    ┃ (26.9lbf)
+           ┃┃           ┃           ┃ (13.2lbf) ┃ (13.2lbf) ┛
+           ┃┃           ┃           ┛           ┛           ┣╸z╶⎨
+           ┃┃           ┃           ┓                   /┓
+           ┃┃           ┃           ┃                   /┣╸l╶⎨
+           ┃┃           ┣╸W_cent    ┣╸g                 /┛ (1.14m)
+      Cost╺┫┃           ┃ (32.8lbf) ┃ (9.81m/s², fixed) ┣╸W_max ┣╸W_end╶⎨
+ (40.1lbf) ┃┣╸W         ┃           ┛                   ┛       ┛
+           ┃┃ (40.1lbf) ┃           ┓           ┓
+           ┃┃           ┃           ┣╸tail.W    ┣╸f_rest
+           ┃┃           ┃           ┛ (6.81lbf) ┛ (0.17, fixed)
+           ┃┃           ┃           ┣╸fuselage.W
+           ┃┃           ┛           ┣╸tank.W
+           ┃┃           ┓          /┓
+           ┃┃           ┃           ┃
+           ┃┃           ┣╸wing.W   /┣╸V_wind
+           ┃┛           ┛ (7.3lbf) /┛ (30kn, fixed)
+
+
+
+       ┃┣╸W ≤ 0.5⋅rho⋅state.V²⋅C_L⋅wing.S
+       ┃┛
+       ┃┣╸W ≥ W_cent + wing.W
+       ┃┛
+       ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + engine.W + tank.W + W_max
+       ┃┛
+       ┃┣╸W_end ≥ m⋅g + wing.W + fuselage.W + tail.W + engine.W + tank.W
+       ┃┛
+       ┃┣╸P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅state.V/eta_prop
+ Model╺┫┣╸z ≥ BSFC⋅g⋅P⋅t_end/W
+       ┃┣╸C_D ≥ c_d + C_L²/(π⋅e⋅AR)
+       ┃┣╸wing_aero.D ≥ 0.5⋅rho⋅state.V²⋅C_D⋅wing.S
+       ┃┣╸W_fuel ≥ W_end⋅(z + z²/2 + z³/6 + z⁴/24)
+       ┃┣╸W_fuel ≤ W_max
+       ┃┣╸W ≥ W_end + W_fuel
+       ┃┣╸skin.W ≥ skin.rho_A⋅g⋅wing.S
+       ┃┣╸wing.W ≥ skin.W + spar.W
+       ┃┣╸tail.W ≥ f_rest⋅W
+       ┃┣╸c_d ≥ (rho⋅state.V⋅(wing.S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C…
+       ┃┣╸[9 terms]
+
+
+Optimal Cost
+------------
+W : 40.06 [lbf]
+
+Solution
+--------
+     W : 40.06 [lbf]           takeoff weight
+W_cent : 32.76 [lbf]           weight carried at the wing's center
+...constants
+     g : 9.81  [m/s²] (+2.252) gravitational acceleration
+
+breguet
+ W_end : 26.89  [lbf]           weight with the fuel burned
+W_fuel : 13.16  [lbf]           fuel burned
+     z : 0.3984                 Breguet endurance exponent, log of takeoff over end weight
+...constants
+ t_end : 7      [d]   (+0.9112) required endurance
+
+engine
+...constants
+BSFC : 0.6 [lb/hp/h] (+0.9112) brake specific fuel consumption
+   W : 0   [lbf]     (0)       weight, not modeled
+
+fuselage
+     R : 0.1188 [m]                radius
+     S : 0.6659 [m²]               wetted area
+     W : 1.468  [lbf]              weight
+     f : 4.781                     fineness ratio, length over diameter
+     l : 1.136  [m]                length
+...constants
+ rho_A : 1      [kg/m²] (+0.1087)  shell mass per wetted area, with bulkheads and mounts
+f_fill : 0.5            (-0.09811) fraction of the inside that contents can fill: boxes and a tank in a tapering shell
+
+loiter
+       P : 0.1583 [hp]           shaft power
+...constants
+eta_prop : 0.75        (-0.9112) propeller efficiency
+
+loiter.fuselage_aero
+C_f : 0.005436        skin friction coefficient
+  D : 0.0605   [lbf]  drag
+
+loiter.tail_aero
+    D : 0.09949 [lbf]            drag
+...constants
+CDA_0 : 0.1     [ft²] (+0.07031) drag area of the tail and booms
+
+loiter.wing_aero
+C_D : 0.0255        drag coefficient
+C_L : 0.9044        lift coefficient
+  D : 1.129  [lbf]  drag
+
+loiter.wing_aero.section
+   c_d : 0.01104       profile drag coefficient
+...constants
+C_Lmax : 1.4      (~0) maximum lift coefficient
+
+payload
+...constants
+m : 10  [lb]  (+0.7404)  mass
+V : 0.3 [ft³] (+0.04965) volume
+
+state
+     V : 30      [kn]                airspeed
+...constants
+   rho : 0.4     [kg/m³]  (-0.5219)  air density at altitude
+    mu : 1.5e-05 [kg/m/s] (+0.1813)  dynamic viscosity of air at altitude
+V_wind : 30      [kn]     (+0.04875) wind speed to hold station against
+
+tail
+     W : 6.81 [lbf]          weight
+...constants
+f_rest : 0.17       (+0.504) tail, booms and systems, as a fraction of aircraft weight
+
+tank
+       W : 1.316 [lbf]             weight, empty
+   W_max : 13.16 [lbf]             fuel it can hold
+...constants
+  f_tank : 0.1          (+0.09742) weight, as a fraction of the fuel it can hold
+rho_fuel : 0.72  [kg/l] (-0.04845) gasoline density
+
+wing
+     S : 4.136 [m²]            wing area
+     W : 7.296 [lbf]           wing weight
+...constants
+     e : 0.9         (-0.4527) span efficiency
+    AR : 20          (-0.3664) aspect ratio
+f_fill : 0.5         (0)       fraction of the inside that contents can fill, around the spar
+
+wing.airfoil
+...constants
+tau : 0.12  (0) thickness-to-chord ratio
+
+wing.skin
+    W : 7.296 [lbf]           skin and rib weight
+...constants
+rho_A : 0.8   [kg/m²] (+0.54) skin and rib mass per area
+
+wing.spar
+...constants
+W : 0 [lbf] (0) spar weight, counted in the skin's
+
+Most Sensitive Constraints
+--------------------------
++1.294   : W ≥ W_cent + W
++1.252   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
++1.122   : W_end ≥ m⋅g + W + W + W + W + W
++1.058   : W_cent ≥ m⋅g + W + W + W + W + W_max
++0.9112  : P ≥ (D + D + D)⋅V/eta_prop
++0.9112  : z ≥ BSFC⋅g⋅P⋅t_end/W
++0.7981  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
++0.7981  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
++0.752   : W_fuel ≥ W_end⋅(z + z²/2 + z³/6 + z⁴/24)
++0.5711  : W_fuel ≤ W_max
++0.5506  : W ≥ W_end + W_fuel
++0.54    : W ≥ W + W
++0.54    : W ≥ rho_A⋅g⋅S
++0.504   : W ≥ f_rest⋅W
++0.3454  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
++0.1514  : S ≥ π²/2⋅R⋅l
++0.1087  : W ≥ rho_A⋅g⋅S
++0.09811 : f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + W_max/(rho_fuel⋅g)
++0.09742 : W ≥ f_tank⋅W_max
++0.07031 : D ≥ 0.5⋅rho⋅V²⋅CDA_0
++0.04875 : V ≥ V_wind
++0.04478 : f = l/(2⋅R)
++0.04275 : C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
++0.04275 : D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)

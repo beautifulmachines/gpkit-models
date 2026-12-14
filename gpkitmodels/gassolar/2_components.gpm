@@ -1,0 +1,21 @@
+# Level 2: components. The aircraft gets a shape: a wing with a drag polar, whose profile drag
+# depends on lift coefficient and Reynolds number, plus induced drag; a streamlined fuselage that
+# holds the payload, and for gas the fuel; and a tail, booms and systems lumped as a weight
+# fraction and a drag area. Solar's battery fits in the wing and its cells on it. Wing area is
+# sized against a skin mass per area that also covers the spar; aspect ratio is chosen.
+
+import "aircraft.gpm" as aircraft
+import "wing.gpm"
+
+
+problem aircraft.Gas
+  minimize W
+  wing.Spar = LumpedSpar
+  wing.AR = 20
+  wing.skin.rho_A = 0.8 [kg/m^2]
+
+problem aircraft.Solar
+  minimize W
+  wing.Spar = LumpedSpar
+  wing.AR = 20
+  wing.skin.rho_A = 0.8 [kg/m^2]

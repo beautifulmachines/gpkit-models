@@ -1,86 +1,53 @@
-# Powerplants: an engine and its fuel tank, or a motor, each sized to climb.
+# Powerplants: an engine that burns fuel, or a motor that draws on a battery. A sized one must
+# also climb.
 
 import "flight.gpm"
 
 
-model FixedBSFC "An engine and fuel tank whose weights aren't modeled, burning fuel at one rate."
-  uses wing "the wing"
+model Engine "An engine: its weight, and the fuel it burns per unit of shaft power in loiter."
+  uses loiter "the loiter flight"
   uses W_ac [lbf] "aircraft weight"
-  uses flight "the loiter flight"
-  uses W_fuel [lbf] "fuel weight"
-  W = 0 [lbf] "engine and tank weight, not modeled"
-  BSFC = 0.6 [lb/(hp*hr)] "brake specific fuel consumption"
-
-
-model PistonPowerplant "A piston engine sized to climb, burning more fuel per unit of power when throttled back, and a fuel tank."
-  uses wing "the wing"
-  uses W_ac [lbf] "aircraft weight"
-  uses flight "the loiter flight"
-  uses W_fuel [lbf] "fuel weight"
-  W [lbf] "engine and tank weight"
+  W [lbf] "weight"
   BSFC [lb/(hp*hr)] "brake specific fuel consumption in loiter"
-  engine = Engine()
-  tank = FuelTank(W_fuel = W_fuel)
-  climb = ClimbCase(wing = wing, W = W_ac, flight = flight)
-  loiter = EngineAtThrottle(engine = engine, P = flight.P, BSFC = BSFC)
-
-  sizing: engine.P_max >= climb.P
-  loiter_power: engine.P_max >= flight.P
-  weight: W >= engine.W + tank.W
 
 
-model Engine "A small piston engine, sized by its maximum shaft power."
+model FixedEngine extends Engine "An engine whose weight isn't modeled, burning fuel at one rate."
+  override W = 0 [lbf] "weight, not modeled"
+  override BSFC = 0.6 [lb/(hp*hr)] "brake specific fuel consumption"
+
+
+model PistonEngine extends Engine "A small piston engine sized to climb, burning more fuel per unit of power when small and when throttled back."
   P_max [hp] "maximum shaft power"
-  W [lbf] "installed engine weight"
   BSFC_best [lb/(hp*hr)] "brake specific fuel consumption at full throttle"
+  climb = Climb(flight = loiter, W = W_ac)
 
+  sizing: P_max >= climb.P
+  loiter_power: P_max >= loiter.P
   # Illustrative fits: a small engine weighs more per unit of power, and is less efficient.
   weight: W >= 2.5 [lbf]*(P_max/(1 [hp]))^0.75
   efficiency: BSFC_best >= 0.6 [lb/(hp*hr)]*(P_max/(1 [hp]))^-0.1
-
-
-model EngineAtThrottle "The engine's fuel consumption at a part-throttle shaft power, best at full throttle."
-  uses engine "the engine"
-  uses P [hp] "shaft power"
-  uses BSFC [lb/(hp*hr)] "brake specific fuel consumption"
-
   # An illustrative fit: fuel consumption per unit of power rises as the throttle comes back.
-  throttle: BSFC >= engine.BSFC_best*(P/engine.P_max)^-0.3
+  throttle: BSFC >= BSFC_best*(loiter.P/P_max)^-0.3
 
 
-model FuelTank "A fuel tank, whose weight is a fraction of the fuel's."
-  uses W_fuel [lbf] "fuel weight"
-  W [lbf] "tank weight"
-  f_tank = 0.1 "tank weight, as a fraction of fuel weight"
-
-  weight: W >= f_tank*W_fuel
-
-
-model FixedMotor "A motor and controller whose weight isn't modeled, at one efficiency."
-  uses wing "the wing"
+model Motor "An electric motor and its controller: their weight, and their efficiency."
+  uses loiter "the loiter flight"
   uses W_ac [lbf] "aircraft weight"
-  uses flight "the loiter flight"
-  W = 0 [lbf] "motor and controller weight, not modeled"
-  eta = 0.9 "motor and controller efficiency"
+  W [lbf] "weight"
+  eta [-] "efficiency"
 
 
-model ElectricPowerplant "An electric motor and controller, sized to climb."
-  uses wing "the wing"
-  uses W_ac [lbf] "aircraft weight"
-  uses flight "the loiter flight"
-  motor = Motor()
-  climb = ClimbCase(wing = wing, W = W_ac, flight = flight)
-  W = motor.W
-  eta = motor.eta
-
-  sizing: motor.P_max >= climb.P
-  loiter_power: motor.P_max >= flight.P
+model FixedMotor extends Motor "A motor and controller whose weight isn't modeled, at one efficiency."
+  override W = 0 [lbf] "weight, not modeled"
+  override eta = 0.9 "efficiency"
 
 
-model Motor "An electric motor and its controller, sized by maximum shaft power."
+model SizedMotor extends Motor "A motor and controller sized to climb, at a specific power."
   P_max [hp] "maximum shaft power"
-  W [lbf] "motor and controller weight"
   p_spec = 2 [kW/kg] "specific power, motor and controller"
-  eta = 0.9 "motor and controller efficiency"
+  override eta = 0.9 "efficiency"
+  climb = Climb(flight = loiter, W = W_ac)
 
+  sizing: P_max >= climb.P
+  loiter_power: P_max >= loiter.P
   weight: W >= P_max*g/p_spec

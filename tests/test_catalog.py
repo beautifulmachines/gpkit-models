@@ -34,6 +34,10 @@ def test_catalog_to_ir(model_entry):
 
 
 _NO_TOML = "TOML can't hold a computed value; gpkit-core #447 removes TOML models"
+_TOML_UNITS = (
+    "a relation whose variable cancels prints its unit-conversion factor, "
+    "which TOML reads back as physics; gpkit-core #447 removes TOML models"
+)
 
 
 @pytest.mark.parametrize(
@@ -41,8 +45,9 @@ _NO_TOML = "TOML can't hold a computed value; gpkit-core #447 removes TOML model
     catalog_params(
         _CATALOG,
         xfail={
-            "gassolar_1_envelope_solar": _NO_TOML,
-            "gassolar_2_aero_solar": _NO_TOML,
+            "gassolar_1_point_mass_gas": _TOML_UNITS,
+            "gassolar_1_point_mass_solar": _NO_TOML,
+            "gassolar_2_components_solar": _NO_TOML,
             "gassolar_3_structure_solar": _NO_TOML,
             "gassolar_4_propulsion_solar": _NO_TOML,
         },
