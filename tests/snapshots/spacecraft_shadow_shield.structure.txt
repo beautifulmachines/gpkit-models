@@ -1,0 +1,25 @@
+[ShieldedPayload]
+  free  m
+  free  L
+  free  boom.m
+  free  shield.m
+  free  t
+  fixed D_max
+  fixed k
+  fixed S
+  fixed T
+  fixed mu
+  cons  k⋅S⋅T/(4⋅π⋅L²⋅D_max) ≤ exp_guess(mu⋅t, 5)
+  cons  m ≥ boom.m + shield.m
+[boom]
+  free  L
+  free  m
+  fixed rho_L
+  cons  m ≥ rho_L⋅L
+[shield]
+  free  m
+  free  t
+  fixed A
+  fixed mu
+  fixed rho
+  cons  m ≥ rho⋅A⋅t

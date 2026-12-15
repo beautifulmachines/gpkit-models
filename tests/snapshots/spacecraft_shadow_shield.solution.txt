@@ -1,0 +1,63 @@
+
+         ┃┓         ┓          ┓
+         ┃┃         ┃          ┃
+         ┃┃         ┃          ┃
+    Cost╺┫┃         ┣╸shield.m ┣╸1/L²
+ (983kg) ┃┣╸m       ┃ (783kg)  ┃ (0.00249/m²)
+         ┃┃ (983kg) ┛          ┛
+         ┃┃         ┣╸boom.m  ┣╸L
+         ┃┛         ┛ (200kg) ┛ (20m)
+
+
+
+       ┃┓
+       ┃┃
+       ┃┃
+       ┃┣╸m ≥ boom.m + shield.m
+       ┃┃
+       ┃┃
+       ┃┛
+ Model╺┫┓
+       ┃┃
+       ┃┃
+       ┃┣╸shield.m ≥ rho⋅A⋅t
+       ┃┃
+       ┃┛
+       ┃┣╸boom.m ≥ rho_L⋅L
+       ┃┛
+       ┃┣╸k⋅S⋅T/(4⋅π⋅L²⋅D_max) ≤ exp_guess(mu⋅t, 5)
+
+
+Optimal Cost
+------------
+m : 982.9 [kg]
+
+Solution
+--------
+    m : 982.9 [kg]              boom and shield mass
+...constants
+D_max : 100   [krads] (-0.1019) total dose the payload's electronics are rated for
+    S : 1e+17 [1/s]   (+0.1019) gamma source strength
+    T : 10    [a]     (+0.1019) mission life
+    k : 4e-16 [Gy⋅m²] (+0.1019) dose in silicon per photon per area, for 1 MeV gammas
+
+boom
+    L : 20.03 [m]              length
+    m : 200.3 [kg]             mass
+...constants
+rho_L : 10    [kg/m] (+0.2038) mass per length
+
+shield
+  m : 782.6  [kg]              mass
+  t : 0.9782 [m]               thickness
+...constants
+ mu : 8      [1/m]   (-0.7962) attenuation coefficient, neglecting buildup
+  A : 1      [m²]    (+0.7962) area, covering the payload's shadow
+rho : 800    [kg/m³] (+0.7962) density
+
+Most Sensitive Constraints
+--------------------------
++1      : m ≥ m + m
++0.7962 : m ≥ rho⋅A⋅t
++0.2038 : m ≥ rho_L⋅L
++0.1019 : k⋅S⋅T/(4⋅π⋅L²⋅D_max) ≤ exp_guess(mu⋅t, 5)

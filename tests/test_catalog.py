@@ -50,6 +50,8 @@ _TOML_UNITS = (
             "gassolar_3_structure_solar": _NO_TOML,
             "gassolar_4_propulsion_solar": _NO_TOML,
             "gassolar_5_tail_solar": _NO_TOML,
+            "spacecraft_shadow_shield": "TOML can't hold exp_guess; gpkit-core #447"
+            " removes TOML models",
         },
     ),
 )
