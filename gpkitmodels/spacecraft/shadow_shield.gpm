@@ -1,0 +1,37 @@
+# A space reactor's payload sits at the end of a boom, behind a shadow shield. Distance and
+# shielding both cut the radiation reaching it, and both cost mass.
+
+
+model Boom "A deployable boom holding the payload away from the reactor."
+  L [m] "length"
+  m [kg] "mass"
+  rho_L = 10 [kg/m] "mass per length"
+
+  mass: m >= rho_L*L
+
+
+model ShadowShield "A slab between the reactor and the payload, attenuating what passes through it."
+  t [m] "thickness"
+  m [kg] "mass"
+  A = 1 [m^2] "area, covering the payload's shadow"
+  rho = 800 [kg/m^3] "density"
+  mu = 8 [1/m] "attenuation coefficient, neglecting buildup"
+
+  mass: m >= rho*A*t
+
+
+model ShieldedPayload "A payload protected from a reactor's gamma rays by distance and a shadow shield."
+  m [kg] "boom and shield mass"
+  S = 1e17 [1/s] "gamma source strength"
+  k = 4e-16 [Gy*m^2] "dose in silicon per photon per area, for 1 MeV gammas"
+  T = 10 [yr] "mission life"
+  D_max = 100 [krads] "total dose the payload's electronics are rated for"
+  boom = Boom()
+  shield = ShadowShield()
+
+  dose: k*S*T/(4*pi*boom.L^2*D_max) <= exp_guess(shield.mu*shield.t, 5)
+  mass: m >= boom.m + shield.m
+
+
+problem ShieldedPayload
+  minimize m

@@ -93,3 +93,9 @@ name = "Solar, level 6: sun"
 gpm = "gpkitmodels/gassolar/6_sun.gpm"
 problem = "Solar"
 expected_cost = 30.217
+
+[[models]]
+id = "spacecraft_shadow_shield"
+name = "Space shadow shield"
+gpm = "gpkitmodels/spacecraft/shadow_shield.gpm"
+expected_cost = 982.86
