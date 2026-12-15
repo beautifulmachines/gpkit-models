@@ -42,3 +42,4 @@ uv.toml
 
 # Plots written beside the scripts that make them
 gpkitmodels/gassolar/wind.png
+gpkitmodels/gassolar/latitude.png
