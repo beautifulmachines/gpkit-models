@@ -25,19 +25,15 @@
        ┃┃
        ┃┃
        ┃┛
-       ┃┓
-       ┃┃
- Model╺┫┣╸state.V ≥ V_wind
+ Model╺┫┓
+       ┃┣╸state.V ≥ V_wind
        ┃┛
        ┃┓
-       ┃┃
        ┃┣╸E ≥ W/L_D⋅state.V/eta_prop/eta_motor⋅t_night
        ┃┛
        ┃┓
-       ┃┃
        ┃┣╸E ≤ E_max
        ┃┛
-       ┃┣╸eta⋅E_sun⋅S ≥ W/L_D⋅state.V/eta_prop/eta_motor⋅t_day + (1 + loss)⋅E
 
 
 Optimal Cost
@@ -92,7 +88,7 @@ t_night : 13.55   [h]       (+1.413)  night, with the sun below the horizon
 
 Most Sensitive Constraints
 --------------------------
-+2.62   : W ≥ m⋅g + f_struct⋅W + rho_A⋅g⋅S + E_max⋅g/h
++4.03   : W ≥ m⋅g + f_struct⋅W + rho_A⋅g⋅S + E_max⋅g/h
 +1.62   : V ≥ V_wind
 +1.53   : E ≥ W/L_D⋅V/eta_prop/eta_motor⋅t_night
 +1.4    : E ≤ E_max
