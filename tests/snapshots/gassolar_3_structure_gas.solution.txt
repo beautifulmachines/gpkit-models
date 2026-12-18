@@ -29,9 +29,9 @@
        ┃┣╸W ≥ W_cent + wing.W
        ┃┛
        ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + engine.W + tank.W…
-       ┃┛
+       ┃┣╸BSFC ≥ BSFC_best
        ┃┣╸loiter.P ≥ (loiter.wing_aero.D + loiter.fuselage_aero.D + loiter.t…
- Model╺┫┣╸z ≥ BSFC_best⋅g⋅loiter.P⋅t_end/W
+ Model╺┫┣╸z ≥ BSFC⋅g⋅loiter.P⋅t_end/W
        ┃┣╸loiter.wing_aero.C_D ≥ loiter.wing_aero.section.c_d + loiter.wing_…
        ┃┣╸loiter.wing_aero.D ≥ 0.5⋅state.rho⋅state.V²⋅loiter.wing_aero.C_D⋅w…
        ┃┣╸W_fuel ≥ W_end⋅(z + z²/2 + z³/6 + z⁴/24)
@@ -61,6 +61,9 @@ W_fuel : 11.66 [lbf]           fuel burned
      z : 0.368                 Breguet endurance exponent, log of takeoff over end weight
 ...constants
  t_end : 7     [d]   (+0.8514) required endurance
+
+burn
+BSFC : 0.6 [lb/hp/h]  brake specific fuel consumption
 
 climb
          P : 0.138  [hp]                shaft power
@@ -198,8 +201,8 @@ sigma : 500       [MPa]   (~0)      allowable stress, carbon fiber
 wing.spar.climb_gust
      N : 3.174                    limit load factor from the gust
 ...constants
- f_tip : 0.2         (-6.482e-06) allowable tip deflection, as a fraction of semi-span
-U_gust : 5     [m/s] (+4.423e-06) design vertical gust velocity
+ f_tip : 0.2         (-7.714e-06) allowable tip deflection, as a fraction of semi-span
+U_gust : 5     [m/s] (+5.264e-06) design vertical gust velocity
     SF : 1.5         (~0)         safety factor from limit to ultimate load
 
 wing.spar.loiter_gust
@@ -217,17 +220,18 @@ f_tip : 0.2  (~0) allowable tip deflection, as a fraction of semi-span
 
 Most Sensitive Constraints
 --------------------------
-+1.169   : W_end ≥ m⋅g + W + W + W + W + W + W
++1.174   : W_end ≥ m⋅g + W + W + W + W + W + W
 +1.112   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+1.09    : W ≥ W_cent + W
-+1.008   : W_cent ≥ m⋅g + W + W + W + W + W + W_max
++1.082   : W ≥ W_cent + W
++1.002   : W_cent ≥ m⋅g + W + W + W + W + W + W_max
++0.8514  : BSFC ≥ BSFC_best
 +0.8514  : P ≥ (D + D + D)⋅V/eta_prop
-+0.8514  : z ≥ BSFC_best⋅g⋅P⋅t_end/W
++0.8514  : z ≥ BSFC⋅g⋅P⋅t_end/W
 +0.7326  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.7326  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 +0.7126  : W_fuel ≥ W_end⋅(z + z²/2 + z³/6 + z⁴/24)
-+0.6598  : W ≥ W_end + W_fuel
-+0.5095  : W_fuel ≤ W_max
++0.667   : W ≥ W_end + W_fuel
++0.5073  : W_fuel ≤ W_max
 +0.4734  : W ≥ W + W
 +0.4066  : W ≥ f_sys⋅W
 +0.3853  : c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)

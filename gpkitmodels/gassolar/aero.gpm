@@ -47,10 +47,13 @@ model TurbulentFuselageAero "A streamlined body's drag: turbulent skin friction 
   drag: D >= 0.5*state.rho*state.V^2*C_f*fuselage.S*(1 + 60/fuselage.f^3 + fuselage.f/400)
 
 
-model BoomTailAero "A boom tail's drag: turbulent skin friction on its surfaces and its boom."
+model TailAero "The tail's drag in a flight condition."
   uses tail "the tail"
   uses state "the flight condition"
   D [lbf] "drag"
+
+
+model BoomTailAero extends TailAero "A boom tail's drag: turbulent skin friction on its surfaces and its boom."
   C_f [-] "skin friction coefficient of the surfaces, at their chord"
   C_fb [-] "skin friction coefficient of the boom, at its length"
   Re = state.rho*state.V*tail.c_h/state.mu
@@ -62,10 +65,7 @@ model BoomTailAero "A boom tail's drag: turbulent skin friction on its surfaces 
   drag: D >= 0.5*state.rho*state.V^2*(2.05*C_f*(tail.S_h + tail.S_v) + C_fb*2*pi*tail.boom.r*tail.l)
 
 
-model FixedDragArea "Drag at a fixed drag area."
-  uses tail "the tail"
-  uses state "the flight condition"
-  D [lbf] "drag"
+model FixedDragArea extends TailAero "Drag at a fixed drag area."
   CDA_0 = 0.1 [ft^2] "drag area of the tail and boom"
 
   drag: D >= 0.5*state.rho*state.V^2*CDA_0

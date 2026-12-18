@@ -27,17 +27,17 @@ model PistonEngine extends Engine "A small piston engine, heavier per unit of po
   efficiency: BSFC_best >= 0.6 [lb/(hp*hr)]*(P_max/(1 [hp]))^-0.1
 
 
-model BestBSFC "The engine at a shaft power, burning fuel at its best rate whatever the throttle."
-  uses engine "the engine"
-  uses P [hp] "shaft power"
-  BSFC = engine.BSFC_best
-
-
-model ThrottledBSFC "The engine at a shaft power, burning more fuel per unit of power as the throttle comes back."
+model Burn "The engine at a shaft power, and the fuel it burns per unit of power."
   uses engine "the engine"
   uses P [hp] "shaft power"
   BSFC [lb/(hp*hr)] "brake specific fuel consumption"
 
+
+model BestBSFC extends Burn "The engine at a shaft power, burning fuel at its best rate whatever the throttle."
+  best: BSFC >= engine.BSFC_best
+
+
+model ThrottledBSFC extends Burn "The engine at a shaft power, burning more fuel per unit of power as the throttle comes back."
   # An illustrative fit.
   throttle: BSFC >= engine.BSFC_best*(P/engine.P_max)^-0.3
 

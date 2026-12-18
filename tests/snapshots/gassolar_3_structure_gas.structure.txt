@@ -261,6 +261,9 @@
   fixed p_spec
   cons  W ≥ P_max/p_spec
 [burn]
+  free  BSFC
+  fixed BSFC_best  [engine]
+  cons  BSFC ≥ BSFC_best
 [tank]
   free  W
   free  W_max
@@ -271,11 +274,11 @@
   free  W_end
   free  W_fuel
   free  z
+  free  BSFC  [burn]
   free  P  [loiter]
   free  W
   fixed t_end
-  fixed BSFC_best  [engine]
   fixed g
-  cons  z ≥ BSFC_best⋅g⋅P⋅t_end/W
+  cons  z ≥ BSFC⋅g⋅P⋅t_end/W
   cons  W_fuel ≥ W_end⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W ≥ W_end + W_fuel
