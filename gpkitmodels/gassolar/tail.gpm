@@ -4,23 +4,20 @@ import "flight.gpm"
 import "aero.gpm" as aero
 
 
-model Tail "The tail: sized for the wing it stabilizes, with its weight, and its drag through its aerodynamics."
+model LumpedTail "The tail and its boom, with a weight that is a fraction of the aircraft's and a fixed drag area."
+  param Aero = aero.FixedDragArea
   uses wing "the wing it stabilizes"
   uses W_ac [lbf] "aircraft weight"
   uses design "the condition the structure is sized for"
   W [lbf] "weight"
-
-
-model LumpedTail extends Tail "The tail and its boom, with a weight that is a fraction of the aircraft's and a fixed drag area."
-  param Aero = aero.FixedDragArea
   # About the boom tail's share of aircraft weight, for gas and solar alike.
   f_tail = 0.03 "tail and boom, as a fraction of aircraft weight"
 
   weight: W >= f_tail*W_ac
 
 
-model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube boom, sized by tail volume coefficients."
-  param Aero = aero.BoomTailAero
+model BoomTail extends LumpedTail "A horizontal and a vertical tail on a carbon tube boom, sized by tail volume coefficients."
+  override param Aero = aero.BoomTailAero
   l [ft] "boom length, the tail's moment arm"
   S_h [ft^2] "horizontal tail area"
   S_v [ft^2] "vertical tail area"
@@ -36,7 +33,7 @@ model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube b
   # margin.
   horizontal: S_h*l >= V_h*wing.S*wing.c
   vertical: S_v*l >= V_v*wing.S*wing.b
-  weight: W >= rho_A*g*(S_h + S_v) + boom.W
+  override weight: W >= rho_A*g*(S_h + S_v) + boom.W
 
 
 model TailBoom "A thin-walled carbon tube from the wing to the tail."

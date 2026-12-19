@@ -49,24 +49,28 @@ model Skin "Skin and ribs, with a mass per area."
   weight: W >= rho_A*g*S
 
 
-model Spar "The wing's spar: what it carries, and its weight."
+model LumpedSpar "A spar strong enough for a maneuver, its weight in one relation: heavier with load and with span squared."
   uses b [m] "span"
   uses h [m] "spar depth"
   uses S [m^2] "wing area"
   uses design "the condition the spar is sized for, with the weights it carries"
   W [lbf] "spar weight"
+  N = 2.5 "limit load factor"
+  SF = 1.5 "safety factor from limit to ultimate load"
+  sigma = 500 [MPa] "allowable stress, carbon fiber"
+  rho = 1600 [kg/m^3] "density, carbon fiber"
+
+  # Uniform lift less the weight spread with it leaves the center weight, whose root moment
+  # N*W_cent*b/8 two caps carry as a couple, tapering with the moment to a third of the root's mass.
+  weight: W >= rho*g*SF*N*design.W_cent*b^2/(12*sigma*h)
 
 
-model LumpedSpar extends Spar "A spar whose weight is counted in the skin's."
-  override W = 0 [lbf] "spar weight, counted in the skin's"
-
-
-model CapSpar extends Spar "A spar of carbon caps, sized for a maneuver and a gust at its design condition."
+model CapSpar extends LumpedSpar "A spar of carbon caps, strong enough for a maneuver and a gust at its never-exceed speed, and stiff enough at limit load."
   caps = SparCaps(b = b)
   maneuver = ManeuverCase(caps = caps, b = b, h = h, W_cent = design.W_cent)
   gust = GustCase(caps = caps, b = b, h = h, W_cent = design.W_cent, S = S, design = design)
 
-  weight: W >= caps.W
+  override weight: W >= caps.W
 
 
 model SparCaps "Carbon spar caps that taper with the bending moment of a uniform lift."

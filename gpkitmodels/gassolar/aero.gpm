@@ -47,10 +47,7 @@ model TurbulentFuselageAero "A streamlined body's drag: turbulent skin friction 
   drag: D >= 0.5*state.rho*state.V^2*C_f*fuselage.S*(1 + 60/fuselage.f^3 + fuselage.f/400)
 
 
-model BoomTailAero "A boom tail's drag: turbulent skin friction on its surfaces and its boom."
-  uses tail "the tail"
-  uses state "the flight condition"
-  D [lbf] "drag"
+model BoomTailAero extends FixedDragArea "A boom tail's drag: turbulent skin friction on its surfaces and its boom."
   C_f [-] "skin friction coefficient of the surfaces, at their chord"
   C_fb [-] "skin friction coefficient of the boom, at its length"
   Re = state.rho*state.V*tail.c_h/state.mu
@@ -59,7 +56,7 @@ model BoomTailAero "A boom tail's drag: turbulent skin friction on its surfaces 
   friction: C_f >= 0.074*Re^-0.2
   boom_friction: C_fb >= 0.074*Re_b^-0.2
   # A thin surface's wetted area is a little over twice its planform.
-  drag: D >= 0.5*state.rho*state.V^2*(2.05*C_f*(tail.S_h + tail.S_v) + C_fb*2*pi*tail.boom.r*tail.l)
+  override drag: D >= 0.5*state.rho*state.V^2*(2.05*C_f*(tail.S_h + tail.S_v) + C_fb*2*pi*tail.boom.r*tail.l)
 
 
 model FixedDragArea "Drag at a fixed drag area."
