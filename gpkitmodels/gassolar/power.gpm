@@ -1,0 +1,67 @@
+# The power system: what turns stored energy into shaft power. Like wiring or plumbing, it spreads
+# across the aircraft, so it reports through one interface: its weight at the wing's center and
+# along the wing, the fuel it carries, and the room it takes. Where something doesn't apply, its
+# value is zero. Each power system names its endurance model: how it holds station for the mission.
+
+import "propulsion.gpm"
+import "energy.gpm"
+
+
+model PowerSystem "What powers the aircraft: an engine on fuel, or a motor on cells and a battery."
+  P_max [hp] "most shaft power it can give"
+  W_cent [lbf] "weight at the wing's center, without fuel"
+  W_span [lbf] "weight spread along the wing"
+  W_fuel [lbf] "fuel it carries at takeoff"
+  # Each power system also names the room it takes: V_fuselage, the volume it takes in the
+  # fuselage; V_wing, inside the wing; and S_wing, the wing area it covers.
+
+
+model GasPower extends PowerSystem "An engine burning fuel from a tank in the fuselage."
+  param Engine = RubberEngine
+  param Endurance = GasEndurance
+  engine = Engine()
+  tank = FuelTank()
+  override W_span = 0 [lbf] "nothing along the wing"
+  V_fuselage = tank.V
+  V_wing = 0 [ft^3] "nothing inside the wing"
+  S_wing = 0 [m^2] "nothing on the wing"
+
+  weight: W_cent >= engine.W + tank.W
+  fuel: tank.W_max >= W_fuel
+  max_power: P_max <= engine.P_max
+
+
+model SolarPower extends PowerSystem "A motor drawing on solar cells across the wing and a battery inside it."
+  param Endurance = SolarEndurance
+  param Balance = SquareDay
+  motor = Motor()
+  cells = SolarCells()
+  battery = Battery()
+  override W_fuel = 0 [lbf] "no fuel"
+  V_fuselage = 0 [ft^3] "nothing in the fuselage"
+  V_wing = battery.V
+  S_wing = cells.S
+
+  weight: W_cent >= motor.W
+  spread: W_span >= cells.W + battery.W
+  max_power: P_max <= motor.P_max
+
+
+model GasEndurance "Loitering on fuel for the required time: the engine burns it, and the aircraft lightens."
+  uses aircraft "the aircraft, on gas power"
+  uses P [hp] "shaft power in loiter"
+  uses state "the station"
+  burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = P)
+  breguet = Breguet(W = aircraft.W, P = P, BSFC = burn.BSFC)
+
+  empty: breguet.W_end >= aircraft.W_zf
+  fuel_fits: breguet.W_fuel <= aircraft.power.W_fuel
+
+
+model SolarEndurance "Holding station day after day: the cells power the aircraft and charge the battery for the night."
+  uses aircraft "the aircraft, on solar power"
+  uses P [hp] "shaft power in loiter"
+  uses state "the station, with its sun"
+  balance = aircraft.power.Balance(P = P/aircraft.power.motor.eta, cells = aircraft.power.cells, battery = aircraft.power.battery, state = state)
+
+  night_fits: balance.E <= aircraft.power.battery.E_max

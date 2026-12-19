@@ -7,8 +7,7 @@ import "aero.gpm" as aero
 model Tail "The tail: sized for the wing it stabilizes, with its weight, and its drag through its aerodynamics."
   uses wing "the wing it stabilizes"
   uses W_ac [lbf] "aircraft weight"
-  uses loiter_state "station keeping, for load cases"
-  uses climb_state "climbing, for load cases"
+  uses design "the condition the structure is sized for"
   W [lbf] "weight"
 
 
@@ -31,8 +30,7 @@ model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube b
   rho_A = 0.6 [kg/m^2] "tail surface mass per area, as the wing's skin"
   c_h = (S_h/AR)^0.5
   boom = TailBoom(l = l)
-  loiter_load = BoomLoad(boom = boom, S_h = S_h, state = loiter_state)
-  climb_load = BoomLoad(boom = boom, S_h = S_h, state = climb_state)
+  load = BoomLoad(boom = boom, S_h = S_h, design = design)
 
   # Enough tail, far enough back, for the usual stability: the textbook stand-in for a static
   # margin.
@@ -55,16 +53,16 @@ model TailBoom "A thin-walled carbon tube from the wing to the tail."
   weight: W >= rho*g*2*pi*r*t*l
 
 
-model BoomLoad "The horizontal tail at its greatest lift in a flight condition, bending the boom at its root."
+model BoomLoad "The horizontal tail at its greatest lift at the never-exceed speed, bending the boom at its root."
   uses boom "the boom"
   uses S_h [ft^2] "horizontal tail area"
-  uses state "the flight condition"
+  uses design "the design condition"
   F [lbf] "design tail load"
   CL_max = 1 "horizontal tail's greatest lift coefficient"
   f_safety = 1.5 "factor of safety"
   kappa = 0.1 "greatest tip deflection, over length"
 
-  load: F >= f_safety*0.5*state.rho*state.V^2*S_h*CL_max
+  load: F >= f_safety*0.5*rho_sl*design.V_ne^2*S_h*CL_max
   # A thin tube's section modulus is pi*r^2*t, and its second moment of area pi*r^3*t.
   strength: F*boom.l <= boom.sigma*pi*boom.r^2*boom.t
   stiffness: F*boom.l^2 <= kappa*3*boom.E*pi*boom.r^3*boom.t
