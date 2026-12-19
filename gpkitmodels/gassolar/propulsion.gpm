@@ -11,7 +11,7 @@ model Engine "An engine: its weight, the most shaft power it can give, and its b
 
 
 model RubberEngine extends Engine "An engine whose weight grows with its power, burning fuel at one rate."
-  param Burn = BestBSFC
+  param Burn = ConstantBSFC
   # The piston engine's weight fit at 1 hp.
   p_spec = 0.4 [hp/lbf] "specific power"
   override BSFC_best = 0.6 [lb/(hp*hr)] "brake specific fuel consumption"
@@ -27,19 +27,17 @@ model PistonEngine extends Engine "A small piston engine, heavier per unit of po
   efficiency: BSFC_best >= 0.6 [lb/(hp*hr)]*(P_max/(1 [hp]))^-0.1
 
 
-model Burn "The engine at a shaft power, and the fuel it burns per unit of power."
+model ConstantBSFC "The engine at a shaft power, burning fuel at its best rate whatever the throttle."
   uses engine "the engine"
   uses P [hp] "shaft power"
   BSFC [lb/(hp*hr)] "brake specific fuel consumption"
 
-
-model BestBSFC extends Burn "The engine at a shaft power, burning fuel at its best rate whatever the throttle."
-  best: BSFC >= engine.BSFC_best
+  consumption: BSFC >= engine.BSFC_best
 
 
-model ThrottledBSFC extends Burn "The engine at a shaft power, burning more fuel per unit of power as the throttle comes back."
+model ThrottledBSFC extends ConstantBSFC "The engine at a shaft power, burning more fuel per unit of power as the throttle comes back."
   # An illustrative fit.
-  throttle: BSFC >= engine.BSFC_best*(P/engine.P_max)^-0.3
+  override consumption: BSFC >= engine.BSFC_best*(P/engine.P_max)^-0.3
 
 
 model Motor "An electric motor and controller, whose weight grows with its power."
