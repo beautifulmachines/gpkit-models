@@ -10,23 +10,25 @@ from sun import sun
 
 HERE = Path(__file__).parent
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
+# Each level's model, by architecture, and its line style.
 LEVELS = {
-    "1_point_mass": ("Level 1, point mass", ":"),
-    "6_sun": ("Level 6, sun", "-"),
+    "Point mass": ("{}PointMass", ":"),
+    "Full detail": ("aircraft.{}", "-"),
 }
 YMAX = 130
 latitudes = np.arange(0, 51, 2)
 
 fig, ax = plt.subplots(figsize=(7.5, 4.8))
-for level, (label, style) in LEVELS.items():
+for label, (model, style) in LEVELS.items():
     for name in ("Gas", "Solar"):
         weights = []
         for lat in latitudes:
-            m = load(HERE / f"{level}.gpm", problem=name)
+            m = load(HERE / "levels.gpm", model.format(name))
             e_sun, t_night, k = sun(lat)
-            m.substitutions[m.get_var("state.E_sun")] = e_sun / 1000  # kW*hr/m^2
-            m.substitutions[m.get_var("state.t_night")] = t_night  # hr
-            m.substitutions[m.get_var("state.k")] = k  # W/(m^2*hr)
+            # In kW*hr/m^2, hr and W/(m^2*hr).
+            m.substitutions[m.get_var("station.state.E_sun")] = e_sun / 1000
+            m.substitutions[m.get_var("station.state.t_night")] = t_night
+            m.substitutions[m.get_var("station.state.k")] = k
             try:
                 weights.append(m.solve(verbosity=0).cost.to("lbf").magnitude)
             except Infeasible:
@@ -40,7 +42,7 @@ for level, (label, style) in LEVELS.items():
             ls=style,
             label=f"{name}, {label.lower()}",
         )
-        print(level, name, "feasible up to", latitudes[~np.isnan(weights)][-1], "deg N")
+        print(label, name, "feasible up to", latitudes[~np.isnan(weights)][-1], "deg N")
 
 ax.set_xlabel("Design latitude, on the December solstice [deg N]")
 ax.set_ylabel("Takeoff weight [lb]")

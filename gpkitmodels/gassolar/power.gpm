@@ -17,7 +17,7 @@ model PowerSystem "What powers the aircraft: an engine on fuel, or a motor on ce
 
 
 model GasPower extends PowerSystem "An engine burning fuel from a tank in the fuselage."
-  param Engine = Engine
+  param Engine = SmallEngine
   param Endurance = GasEndurance
   engine = Engine()
   tank = FuelTank()
@@ -33,7 +33,7 @@ model GasPower extends PowerSystem "An engine burning fuel from a tank in the fu
 
 model SolarPower extends PowerSystem "A motor drawing on solar cells across the wing and a battery inside it."
   param Endurance = SolarEndurance
-  param Balance = SquareDay
+  param Balance = SunCurve
   motor = Motor()
   cells = SolarCells()
   battery = Battery()

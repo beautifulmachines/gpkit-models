@@ -16,7 +16,7 @@ model Aircraft "A long-endurance aircraft on gas or solar power, carrying a payl
   param PowerSystem = GasPower
   param Wing = RectangularWing
   param Fuselage = SpheroidFuselage
-  param Tail = LumpedTail
+  param Tail = BoomTail
   param Flight = DragBuildup
   W [lbf] "takeoff weight"
   W_cent [lbf] "weight carried at the wing's center"

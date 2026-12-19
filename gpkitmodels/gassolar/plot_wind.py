@@ -9,26 +9,22 @@ from gpkit.gpm import load
 
 HERE = Path(__file__).parent
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
-DASH_DOT_DOT = (0, (5, 1.5, 1, 1.5, 1, 1.5))  # on, off lengths in line widths
-LONG_DASH_DOT = (0, (9, 2, 2, 2))
+# Each level's model, by architecture, and its line style.
 LEVELS = {
-    "1_point_mass": ("Level 1, point mass", ":"),
-    "2_components": ("Level 2, components", "--"),
-    "3_structure": ("Level 3, wing structure", "-."),
-    "4_propulsion": ("Level 4, propulsion", DASH_DOT_DOT),
-    "5_tail": ("Level 5, tail", LONG_DASH_DOT),
-    "6_sun": ("Level 6, sun", "-"),
+    "Point mass": ("{}PointMass", ":"),
+    "Airframe": ("{}Airframe", "--"),
+    "Full detail": ("aircraft.{}", "-"),
 }
 YMAX = 130
 winds = np.linspace(8, 52, 45)
 
 fig, ax = plt.subplots(figsize=(7.5, 4.8))
-for level, (label, style) in LEVELS.items():
+for label, (model, style) in LEVELS.items():
     for name in ("Gas", "Solar"):
         weights = []
         for vw in winds:
-            m = load(HERE / f"{level}.gpm", problem=name)
-            m.substitutions[m.get_var("state.V_wind")] = vw  # knots
+            m = load(HERE / "levels.gpm", model.format(name))
+            m.substitutions[m.get_var("station.state.V_wind")] = vw  # knots
             try:
                 weights.append(m.solve(verbosity=0).cost.to("lbf").magnitude)
             except Infeasible:
@@ -42,7 +38,7 @@ for level, (label, style) in LEVELS.items():
             ls=style,
             label=f"{name}, {label.lower()}",
         )
-        print(level, name, "feasible up to", winds[~np.isnan(weights)][-1], "knots")
+        print(label, name, "feasible up to", winds[~np.isnan(weights)][-1], "knots")
 
 ax.set_xlabel("Wind speed to hold station against [knots]")
 ax.set_ylabel("Takeoff weight [lb]")

@@ -21,6 +21,7 @@ model ShadowShield "A slab between the reactor and the payload, attenuating what
 
 
 model ShieldedPayload "A payload protected from a reactor's gamma rays by distance and a shadow shield."
+  minimize m
   m [kg] "boom and shield mass"
   S = 1e17 [1/s] "gamma source strength"
   k = 4e-16 [Gy*m^2] "dose in silicon per photon per area, for 1 MeV gammas"
@@ -31,7 +32,3 @@ model ShieldedPayload "A payload protected from a reactor's gamma rays by distan
 
   dose: k*S*T/(4*pi*boom.L^2*D_max) <= exp_guess(shield.mu*shield.t, 5)
   mass: m >= boom.m + shield.m
-
-
-problem ShieldedPayload
-  minimize m
