@@ -30,17 +30,17 @@
        ┃┛
        ┃┣╸W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + engine.W + tank.W…
        ┃┛
-       ┃┣╸loiter.P ≥ (loiter.wing_aero.D + loiter.fuselage_aero.D + loiter.t…
- Model╺┫┣╸z ≥ BSFC_best⋅g⋅loiter.P⋅t_end/W
+       ┃┣╸BSFC ≥ BSFC_best
+ Model╺┫┣╸loiter.P ≥ (loiter.wing_aero.D + loiter.fuselage_aero.D + loiter.t…
+       ┃┣╸z ≥ BSFC⋅g⋅loiter.P⋅t_end/W
        ┃┣╸loiter.wing_aero.C_D ≥ loiter.wing_aero.section.c_d + loiter.wing_…
        ┃┣╸loiter.wing_aero.D ≥ 0.5⋅state.rho⋅state.V²⋅loiter.wing_aero.C_D⋅w…
        ┃┣╸W_fuel ≥ W_end⋅(z + z²/2 + z³/6 + z⁴/24)
        ┃┣╸W ≥ W_end + W_fuel
        ┃┣╸W_fuel ≤ W_max
        ┃┣╸skin.W ≥ skin.rho_A⋅g⋅wing.S
-       ┃┣╸wing.W ≥ skin.W + spar.W
-       ┃┣╸systems.W ≥ f_sys⋅W
-       ┃┣╸[22 terms]
+       ┃┓
+       ┃┣╸[24 terms]
        ┃┛
 
 
@@ -61,6 +61,9 @@ W_fuel : 13.77  [lbf]           fuel burned
      z : 0.3911                 Breguet endurance exponent, log of takeoff over end weight
 ...constants
  t_end : 7      [d]   (+0.9462) required endurance
+
+burn
+BSFC : 0.6 [lb/hp/h]  brake specific fuel consumption
 
 climb
          P : 0.165  [hp]                shaft power
@@ -190,17 +193,18 @@ W : 0 [lbf] (0) spar weight, counted in the skin's
 
 Most Sensitive Constraints
 --------------------------
-+1.334   : W ≥ W_cent + W
++1.333   : W ≥ W_cent + W
 +1.298   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+1.203   : W_end ≥ m⋅g + W + W + W + W + W + W
++1.204   : W_end ≥ m⋅g + W + W + W + W + W + W
 +1.088   : W_cent ≥ m⋅g + W + W + W + W + W + W_max
++0.9462  : BSFC ≥ BSFC_best
 +0.9462  : P ≥ (D + D + D)⋅V/eta_prop
-+0.9462  : z ≥ BSFC_best⋅g⋅P⋅t_end/W
++0.9462  : z ≥ BSFC⋅g⋅P⋅t_end/W
 +0.8333  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.8333  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 +0.7835  : W_fuel ≥ W_end⋅(z + z²/2 + z³/6 + z⁴/24)
-+0.6209  : W ≥ W_end + W_fuel
-+0.5826  : W_fuel ≤ W_max
++0.6215  : W ≥ W_end + W_fuel
++0.5824  : W_fuel ≤ W_max
 +0.5727  : W ≥ W + W
 +0.5727  : W ≥ rho_A⋅g⋅S
 +0.4358  : W ≥ f_sys⋅W
