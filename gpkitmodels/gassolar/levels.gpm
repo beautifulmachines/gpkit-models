@@ -15,7 +15,7 @@ model GasAirframe extends aircraft.Gas "The gas aircraft with its airframe in de
   aircraft.power.Engine = Engine
 
 
-model GasPointMass extends GasAirframe "The gas aircraft as a point mass: every part a fraction of its weight, flying at a fixed lift-to-drag ratio."
+model GasPointMass extends GasAirframe "The gas aircraft as a point mass: every part a fraction of its weight, flying at a fixed lift-to-drag ratio. With no stall, only the wind sets how slowly it flies."
   aircraft.Wing = LumpedWing
   aircraft.Fuselage = LumpedFuselage
   aircraft.Tail = LumpedTail
@@ -29,7 +29,7 @@ model SolarAirframe extends aircraft.Solar "The solar aircraft with its airframe
   aircraft.power.Balance = SquareDay
 
 
-model SolarPointMass extends SolarAirframe "The solar aircraft as a point mass: every part a fraction of its weight, flying at a fixed lift-to-drag ratio."
+model SolarPointMass extends SolarAirframe "The solar aircraft as a point mass: every part a fraction of its weight, flying at a fixed lift-to-drag ratio. With no stall, only the wind sets how slowly it flies."
   aircraft.Wing = LumpedWing
   aircraft.Fuselage = LumpedFuselage
   aircraft.Tail = LumpedTail

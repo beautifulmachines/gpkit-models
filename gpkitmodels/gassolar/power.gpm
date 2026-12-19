@@ -62,6 +62,6 @@ model SolarEndurance "Holding station day after day: the cells power the aircraf
   uses aircraft "the aircraft, on solar power"
   uses P [hp] "shaft power in loiter"
   uses state "the station, with its sun"
-  balance = aircraft.power.Balance(P = P/aircraft.power.motor.eta, cells = aircraft.power.cells, battery = aircraft.power.battery, state = state)
+  balance = aircraft.power.Balance(power = aircraft.power, P = P, state = state)
 
   night_fits: balance.E <= aircraft.power.battery.E_max

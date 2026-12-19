@@ -194,8 +194,10 @@ station.climb
 climb_rate : 100    [ft/min] (+0.008882) required rate of climb
 
 station.endurance.balance
-D : 3533 [h⋅W/m²]  the day's shortfall per cell area, which the battery delivers
-E : 1446 [h⋅W]     energy the battery delivers each day
+    D : 3533  [h⋅W/m²]     the day's shortfall per cell area, which the battery delivers
+    E : 1446  [h⋅W]        energy the battery delivers each day
+...constants
+t_day : 10.45 [h]      (0)
 
 station.loiter
        P : 0.1215 [hp]           shaft power

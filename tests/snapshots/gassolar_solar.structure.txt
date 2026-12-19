@@ -290,12 +290,13 @@
   free  E
   free  P  [station.loiter]
   free  S  [aircraft.power.cells]
+  fixed t_day
   fixed E_sun  [station.state]
   fixed cells.eta  [aircraft.power.cells]
   fixed motor.eta  [aircraft.power.motor]
   fixed k  [station.state]
   fixed loss  [aircraft.power.battery]
   fixed t_night  [station.state]
-  cons  D ≥ P/motor.eta/(cells.eta⋅S)⋅t_night + (P/motor.eta/(cells.eta⋅S))²/k
   cons  E_sun ≥ 24⋅[h]⋅P/motor.eta/(cells.eta⋅S) + loss⋅D
+  cons  D ≥ P/motor.eta/(cells.eta⋅S)⋅t_night + (P/motor.eta/(cells.eta⋅S))²/k
   cons  E ≥ cells.eta⋅S⋅D
