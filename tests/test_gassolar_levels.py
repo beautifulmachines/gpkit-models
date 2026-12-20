@@ -11,12 +11,13 @@ LEVELS = Path(__file__).parents[1] / "gpkitmodels" / "gassolar" / "levels.gpm"
 @pytest.mark.parametrize(
     "model, weight",
     [
-        ("GasPointMass", 103.874),
-        ("GasAirframe", 64.721),
-        ("aircraft.Gas", 67.714),
-        ("SolarPointMass", 69.219),
-        ("SolarAirframe", 50.567),
-        ("aircraft.Solar", 52.910),
+        ("GasPointMass", 190.565),
+        ("GasAirframe", 107.102),
+        ("aircraft.Gas", 114.037),
+        ("SolarPointMass", 54.249),
+        ("SolarAirframe", 63.025),
+        ("aircraft.Solar", 68.333),
+        ("aircraft.Solar25", 114.160),
     ],
 )
 def test_level(model, weight):

@@ -1,34 +1,55 @@
-"Takeoff weight vs design latitude for gas and solar, with the December solstice sun."
+"""Takeoff weight vs design latitude for gas and solar, on the December solstice.
+
+At each latitude, the station has that latitude's sun and the worst wind from the equator up to
+it, fit for the station's band: the troposphere for gas, the stratosphere for solar.
+"""
 
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from fit_wind import fit
 from gpkit.exceptions import Infeasible
 from gpkit.gpm import load
 from sun import sun
 
 HERE = Path(__file__).parent
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
+BANDS = {"Gas": "troposphere", "Solar": "stratosphere"}
 # Each level's model, by architecture, and its line style.
 LEVELS = {
     "Point mass": ("{}PointMass", ":"),
     "Full detail": ("aircraft.{}", "-"),
 }
-YMAX = 130
-latitudes = np.arange(0, 51, 2)
+YMAX = 250
+latitudes = np.arange(0, 41, 2)
+
+
+def station(name, lat):
+    "Settings for the station at a latitude: its sun and its wind fit."
+    e_sun, t_night, k = sun(lat)
+    c_1, p_1, c_2, p_2, rho, _, _ = fit(BANDS[name], lat)
+    return {
+        "loiter.station.E_sun": f"{e_sun / 1000} [kW*hr/m^2]",
+        "loiter.station.t_night": f"{t_night} [hr]",
+        "loiter.station.k": f"{k} [W/(m^2*hr)]",
+        "loiter.station.c_1": str(c_1),
+        "loiter.station.p_1": str(p_1),
+        "loiter.station.c_2": str(c_2),
+        "loiter.station.p_2": str(p_2),
+        "loiter.station.rho_min": f"{rho.min()} [kg/m^3]",
+        "loiter.station.rho_max": f"{rho.max()} [kg/m^3]",
+    }
+
 
 fig, ax = plt.subplots(figsize=(7.5, 4.8))
 for label, (model, style) in LEVELS.items():
     for name in ("Gas", "Solar"):
         weights = []
         for lat in latitudes:
-            m = load(HERE / "levels.gpm", model.format(name))
-            e_sun, t_night, k = sun(lat)
-            # In kW*hr/m^2, hr and W/(m^2*hr).
-            m.substitutions[m.get_var("loiter.station.E_sun")] = e_sun / 1000
-            m.substitutions[m.get_var("loiter.station.t_night")] = t_night
-            m.substitutions[m.get_var("loiter.station.k")] = k
+            m = load(
+                HERE / "levels.gpm", model.format(name), settings=station(name, lat)
+            )
             try:
                 weights.append(m.solve(verbosity=0).cost.to("lbf").magnitude)
             except Infeasible:

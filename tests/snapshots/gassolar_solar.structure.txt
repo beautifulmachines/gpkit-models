@@ -196,28 +196,36 @@
 [loiter]
   fixed P_payload
 [loiter.station]
+  free  rho
+  free  V_wind
+  fixed c_1
+  fixed c_2
   fixed E_sun
   fixed k
   fixed mu
-  fixed rho
+  fixed rho_max
+  fixed rho_min
   fixed t_night
-  fixed V_wind
+  fixed rho_sl
+  cons  V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.44 + c_2⋅(rho/rho_sl)^0.991
+  cons (fit_range)  rho ≥ rho_min
+  cons (fit_range)  rho ≤ rho_max
 [loiter.endurance]
   free  E
   free  E_max  [aircraft.power.battery]
   free  P_climb
   free  P_max  [aircraft.power.motor]
+  free  rho  [loiter.station]
   free  V
   free  V_ne  [aircraft.design]
   fixed f_ne  [aircraft.design]
-  fixed rho  [loiter.station]
   fixed rho_sl
   cons  P_climb ≤ P_max
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
   cons  E ≤ E_max
 [loiter.endurance.state]
   free  V
-  fixed V_wind  [loiter.station]
+  free  V_wind  [loiter.station]
   cons  V ≥ V_wind
 [loiter.endurance.flight]
   free  P
@@ -234,12 +242,12 @@
   free  D
   free  AR  [aircraft.wing]
   free  c_d
+  free  rho  [loiter.station]
   free  S  [aircraft.wing]
   free  V  [loiter.endurance.state]
   free  W  [aircraft]
   fixed C_Lmax
   fixed e  [aircraft.wing]
-  fixed rho  [loiter.station]
   cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -248,11 +256,11 @@
   free  c_d
   free  AR  [aircraft.wing]
   free  C_L  [loiter.endurance.flight.wing_aero]
+  free  rho  [loiter.station]
   free  S  [aircraft.wing]
   free  V  [loiter.endurance.state]
   fixed C_Lmax
   fixed mu  [loiter.station]
-  fixed rho  [loiter.station]
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
@@ -261,10 +269,10 @@
   free  D
   free  f  [aircraft.fuselage]
   free  l  [aircraft.fuselage]
+  free  rho  [loiter.station]
   free  S  [aircraft.fuselage]
   free  V  [loiter.endurance.state]
   fixed mu  [loiter.station]
-  fixed rho  [loiter.station]
   cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [loiter.endurance.flight.tail_aero]
@@ -273,13 +281,13 @@
   free  D
   free  l  [aircraft.tail]
   free  r  [aircraft.tail.boom]
+  free  rho  [loiter.station]
   free  S_h  [aircraft.tail]
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.state]
   fixed CDA_0
   fixed AR  [aircraft.tail]
   fixed mu  [loiter.station]
-  fixed rho  [loiter.station]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
   cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2

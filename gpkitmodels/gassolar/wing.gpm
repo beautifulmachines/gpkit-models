@@ -8,7 +8,8 @@ model LumpedWing "A wing whose weight is a fraction of the aircraft's, covering 
   uses W_ac [lbf] "aircraft weight"
   uses design "the condition the structure is sized for"
   W [lbf] "wing weight"
-  f_wing = 0.15 "wing, as a fraction of aircraft weight"
+  # About gassolar's gas wing; optimistic for solar, whose wing is large to carry its cells.
+  f_wing = 0.1 "wing, as a fraction of aircraft weight"
 
   weight: W >= f_wing*W_ac
 

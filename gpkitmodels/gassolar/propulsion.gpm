@@ -10,7 +10,8 @@ model Engine "An engine whose weight is in proportion to its power, with one bes
   W [lbf] "weight"
   # The small engine's weight fit at 1 hp.
   p_spec = 0.4 [hp/lbf] "specific power, at sea level"
-  BSFC_best = 0.6 [lb/(hp*hr)] "brake specific fuel consumption at its best"
+  # The DF70 measured 0.52 at its best; a little more allows for installation.
+  BSFC_best = 0.55 [lb/(hp*hr)] "brake specific fuel consumption at its best"
   # A one-term fit to Gagg and Ferrar's lapse, 1.132*sigma - 0.132, within 0.5% up to 15,000 ft.
   param k_lapse = 1.17 "exponent of maximum power on density ratio"
 
