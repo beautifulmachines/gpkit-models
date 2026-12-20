@@ -8,27 +8,32 @@ import "energy.gpm"
 
 
 model PowerSystem "What powers the aircraft: an engine on fuel, or a motor on cells and a battery."
-  P_max [hp] "most shaft power it can give"
+  uses P_avionics [W] "electrical draw on the whole flight"
+  P_max [hp] "most shaft power it can give the propeller"
   W_cent [lbf] "weight at the wing's center, without fuel"
   W_span [lbf] "weight spread along the wing"
   W_fuel [lbf] "fuel it carries at takeoff"
-  # Each power system also names V_fuselage, the volume it takes in the fuselage.
+  # Each power system also names V_fuselage, the volume it takes in the fuselage, and an
+  # endurance model that takes the electrical load P_elec of the flight it holds.
 
 
-model GasPower extends PowerSystem "An engine burning fuel from a tank in the fuselage."
+model GasPower extends PowerSystem "An engine burning fuel from a tank in the fuselage, turning the propeller and a generator for the electrical load."
   param Engine = SmallEngine
   param Endurance = GasEndurance
   engine = Engine()
   tank = FuelTank()
+  eta_gen = 0.8 "generator efficiency"
   override W_span = 0 [lbf] "nothing along the wing"
   V_fuselage = tank.V
 
   weight: W_cent >= engine.W + tank.W
   fuel: tank.W_max >= W_fuel
-  max_power: P_max <= engine.P_max
+  # The engine turns the generator for the avionics the whole flight, leaving the rest for the
+  # propeller.
+  max_power: P_max + P_avionics/eta_gen <= engine.P_max
 
 
-model SolarPower extends PowerSystem "A motor drawing on solar cells across the wing and a battery inside it."
+model SolarPower extends PowerSystem "A motor drawing on solar cells across the wing and a battery inside it, which also feed the electrical load."
   param Endurance = SolarEndurance
   param Balance = SunCurve
   motor = Motor()
@@ -46,10 +51,11 @@ model GasEndurance "Loitering on fuel for the required time, in legs: the aircra
   uses aircraft "the aircraft, on gas power"
   uses flight "level flight at takeoff weight"
   uses station "the station"
+  uses P_elec [W] "electrical load in loiter"
   param N = 5
   t = 7 [day] "required endurance"
   W(N + 1) [lbf] "weight at the start of each leg, and at the end"
-  legs(N) = GasLeg(aircraft = aircraft, station = station, W = W[:-1], W_end = W[1:], t = t/N)
+  legs(N) = GasLeg(aircraft = aircraft, station = station, P_elec = P_elec, W = W[:-1], W_end = W[1:], t = t/N)
 
   takeoff: W[0] <= aircraft.W
   empty: W[-1] >= aircraft.W_zf
@@ -59,15 +65,19 @@ model GasEndurance "Loitering on fuel for the required time, in legs: the aircra
 model GasLeg "A leg of the loiter at an airspeed of its own: level flight at its mean weight and throttle, burning fuel along a Breguet curve."
   uses aircraft "the aircraft, on gas power"
   uses station "the station"
+  uses P_elec [W] "electrical load"
   uses W [lbf] "weight at the start of the leg"
   uses W_end [lbf] "weight at the end of the leg"
   uses t [day] "time flown"
+  P_engine [hp] "engine shaft power"
   W_mean = (W*W_end)^0.5
   state = FlightState(station = station)
   flight = aircraft.Flight(aircraft = aircraft, state = state, W = W_mean)
-  burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = flight.P)
-  breguet = Breguet(W = W, W_end = W_end, P = flight.P, BSFC = burn.BSFC, t = t)
+  burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = P_engine)
+  breguet = Breguet(W = W, W_end = W_end, P = P_engine, BSFC = burn.BSFC, t = t)
 
+  # The engine turns the propeller and the generator.
+  engine_power: P_engine >= flight.P + P_elec/aircraft.power.eta_gen
   speed_fits: aircraft.design.f_ne*state.V_E <= aircraft.design.V_ne
 
 
@@ -75,6 +85,7 @@ model SolarEndurance "Holding station day after day: the cells power the aircraf
   uses aircraft "the aircraft, on solar power"
   uses flight "level flight at its weight"
   uses station "the station, with its sun"
-  balance = aircraft.power.Balance(power = aircraft.power, P = flight.P, station = station)
+  uses P_elec [W] "electrical load in loiter"
+  balance = aircraft.power.Balance(power = aircraft.power, P = flight.P, P_elec = P_elec, station = station)
 
   night_fits: balance.E <= aircraft.power.battery.E_max

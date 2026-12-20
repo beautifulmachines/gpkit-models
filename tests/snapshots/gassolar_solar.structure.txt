@@ -30,6 +30,13 @@
 [aircraft.payload]
   fixed m
   fixed V
+[aircraft.systems]
+  free  W
+  free  aircraft.W  [aircraft]
+  fixed f_sys
+  fixed P_avionics
+  fixed W_avionics
+  cons  W ≥ W_avionics + f_sys⋅aircraft.W
 [aircraft.power]
   free  P_max
   free  W_cent
@@ -189,16 +196,12 @@
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_h⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
   cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
-[aircraft.systems]
-  free  W
-  free  aircraft.W  [aircraft]
-  fixed f_sys
-  cons  W ≥ f_sys⋅aircraft.W
 [loiter]
   free  P_climb
   free  P_max  [aircraft.power]
   free  V
   free  V_ne  [aircraft.design]
+  fixed P_payload
   fixed f_ne  [aircraft.design]
   fixed rho
   fixed rho_sl
@@ -301,7 +304,9 @@
   fixed motor.eta  [aircraft.power.motor]
   fixed k  [loiter.station]
   fixed loss  [aircraft.power.battery]
+  fixed P_avionics  [aircraft.systems]
+  fixed P_payload  [loiter]
   fixed t_night  [loiter.station]
-  cons  E_sun ≥ 24⋅[h]⋅P/motor.eta/(cells.eta⋅S) + loss⋅D
-  cons  D ≥ P/motor.eta/(cells.eta⋅S)⋅t_night + (P/motor.eta/(cells.eta⋅S))²/k
+  cons  E_sun ≥ 24⋅[h]⋅(P/motor.eta + P_avionics + P_payload)/(cells.eta⋅S) + loss⋅D
+  cons  D ≥ (P/motor.eta + P_avionics + P_payload)/(cells.eta⋅S)⋅t_night + ((P/motor.eta + P_avionics + P_payload)/(cells.eta⋅S))²/k
   cons  E ≥ cells.eta⋅S⋅D

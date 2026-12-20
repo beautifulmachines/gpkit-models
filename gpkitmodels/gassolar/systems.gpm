@@ -1,9 +1,13 @@
 # The aircraft's systems: avionics, wiring, servos and landing gear.
 
 
-model Systems "Avionics, wiring, servos and landing gear, with a weight that is a fraction of the aircraft's."
+model Systems "Avionics, wiring, servos and landing gear: the avionics a fixed weight drawing power the whole flight, the rest a fraction of the aircraft's weight."
   uses W_ac [lbf] "aircraft weight"
   W [lbf] "weight"
-  f_sys = 0.14 "systems, as a fraction of aircraft weight"
+  # A full set of avionics for flight beyond line of sight: autopilot, command radio,
+  # satellite link and transponder.
+  W_avionics = 4 [lbf] "avionics weight"
+  P_avionics = 40 [W] "avionics electrical draw, on the whole flight"
+  f_sys = 0.05 "wiring, servos and landing gear, as a fraction of aircraft weight"
 
-  weight: W >= f_sys*W_ac
+  weight: W >= W_avionics + f_sys*W_ac

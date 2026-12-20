@@ -23,8 +23,8 @@ model Breguet "Flying for a time at a shaft power, burning fuel, so the aircraft
   W_fuel [lbf] "fuel burned"
   z [-] "Breguet endurance exponent, log of start over end weight"
 
-  # Power falls in proportion to weight, as at a fixed lift-to-drag ratio, and BSFC holds steady:
-  # taken at the geometric mean weight, the error falls with the square of the time flown.
+  # Power falls with weight, in proportion apart from a steady electrical load, and BSFC holds
+  # steady: taken at the geometric mean weight, the error falls with the square of the time flown.
   exponent: z >= BSFC*g*P*t/(W*W_end)^0.5
   fuel: W_fuel >= W_end*(z + z^2/2 + z^3/6 + z^4/24)
   burned: W_end + W_fuel <= W
@@ -49,9 +49,11 @@ model Battery "A battery, with a mass and a volume per unit of energy it can sto
 model SquareDay "A day's sun on the cells powers the aircraft and charges the battery, which carries it through the night, with sunlight steady through the daylight hours."
   uses power "the solar power system: its motor, cells and battery"
   uses P [hp] "shaft power in loiter"
+  uses P_elec [W] "electrical load in loiter"
   uses station "the station, with its sun"
   E [W*hr] "energy the battery delivers each day"
-  P_e = P/power.motor.eta
+  # The cells and battery feed the motor and the electrical load.
+  P_e = P/power.motor.eta + P_elec
   computed t_day = 24 [hr] - station.t_night
 
   day: power.cells.eta*station.E_sun*power.cells.S >= P_e*t_day + (1 + power.battery.loss)*E

@@ -23,11 +23,11 @@ model Aircraft "A long-endurance aircraft carrying a payload, on a power system 
   # The structure is sized at takeoff, with the fuel aboard.
   design = DesignCondition(W = W, W_cent = W_cent)
   payload = Payload()
-  power = PowerSystem()
+  systems = Systems(W_ac = W)
+  power = PowerSystem(P_avionics = systems.P_avionics)
   wing = Wing(W_ac = W, design = design)
   fuselage = Fuselage(W_ac = W, V_held = payload.V + power.V_fuselage)
   tail = Tail(wing = wing, W_ac = W, design = design)
-  systems = Systems(W_ac = W)
   W_body = payload.W + fuselage.W + tail.W + systems.W + power.W_cent
   W_zf = W_body + wing.W + power.W_span
 
@@ -47,14 +47,15 @@ model SolarAircraft extends Aircraft "A solar-electric aircraft, with its batter
   cells_fit: power.cells.S <= wing.S
 
 
-model Loiter "Holding station against a wind for the required time, after climbing there."
+model Loiter "Holding station against a wind for the required time, after climbing there with the payload off."
   uses aircraft "the aircraft flying it"
   station = Station()
   state = FlightState(station = station)
+  P_payload = 50 [W] "payload electrical draw, on in loiter"
   # Level flight at takeoff weight, the heaviest the aircraft flies.
   flight = aircraft.Flight(aircraft = aircraft, state = state, W = aircraft.W)
   climb = Climb(flight = flight, W = aircraft.W)
-  endurance = aircraft.power.Endurance(aircraft = aircraft, flight = flight, station = station)
+  endurance = aircraft.power.Endurance(aircraft = aircraft, flight = flight, station = station, P_elec = aircraft.systems.P_avionics + P_payload)
 
   power_fits: climb.P_climb <= aircraft.power.P_max
   speed_fits: aircraft.design.f_ne*state.V_E <= aircraft.design.V_ne
