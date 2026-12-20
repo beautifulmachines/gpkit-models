@@ -38,10 +38,12 @@ model Aircraft "A long-endurance aircraft on gas or solar power, carrying a payl
 
 model Loiter "Holding station against a wind for the required time, after climbing there."
   uses aircraft "the aircraft flying it"
-  state = FlightState()
-  loiter = aircraft.Flight(aircraft = aircraft, state = state)
-  climb = Climb(flight = loiter, W = aircraft.W)
-  endurance = aircraft.power.Endurance(aircraft = aircraft, P = loiter.P, state = state)
+  station = Station()
+  state = FlightState(station = station)
+  # Level flight at takeoff weight, the heaviest the aircraft flies.
+  flight = aircraft.Flight(aircraft = aircraft, state = state, W = aircraft.W)
+  climb = Climb(flight = flight, W = aircraft.W)
+  endurance = aircraft.power.Endurance(aircraft = aircraft, flight = flight, station = station)
 
   power_fits: climb.P_climb <= aircraft.power.P_max
   speed_fits: aircraft.design.f_ne*state.V_E <= aircraft.design.V_ne
@@ -50,7 +52,7 @@ model Loiter "Holding station against a wind for the required time, after climbi
 model Design "An aircraft and the mission it flies."
   minimize aircraft.W
   aircraft = Aircraft()
-  station = Loiter(aircraft = aircraft)
+  loiter = Loiter(aircraft = aircraft)
 
 
 model Gas extends Design "A gas-powered aircraft that loiters for a required time, with its fuel in the fuselage."

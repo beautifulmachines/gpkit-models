@@ -28,16 +28,16 @@
        ┃┛
        ┃┣╸aircraft.W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + power.W_…
        ┃┛
-       ┃┣╸aircraft.W ≤ 0.5⋅state.rho⋅state.V²⋅C_L⋅wing.S
+       ┃┣╸aircraft.W ≤ 0.5⋅station.rho⋅state.V²⋅C_L⋅wing.S
        ┃┛
        ┃┣╸P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅state.V/eta_prop
  Model╺┫┣╸W_span ≥ cells.rho_A⋅g⋅cells.S + E_max⋅g/h
        ┃┣╸C_D ≥ c_d + C_L²/(π⋅e⋅wing.AR)
-       ┃┣╸wing_aero.D ≥ 0.5⋅state.rho⋅state.V²⋅C_D⋅wing.S
+       ┃┣╸wing_aero.D ≥ 0.5⋅station.rho⋅state.V²⋅C_D⋅wing.S
        ┃┣╸balance.D ≥ P/motor.eta/(cells.eta⋅cells.S)⋅t_night + (P/motor.eta…
        ┃┣╸balance.E ≤ E_max
        ┃┣╸balance.E ≥ cells.eta⋅cells.S⋅balance.D
-       ┃┣╸c_d ≥ (state.rho⋅state.V⋅(wing.S/wing.AR)^0.5/mu/2e+05)^-0.5⋅(0.00…
+       ┃┣╸c_d ≥ (station.rho⋅state.V⋅(wing.S/wing.AR)^0.5/mu/2e+05)^-0.5⋅(0.…
        ┃┣╸wing.W ≥ skin.W + spar.W
        ┃┓
        ┃┣╸[29 terms]
@@ -188,46 +188,48 @@ aircraft.wing.spar.maneuver
    SF : 1.5  (~0) safety factor from limit to ultimate load
 f_tip : 0.2  (~0) allowable tip deflection, as a fraction of semi-span
 
-station.climb
+loiter.climb
    P_climb : 0.2506 [hp]                 shaft power to climb
 ...constants
 climb_rate : 100    [ft/min] (+0.008882) required rate of climb
 
-station.endurance.balance
+loiter.endurance.balance
     D : 3533  [h⋅W/m²]     the day's shortfall per cell area, which the battery delivers
     E : 1446  [h⋅W]        energy the battery delivers each day
 ...constants
 t_day : 10.45 [h]      (0)
 
-station.loiter
+loiter.flight
        P : 0.1215 [hp]           shaft power
 ...constants
 eta_prop : 0.75        (-0.8328) propeller efficiency
      L_D : 25          (0)       lift-to-drag ratio
 
-station.loiter.fuselage_aero
+loiter.flight.fuselage_aero
 C_f : 0.005623        skin friction coefficient
   D : 0.04078  [lbf]  drag
 
-station.loiter.tail_aero
+loiter.flight.tail_aero
   C_f : 0.007933           skin friction coefficient of the surfaces, at their chord
  C_fb : 0.004377           skin friction coefficient of the boom, at its length
     D : 0.06337  [lbf]     drag
 ...constants
 CDA_0 : 0.1      [ft²] (0) drag area of the tail and boom
 
-station.loiter.wing_aero
+loiter.flight.wing_aero
 C_D : 0.02648        drag coefficient
 C_L : 0.9856         lift coefficient
   D : 0.8584  [lbf]  drag
 
-station.loiter.wing_aero.section
+loiter.flight.wing_aero.section
    c_d : 0.01436       profile drag coefficient
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
 
-station.state
-      V : 30.84   [kn]                   airspeed
+loiter.state
+V : 30.84 [kn]  airspeed
+
+loiter.station
 ...constants
 t_night : 13.55   [h]       (+0.6733)    night, with the sun below the horizon
     rho : 0.4     [kg/m³]   (-0.5205)    air density at altitude

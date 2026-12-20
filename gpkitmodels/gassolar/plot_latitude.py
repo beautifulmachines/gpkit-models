@@ -26,9 +26,9 @@ for label, (model, style) in LEVELS.items():
             m = load(HERE / "levels.gpm", model.format(name))
             e_sun, t_night, k = sun(lat)
             # In kW*hr/m^2, hr and W/(m^2*hr).
-            m.substitutions[m.get_var("station.state.E_sun")] = e_sun / 1000
-            m.substitutions[m.get_var("station.state.t_night")] = t_night
-            m.substitutions[m.get_var("station.state.k")] = k
+            m.substitutions[m.get_var("loiter.station.E_sun")] = e_sun / 1000
+            m.substitutions[m.get_var("loiter.station.t_night")] = t_night
+            m.substitutions[m.get_var("loiter.station.k")] = k
             try:
                 weights.append(m.solve(verbosity=0).cost.to("lbf").magnitude)
             except Infeasible:

@@ -191,7 +191,7 @@
   free  aircraft.W  [aircraft]
   fixed f_sys
   cons  W ≥ f_sys⋅aircraft.W
-[station]
+[loiter]
   free  P_climb
   free  P_max  [aircraft.power]
   free  V
@@ -201,64 +201,66 @@
   fixed rho_sl
   cons  P_climb ≤ P_max
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
-[station.state]
-  free  V
+[loiter.station]
   fixed E_sun
   fixed k
   fixed mu
   fixed rho
   fixed t_night
   fixed V_wind
+[loiter.state]
+  free  V
+  fixed V_wind  [loiter.station]
   cons  V ≥ V_wind
-[station.loiter]
+[loiter.flight]
   free  P
   free  fuselage_aero.D
   free  tail_aero.D
   free  wing_aero.D
-  free  V  [station.state]
+  free  V  [loiter.state]
   fixed eta_prop
   fixed L_D
   cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
-[station.loiter.wing_aero]
+[loiter.flight.wing_aero]
   free  C_D
   free  C_L
   free  D
   free  AR  [aircraft.wing]
   free  c_d
   free  S  [aircraft.wing]
-  free  V  [station.state]
+  free  V  [loiter.state]
   free  W  [aircraft]
   fixed C_Lmax
   fixed e  [aircraft.wing]
-  fixed rho  [station.state]
+  fixed rho  [loiter.station]
   cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-[station.loiter.wing_aero.section]
+[loiter.flight.wing_aero.section]
   free  c_d
   free  AR  [aircraft.wing]
-  free  C_L  [station.loiter.wing_aero]
+  free  C_L  [loiter.flight.wing_aero]
   free  S  [aircraft.wing]
-  free  V  [station.state]
+  free  V  [loiter.state]
   fixed C_Lmax
-  fixed mu  [station.state]
-  fixed rho  [station.state]
+  fixed mu  [loiter.station]
+  fixed rho  [loiter.station]
   cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
-[station.loiter.fuselage_aero]
+[loiter.flight.fuselage_aero]
   free  C_f
   free  D
   free  f  [aircraft.fuselage]
   free  l  [aircraft.fuselage]
   free  S  [aircraft.fuselage]
-  free  V  [station.state]
-  fixed mu  [station.state]
-  fixed rho  [station.state]
+  free  V  [loiter.state]
+  fixed mu  [loiter.station]
+  fixed rho  [loiter.station]
   cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
-[station.loiter.tail_aero]
+[loiter.flight.tail_aero]
   free  C_f
   free  C_fb
   free  D
@@ -266,37 +268,37 @@
   free  r  [aircraft.tail.boom]
   free  S_h  [aircraft.tail]
   free  S_v  [aircraft.tail]
-  free  V  [station.state]
+  free  V  [loiter.state]
   fixed CDA_0
   fixed AR  [aircraft.tail]
-  fixed mu  [station.state]
-  fixed rho  [station.state]
+  fixed mu  [loiter.station]
+  fixed rho  [loiter.station]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
   cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
-[station.climb]
+[loiter.climb]
   free  P_climb
-  free  P  [station.loiter]
+  free  P  [loiter.flight]
   free  W  [aircraft]
   fixed climb_rate
-  fixed eta_prop  [station.loiter]
+  fixed eta_prop  [loiter.flight]
   cons  P_climb ≥ P + W⋅climb_rate/eta_prop
-[station.endurance]
+[loiter.endurance]
   free  E
   free  E_max  [aircraft.power.battery]
   cons  E ≤ E_max
-[station.endurance.balance]
+[loiter.endurance.balance]
   free  D
   free  E
-  free  P  [station.loiter]
+  free  P  [loiter.flight]
   free  S  [aircraft.power.cells]
   fixed t_day
-  fixed E_sun  [station.state]
+  fixed E_sun  [loiter.station]
   fixed cells.eta  [aircraft.power.cells]
   fixed motor.eta  [aircraft.power.motor]
-  fixed k  [station.state]
+  fixed k  [loiter.station]
   fixed loss  [aircraft.power.battery]
-  fixed t_night  [station.state]
+  fixed t_night  [loiter.station]
   cons  E_sun ≥ 24⋅[h]⋅P/motor.eta/(cells.eta⋅S) + loss⋅D
   cons  D ≥ P/motor.eta/(cells.eta⋅S)⋅t_night + (P/motor.eta/(cells.eta⋅S))²/k
   cons  E ≥ cells.eta⋅S⋅D

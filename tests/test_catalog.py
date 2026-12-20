@@ -33,10 +33,7 @@ def test_catalog_to_ir(model_entry):
     run_catalog_to_ir(model_entry)
 
 
-_NO_TOML = "TOML can't hold a computed value; gpkit-core #447 removes TOML models"
-_TOML_UNITS = (
-    "gpkit-core #472: TOML reads a cancelled relation's folded units as physics"
-)
+_NO_ARRAYS = "TOML can't name an array of submodels; gpkit-core #447 drops TOML models"
 
 
 @pytest.mark.parametrize(
@@ -44,6 +41,8 @@ _TOML_UNITS = (
     catalog_params(
         _CATALOG,
         xfail={
+            "gassolar_aircraft": _NO_ARRAYS,
+            "gassolar_gas": _NO_ARRAYS,
             "spacecraft_shadow_shield": "TOML can't hold exp_guess; gpkit-core #447"
             " removes TOML models",
         },

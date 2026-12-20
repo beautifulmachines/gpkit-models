@@ -24,7 +24,7 @@ for label, (model, style) in LEVELS.items():
         weights = []
         for vw in winds:
             m = load(HERE / "levels.gpm", model.format(name))
-            m.substitutions[m.get_var("station.state.V_wind")] = vw  # knots
+            m.substitutions[m.get_var("loiter.station.V_wind")] = vw  # knots
             try:
                 weights.append(m.solve(verbosity=0).cost.to("lbf").magnitude)
             except Infeasible:

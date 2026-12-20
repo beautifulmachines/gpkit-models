@@ -47,21 +47,38 @@ model SolarPower extends PowerSystem "A motor drawing on solar cells across the 
   max_power: P_max <= motor.P_max
 
 
-model GasEndurance "Loitering on fuel for the required time: the engine burns it, and the aircraft lightens."
+model GasEndurance "Loitering on fuel for the required time, in legs: the aircraft lightens as it burns, and needs less power."
   uses aircraft "the aircraft, on gas power"
-  uses P [hp] "shaft power in loiter"
-  uses state "the station"
-  burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = P)
-  breguet = Breguet(W = aircraft.W, P = P, BSFC = burn.BSFC)
+  uses flight "level flight at takeoff weight"
+  uses station "the station"
+  param N = 5
+  t = 7 [day] "required endurance"
+  W(N + 1) [lbf] "weight at the start of each leg, and at the end"
+  legs(N) = GasLeg(aircraft = aircraft, station = station, W = W[:-1], W_end = W[1:], t = t/N)
 
-  empty: breguet.W_end >= aircraft.W_zf
-  fuel_fits: breguet.W_fuel <= aircraft.power.W_fuel
+  takeoff: W[0] <= aircraft.W
+  empty: W[-1] >= aircraft.W_zf
+  fuel_fits: sum(legs.breguet.W_fuel) <= aircraft.power.W_fuel
+
+
+model GasLeg "A leg of the loiter at an airspeed of its own: level flight at its starting weight and throttle, burning fuel along a Breguet curve."
+  uses aircraft "the aircraft, on gas power"
+  uses station "the station"
+  uses W [lbf] "weight at the start of the leg"
+  uses W_end [lbf] "weight at the end of the leg"
+  uses t [day] "time flown"
+  state = FlightState(station = station)
+  flight = aircraft.Flight(aircraft = aircraft, state = state, W = W)
+  burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = flight.P)
+  breguet = Breguet(W = W, W_end = W_end, P = flight.P, BSFC = burn.BSFC, t = t)
+
+  speed_fits: aircraft.design.f_ne*state.V_E <= aircraft.design.V_ne
 
 
 model SolarEndurance "Holding station day after day: the cells power the aircraft and charge the battery for the night."
   uses aircraft "the aircraft, on solar power"
-  uses P [hp] "shaft power in loiter"
-  uses state "the station, with its sun"
-  balance = aircraft.power.Balance(power = aircraft.power, P = P, state = state)
+  uses flight "level flight at its weight"
+  uses station "the station, with its sun"
+  balance = aircraft.power.Balance(power = aircraft.power, P = flight.P, station = station)
 
   night_fits: balance.E <= aircraft.power.battery.E_max
