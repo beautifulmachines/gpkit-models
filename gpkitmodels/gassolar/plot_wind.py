@@ -1,4 +1,8 @@
-"Takeoff weight vs wind speed for gas and solar, at each level of detail."
+"""Takeoff weight vs wind speed for gas and solar, at each level of detail.
+
+Each flies a station whose wind is given: gas at 15,000 ft, solar at a density of 0.2 kg/m^3,
+about 48,000 ft, where it flies at 11 deg N.
+"""
 
 from pathlib import Path
 
@@ -9,6 +13,13 @@ from gpkit.gpm import load
 
 HERE = Path(__file__).parent
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
+AIR = {
+    "Gas": {},
+    "Solar": {
+        "loiter.station.rho": "0.2 [kg/m^3]",
+        "loiter.station.mu": "1.42e-5 [kg/(m*s)]",
+    },
+}
 # Each level's model, by architecture, and its line style.
 LEVELS = {
     "Point mass": ("{}PointMass", ":"),
@@ -23,8 +34,12 @@ for label, (model, style) in LEVELS.items():
     for name in ("Gas", "Solar"):
         weights = []
         for vw in winds:
-            m = load(HERE / "levels.gpm", model.format(name))
-            m.substitutions[m.get_var("loiter.station.V_wind")] = vw  # knots
+            settings = {
+                "loiter.Station": "Station",
+                "loiter.station.V_wind": f"{vw} [knot]",
+                **AIR[name],
+            }
+            m = load(HERE / "levels.gpm", model.format(name), settings=settings)
             try:
                 weights.append(m.solve(verbosity=0).cost.to("lbf").magnitude)
             except Infeasible:

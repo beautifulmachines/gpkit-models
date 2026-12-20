@@ -23,11 +23,11 @@ model Aircraft "A long-endurance aircraft carrying a payload, on a power system 
   # The structure is sized at takeoff, with the fuel aboard.
   design = DesignCondition(W = W, W_cent = W_cent)
   payload = Payload()
+  systems = Systems(W_ac = W)
   power = PowerSystem()
   wing = Wing(W_ac = W, design = design)
   fuselage = Fuselage(W_ac = W, V_held = payload.V + power.V_fuselage)
   tail = Tail(wing = wing, W_ac = W, design = design)
-  systems = Systems(W_ac = W)
   W_body = payload.W + fuselage.W + tail.W + systems.W + power.W_cent
   W_zf = W_body + wing.W + power.W_span
 
@@ -42,22 +42,19 @@ model GasAircraft extends Aircraft "A gas-powered aircraft, with its fuel in the
 
 model SolarAircraft extends Aircraft "A solar-electric aircraft, with its battery inside the wing and cells on it."
   override param PowerSystem = SolarPower
+  # A large, thick wing filled with foam would be heavy enough to grow on itself.
+  wing.Interior = HollowInterior
 
   battery_fits: power.battery.V <= wing.V_inside
   cells_fit: power.cells.S <= wing.S
 
 
-model Loiter "Holding station against a wind for the required time, after climbing there."
+model Loiter "Holding station against a wind for the required time, after climbing there with the payload off."
   uses aircraft "the aircraft flying it"
+  param Station = Station
   station = Station()
-  state = FlightState(station = station)
-  # Level flight at takeoff weight, the heaviest the aircraft flies.
-  flight = aircraft.Flight(aircraft = aircraft, state = state, W = aircraft.W)
-  climb = Climb(flight = flight, W = aircraft.W)
-  endurance = aircraft.power.Endurance(aircraft = aircraft, flight = flight, station = station)
-
-  power_fits: climb.P_climb <= aircraft.power.P_max
-  speed_fits: aircraft.design.f_ne*state.V_E <= aircraft.design.V_ne
+  P_payload = 50 [W] "payload electrical draw, on in loiter"
+  endurance = aircraft.power.Endurance(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics + P_payload)
 
 
 model Design "An aircraft and the mission it flies."
@@ -67,9 +64,27 @@ model Design "An aircraft and the mission it flies."
   loiter = Loiter(aircraft = aircraft)
 
 
-model Gas extends Design "A gas-powered aircraft that loiters for a required time, with its fuel in the fuselage."
+model Gas extends Design "A gas-powered aircraft that loiters for a required time at 15,000 ft, with its fuel in the fuselage."
   override param Aircraft = GasAircraft
+  loiter.Station = TroposphereStation
+  # Low enough for the payload to see the ground.
+  loiter.station.rho = 0.771 [kg/m^3]
 
 
-model Solar extends Design "A solar-electric aircraft that stores a day's surplus to fly through the night, with its battery in the wing and cells on it."
+model Solar extends Design "A solar-electric aircraft that stores a day's surplus to fly through the night, with its battery in the wing and cells on it, flying above the jet stream at the height that suits it best."
   override param Aircraft = SolarAircraft
+  loiter.Station = StratosphereStation
+
+
+model Solar25 extends Solar "The solar aircraft at 25 deg N: less sun, a longer night, and the jet stream's stronger winds below the wind's minimum."
+  # The sun at 25 deg N on the December solstice, from sun.py.
+  loiter.station.E_sun = 6.29 [kW*hr/m^2]
+  loiter.station.t_night = 13.55 [hr]
+  loiter.station.k = 300 [W/(m^2*hr)]
+  # fit_wind.py stratosphere 25: the worst December 90th-percentile wind from 0 to 25 deg N,
+  # rms 5.0%, max 7.4%.
+  loiter.station.p_1 = -4
+  loiter.station.p_2 = 0.906
+  loiter.station.c_1 = 3.82e-6
+  loiter.station.c_2 = 21.9
+  loiter.station.rho_max = 0.322 [kg/m^3]

@@ -17,19 +17,22 @@ model WingAero "Lift and drag: the airfoil's profile drag, and induced drag."
   drag: D >= 0.5*state.rho*state.V^2*C_D*wing.S
 
 
-model LowReAero2D "The airfoil's section aerodynamics at low Reynolds number: profile drag rises toward stall and falls with Reynolds number."
+model JHO1Aero2D "The JHO1 airfoil's section aerodynamics: profile drag at low Reynolds number, from XFOIL polars."
   uses airfoil "the airfoil"
   uses C_L [-] "lift coefficient"
   uses Re [-] "Reynolds number"
   c_d [-] "profile drag coefficient"
-  C_Lmax = 1.4 "maximum lift coefficient"
+  C_Lmax = 1.3 "maximum lift coefficient"
 
-  # An illustrative fit: laminar scaling with Reynolds number, and drag that rises steeply
-  # toward stall.
-  profile: c_d >= (Re/2e5)^-0.5*(0.008 + 0.004*C_L^4)
+  # A fit to XFOIL polars of the JHO1 airfoil, 11.5% thick, rms error 0.7%, max 1.8%; the
+  # polars are in gpkitmodels/GP/aircraft/wing/jho1polars. The polars span Reynolds numbers
+  # from 1.5e5; the fit isn't bounded there, as in gassolar, so a small, slow wing
+  # extrapolates below them.
+  profile: c_d^3.0904 >= 1.02377e-7*C_L^18.8561*Re^-0.18332 + 1.68195e-3*C_L^2.96307*Re^-0.667477 + 2.28316e-6*C_L^-1.65333*Re^-0.349641 + 1.75844e8*C_L^-0.178664*Re^-2.71301
   loose fit_range:
-    Re >= 5e4
-    Re <= 1e6
+    C_L >= 0.2
+    C_L <= 1.3
+    Re <= 7e5
 
 
 model TurbulentFuselageAero "A streamlined body's drag: turbulent skin friction on its wetted area, raised by a form factor for its thickness."

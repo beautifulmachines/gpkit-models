@@ -8,23 +8,70 @@ const rho_sl = 1.225 [kg/m^3] "sea-level air density, the reference for equivale
 
 
 model Station "The station held: its air at altitude, the wind to hold against, and the day's sun."
-  rho = 0.4 [kg/m^3] "air density at altitude"
-  mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
+  # 15,000 ft in the standard atmosphere, low enough for the payload to see the ground.
+  rho = 0.771 [kg/m^3] "air density at altitude"
+  mu = 1.64e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
   V_wind = 30 [knot] "wind speed to hold station against"
-  # The sun at 25 deg N on the December solstice, top of atmosphere, from sun.py.
-  E_sun = 6.29 [kW*hr/m^2] "the day's sunlight per area"
-  t_night = 13.55 [hr] "night, with the sun below the horizon"
-  k = 300 [W/(m^2*hr)] "how fast sunlight rises after sunrise and falls before sunset"
+  # The sun at 11 deg N on the December solstice, top of atmosphere, from sun.py.
+  E_sun = 8.44 [kW*hr/m^2] "the day's sunlight per area"
+  t_night = 12.64 [hr] "night, with the sun below the horizon"
+  k = 331 [W/(m^2*hr)] "how fast sunlight rises after sunrise and falls before sunset"
 
 
-model FlightState "Flying at the station, at an airspeed of its own that holds against the wind."
-  uses station "the station"
+model TroposphereStation extends Station "A station in the troposphere, below the jet stream, at a density of its own, where the wind is fit to density."
+  override rho [kg/m^3] "air density at altitude"
+  override V_wind [knot] "wind speed to hold station against"
+  # fit_wind.py troposphere 38: the worst December 90th-percentile wind from 0 to 38 deg N,
+  # rms 1.3%, max 2.0%. Here the wind only rises with height.
+  param p_1 = -1.3
+  param p_2 = 0
+  c_1 = 1.76
+  c_2 = 0
+  rho_min = 0.577 [kg/m^3] "least density the fit covers"
+  rho_max = 1.06 [kg/m^3] "greatest density the fit covers"
+
+  wind: V_wind/(10 [m/s]) >= c_1*(rho/rho_sl)^p_1 + c_2*(rho/rho_sl)^p_2
+  loose fit_range:
+    rho >= rho_min
+    rho <= rho_max
+
+
+model StratosphereStation extends Station "A station in the stratosphere, above the jet stream, at a density of its own, where the wind falls from the jet's peak to a minimum and rises again higher up."
+  override rho [kg/m^3] "air density at altitude"
+  # The stratosphere's temperature holds steady up to 20 km, and so does viscosity.
+  override mu = 1.42e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
+  override V_wind [knot] "wind speed to hold station against"
+  # fit_wind.py stratosphere 11: the worst December 90th-percentile wind from 0 to 11 deg N,
+  # through each of its four levels.
+  param p_1 = -1.44
+  param p_2 = 0.991
+  c_1 = 0.0219
+  c_2 = 13.2
+  rho_min = 0.0474 [kg/m^3] "least density the fit covers"
+  rho_max = 0.241 [kg/m^3] "greatest density the fit covers, at the jet stream's peak"
+
+  wind: V_wind/(10 [m/s]) >= c_1*(rho/rho_sl)^p_1 + c_2*(rho/rho_sl)^p_2
+  loose fit_range:
+    rho >= rho_min
+    rho <= rho_max
+
+
+model TroposphereAir "Air in the standard troposphere, at a fraction of the height where it has a given density."
+  uses rho_top [kg/m^3] "density at the full height"
+  f = 1 "height, as a fraction of the full height"
+  # Temperature falls linearly with height, and density goes as temperature to the power
+  # g/(R*L_T) - 1 = 4.256.
+  computed rho = rho_sl*(1 - f*(1 - (rho_top/rho_sl)^(1/4.256)))^4.256
+
+
+model FlightState "Flying in air of a density, at an airspeed of its own that holds against the wind there."
+  uses rho [kg/m^3] "air density"
+  uses mu [kg/(m*s)] "dynamic viscosity of air"
+  uses V_wind [knot] "wind speed"
   V [knot] "airspeed"
-  rho = station.rho
-  mu = station.mu
   V_E = V*(rho/rho_sl)^0.5
 
-  holds: V >= station.V_wind
+  holds: V >= V_wind
 
 
 model DesignCondition "The structure's design point: its never-exceed speed, at a weight."
@@ -39,8 +86,9 @@ model FixedLD "Steady, level flight at a fixed lift-to-drag ratio."
   uses state "the flight condition"
   uses W [lbf] "weight in flight"
   P [hp] "shaft power"
-  L_D = 25 "lift-to-drag ratio"
-  eta_prop = 0.75 "propeller efficiency"
+  # A best guess for a slender, long-endurance wing: gassolar's solar design reaches about 28.
+  L_D = 30 "lift-to-drag ratio"
+  eta_prop = 0.8 "propeller efficiency"
 
   power: P >= W/L_D*state.V/eta_prop
 
