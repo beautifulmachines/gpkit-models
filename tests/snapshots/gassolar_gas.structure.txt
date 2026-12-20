@@ -44,12 +44,14 @@
   fixed rho_fuel
   cons  W ≥ f_tank⋅W_max
 [aircraft.power.engine]
-  free  BSFC_best
   free  P_max
   free  W
+  free  W_bare
+  fixed BSFC_best
   fixed p_spec
-  cons  W ≥ 2.5⋅[lbf]⋅(P_max/[hp])^0.75
-  cons  BSFC_best ≥ 0.6⋅[lb/hp/h]⋅(P_max/[hp])^-0.1
+  cons  W ≥ 2.575⋅[lbf]⋅(W_bare/[lbf])^0.922
+  cons  W_bare ≥ 12.78⋅[lbf]⋅(P_max/(10⋅[hp]))^0.772
+  cons (fit_range)  P_max ≤ 337⋅[hp]
 [aircraft.wing]
   free  AR
   free  S
@@ -58,8 +60,9 @@
   free  spar.W
   fixed e
   fixed f_fill
+  fixed f_margin
   fixed f_wing
-  cons  W ≥ skin.W + spar.W
+  cons  W ≥ f_margin⋅(skin.W + spar.W)
 [aircraft.wing.airfoil]
   fixed tau
 [aircraft.wing.skin]
@@ -97,7 +100,7 @@
   fixed sigma  [aircraft.wing.spar.caps]
   fixed tau  [aircraft.wing.airfoil]
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip
 [aircraft.wing.spar.gust]
   free  N
   free  A  [aircraft.wing.spar.caps]
@@ -114,7 +117,7 @@
   fixed sigma  [aircraft.wing.spar.caps]
   fixed tau  [aircraft.wing.airfoil]
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip
   cons  N ≥ 1 + 0.5⋅rho_sl⋅V_ne⋅2⋅π⋅U_gust⋅S/W
 [aircraft.fuselage]
   free  f
@@ -266,9 +269,9 @@
   cons  climb_rate ≥ climb_rate_min
 [loiter.endurance.climb.steps[0].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.climb.steps[0]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.endurance.climb.air[0]]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -376,9 +379,9 @@
   cons  climb_rate ≥ climb_rate_min
 [loiter.endurance.climb.steps[1].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.climb.steps[1]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.endurance.climb.air[1]]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -486,9 +489,9 @@
   cons  climb_rate ≥ climb_rate_min
 [loiter.endurance.climb.steps[2].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.climb.steps[2]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.endurance.climb.air[2]]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -596,9 +599,9 @@
   cons  climb_rate ≥ climb_rate_min
 [loiter.endurance.climb.steps[3].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.climb.steps[3]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.endurance.climb.air[3]]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -706,9 +709,9 @@
   cons  climb_rate ≥ climb_rate_min
 [loiter.endurance.climb.steps[4].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.climb.steps[4]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.endurance.climb.air[4]]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -809,9 +812,9 @@
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
 [loiter.endurance.legs[0].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.legs[0]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.station]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -912,9 +915,9 @@
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
 [loiter.endurance.legs[1].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.legs[1]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.station]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -1015,9 +1018,9 @@
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
 [loiter.endurance.legs[2].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.legs[2]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.station]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -1118,9 +1121,9 @@
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
 [loiter.endurance.legs[3].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.legs[3]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.station]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17
@@ -1221,9 +1224,9 @@
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
 [loiter.endurance.legs[4].burn]
   free  BSFC
-  free  BSFC_best  [aircraft.power.engine]
   free  P_engine  [loiter.endurance.legs[4]]
   free  P_max  [aircraft.power.engine]
+  fixed BSFC_best  [aircraft.power.engine]
   fixed rho  [loiter.station]
   fixed rho_sl
   cons  P_engine ≤ P_max⋅(rho/rho_sl)^1.17

@@ -8,8 +8,8 @@ model Engine "An engine whose weight is in proportion to its power, with one bes
   param Burn = ConstantBSFC
   P_max [hp] "maximum shaft power at sea level"
   W [lbf] "weight"
-  # The small engine's weight fit at 1 hp.
-  p_spec = 0.4 [hp/lbf] "specific power, at sea level"
+  # The small engine's installed weight fit at 2.5 hp.
+  p_spec = 0.25 [hp/lbf] "specific power, installed, at sea level"
   # The DF70 measured 0.52 at its best; a little more allows for installation.
   BSFC_best = 0.55 [lb/(hp*hr)] "brake specific fuel consumption at its best"
   # A one-term fit to Gagg and Ferrar's lapse, 1.132*sigma - 0.132, within 0.5% up to 15,000 ft.
@@ -18,14 +18,18 @@ model Engine "An engine whose weight is in proportion to its power, with one bes
   weight: W >= P_max/p_spec
 
 
-model SmallEngine extends Engine "A small engine, heavier per unit of power and less efficient the smaller it is, and burning more per unit of power at part throttle."
+model SmallEngine extends Engine "A small engine, heavier per unit of power the smaller it is, and burning more per unit of power at part throttle."
   override param Burn = ThrottledBSFC
-  override BSFC_best [lb/(hp*hr)] "brake specific fuel consumption at its best"
+  W_bare [lbf] "weight of the engine alone"
 
-  # Illustrative fits, from no data set: a small engine weighs more per unit of power, and is
-  # less efficient.
-  override weight: W >= 2.5 [lbf]*(P_max/(1 [hp]))^0.75
-  efficiency: BSFC_best >= 0.6 [lb/(hp*hr)]*(P_max/(1 [hp]))^-0.1
+  # A fit to small piston engines, 3 to 340 hp, from the University of North Dakota's UAS
+  # engine survey. It isn't bounded below, as in gassolar: small designs extrapolate below
+  # the smallest engine surveyed.
+  bare: W_bare >= 12.78 [lbf]*(P_max/(10 [hp]))^0.772
+  loose fit_range:
+    P_max <= 337 [hp]
+  # Raymer's installed weight for piston engines: mounts, cowling, exhaust, cooling and controls.
+  override weight: W >= 2.575 [lbf]*(W_bare/(1 [lbf]))^0.922
 
 
 model ConstantBSFC "The engine at a shaft power in air of a density, within the power it can give there, burning fuel at its best rate whatever the throttle."

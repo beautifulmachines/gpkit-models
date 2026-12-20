@@ -88,7 +88,7 @@ model FixedLD "Steady, level flight at a fixed lift-to-drag ratio."
   P [hp] "shaft power"
   # A best guess for a slender, long-endurance wing: gassolar's solar design reaches about 28.
   L_D = 30 "lift-to-drag ratio"
-  eta_prop = 0.75 "propeller efficiency"
+  eta_prop = 0.8 "propeller efficiency"
 
   power: P >= W/L_D*state.V/eta_prop
 

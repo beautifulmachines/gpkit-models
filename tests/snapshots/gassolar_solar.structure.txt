@@ -74,8 +74,9 @@
   free  spar.W
   fixed e
   fixed f_fill
+  fixed f_margin
   fixed f_wing
-  cons  W ≥ skin.W + spar.W
+  cons  W ≥ f_margin⋅(skin.W + spar.W)
 [aircraft.wing.airfoil]
   fixed tau
 [aircraft.wing.skin]
@@ -113,7 +114,7 @@
   fixed sigma  [aircraft.wing.spar.caps]
   fixed tau  [aircraft.wing.airfoil]
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip
 [aircraft.wing.spar.gust]
   free  N
   free  A  [aircraft.wing.spar.caps]
@@ -130,7 +131,7 @@
   fixed sigma  [aircraft.wing.spar.caps]
   fixed tau  [aircraft.wing.airfoil]
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N/tau²/E/f_tip
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip
   cons  N ≥ 1 + 0.5⋅rho_sl⋅V_ne⋅2⋅π⋅U_gust⋅S/W
 [aircraft.fuselage]
   free  f

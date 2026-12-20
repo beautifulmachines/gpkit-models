@@ -21,6 +21,7 @@ model RectangularWing extends LumpedWing "A rectangular wing: its planform, an a
   AR [-] "aspect ratio"
   e = 0.9 "span efficiency"
   f_fill = 0.5 "fraction of the inside that contents can fill, around the spar"
+  f_margin = 1.2 "weight margin on the skin and spar"
   b = (AR*S)^0.5
   c = (S/AR)^0.5
   h = airfoil.tau*c
@@ -30,18 +31,20 @@ model RectangularWing extends LumpedWing "A rectangular wing: its planform, an a
   skin = Skin(S = S)
   spar = Spar(b = b, h = h, S = S, design = design)
 
-  override weight: W >= skin.W + spar.W
+  override weight: W >= f_margin*(skin.W + spar.W)
 
 
 model Airfoil "The wing's cross-section shape."
   param Aero = aero.LowReAero2D
-  tau = 0.12 "thickness-to-chord ratio"
+  tau = 0.115 "thickness-to-chord ratio"
 
 
 model Skin "Skin and ribs, with a mass per area."
   uses S [m^2] "wing area"
   W [lbf] "skin and rib weight"
-  rho_A = 0.6 [kg/m^2] "skin and rib mass per area"
+  # Upper and lower surfaces, each one ply of carbon fabric at its minimum gauge, 0.3 mm at
+  # 1.6 g/cm^3.
+  rho_A = 0.98 [kg/m^2] "skin and rib mass per wing area"
 
   weight: W >= rho_A*g*S
 
@@ -62,7 +65,7 @@ model LumpedSpar "A spar strong enough for a maneuver, its weight in one relatio
   weight: W >= rho*g*SF*N*design.W_cent*b^2/(12*sigma*h)
 
 
-model CapSpar extends LumpedSpar "A spar of carbon caps, strong enough for a maneuver and a gust at its never-exceed speed, and stiff enough at limit load."
+model CapSpar extends LumpedSpar "A spar of carbon caps, strong enough for a maneuver and a gust at its never-exceed speed, and stiff enough at ultimate load."
   caps = SparCaps(b = b)
   maneuver = ManeuverCase(caps = caps, b = b, h = h, W_cent = design.W_cent)
   gust = GustCase(caps = caps, b = b, h = h, W_cent = design.W_cent, S = S, design = design)
@@ -82,12 +85,12 @@ model SparCaps "Carbon spar caps that taper with the bending moment of a uniform
   weight: W >= rho*g*A*b/3
 
 
-model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular planform: strong enough at ultimate load, stiff enough at limit load."
+model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular planform: strong and stiff enough at ultimate load."
   uses caps "the spar caps"
   uses b [m] "span"
   uses h [m] "spar depth"
   uses W_cent [lbf] "weight carried at the wing's center"
-  N = 2.5 "limit load factor"
+  N = 5 "limit load factor"
   SF = 1.5 "safety factor from limit to ultimate load"
   f_tip = 0.2 "allowable tip deflection, as a fraction of semi-span"
 
@@ -97,7 +100,7 @@ model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular pl
   strength: caps.A >= SF*N*W_cent*b/(4*caps.sigma*h)
   # The caps taper with the bending moment, so curvature is the same along the span and the tip
   # deflection is M*L^2/(2*E*I) at the root.
-  stiffness: caps.A >= N*W_cent*b^2/(8*caps.E*h^2*f_tip)
+  stiffness: caps.A >= SF*N*W_cent*b^2/(8*caps.E*h^2*f_tip)
 
 
 model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust at the design condition."
