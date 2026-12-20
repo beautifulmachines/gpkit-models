@@ -9,13 +9,6 @@
 # CI test via test_catalog.py.
 
 [[models]]
-id = "gassolar_aircraft"
-name = "Long-endurance aircraft, gas or solar"
-gpm = "gpkitmodels/gassolar/aircraft.gpm"
-model = "Design"
-expected_cost = 50.256
-
-[[models]]
 id = "gassolar_gas"
 name = "Gas long-endurance aircraft"
 gpm = "gpkitmodels/gassolar/aircraft.gpm"

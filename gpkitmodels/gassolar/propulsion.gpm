@@ -37,8 +37,8 @@ model ThrottledBSFC extends ConstantBSFC "The engine at a shaft power, burning m
   u = P/engine.P_max
 
   # A fit to the RCV DF70's measured fuel consumption from 12% to 97% of its maximum power, within
-  # 2.2% of the data. Consumption is best near 80% power, rises a little toward full power, and
-  # rises steeply below about 40%.
+  # 2.2% of the data in gpkitmodels/GP/aircraft/engine/DF70. Consumption is best near 80% power,
+  # rises a little toward full power, and rises steeply below about 40%.
   override consumption: BSFC >= engine.BSFC_best*(0.3*u^2.6 + 0.75*u^-0.43)
   loose fit_range:
     u >= 0.12
