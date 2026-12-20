@@ -4,26 +4,24 @@
 import "flight.gpm"
 
 
-model Engine "An engine: its weight, the most shaft power it can give, and its best fuel consumption."
+model Engine "An engine whose weight is in proportion to its power, with one best fuel consumption at any size."
+  param Burn = ConstantBSFC
   P_max [hp] "maximum shaft power"
   W [lbf] "weight"
-  BSFC_best [lb/(hp*hr)] "brake specific fuel consumption at its best"
-
-
-model RubberEngine extends Engine "An engine whose weight grows with its power, burning fuel at one rate."
-  param Burn = ConstantBSFC
-  # The piston engine's weight fit at 1 hp.
+  # The small engine's weight fit at 1 hp.
   p_spec = 0.4 [hp/lbf] "specific power"
-  override BSFC_best = 0.6 [lb/(hp*hr)] "brake specific fuel consumption"
+  BSFC_best = 0.6 [lb/(hp*hr)] "brake specific fuel consumption at its best"
 
   weight: W >= P_max/p_spec
 
 
-model PistonEngine extends Engine "A small piston engine, heavier per unit of power and less efficient the smaller it is."
-  param Burn = ThrottledBSFC
+model SmallEngine extends Engine "A small engine, heavier per unit of power and less efficient the smaller it is, and burning more per unit of power at part throttle."
+  override param Burn = ThrottledBSFC
+  override BSFC_best [lb/(hp*hr)] "brake specific fuel consumption at its best"
 
-  # Illustrative fits: a small engine weighs more per unit of power, and is less efficient.
-  weight: W >= 2.5 [lbf]*(P_max/(1 [hp]))^0.75
+  # Illustrative fits, from no data set: a small engine weighs more per unit of power, and is
+  # less efficient.
+  override weight: W >= 2.5 [lbf]*(P_max/(1 [hp]))^0.75
   efficiency: BSFC_best >= 0.6 [lb/(hp*hr)]*(P_max/(1 [hp]))^-0.1
 
 
@@ -35,9 +33,16 @@ model ConstantBSFC "The engine at a shaft power, burning fuel at its best rate w
   consumption: BSFC >= engine.BSFC_best
 
 
-model ThrottledBSFC extends ConstantBSFC "The engine at a shaft power, burning more fuel per unit of power as the throttle comes back."
-  # An illustrative fit.
-  override consumption: BSFC >= engine.BSFC_best*(P/engine.P_max)^-0.3
+model ThrottledBSFC extends ConstantBSFC "The engine at a shaft power, burning more fuel per unit of power away from its best power setting."
+  u = P/engine.P_max
+
+  # A fit to the RCV DF70's measured fuel consumption from 12% to 97% of its maximum power, within
+  # 2.2% of the data in gpkitmodels/GP/aircraft/engine/DF70. Consumption is best near 80% power,
+  # rises a little toward full power, and rises steeply below about 40%.
+  override consumption: BSFC >= engine.BSFC_best*(0.3*u^2.6 + 0.75*u^-0.43)
+  loose fit_range:
+    u >= 0.12
+    u <= 0.97
 
 
 model Motor "An electric motor and controller, whose weight grows with its power."

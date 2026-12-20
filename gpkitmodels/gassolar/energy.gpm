@@ -14,16 +14,18 @@ model FuelTank "A fuel tank, whose weight is a fraction of the fuel it can hold.
   weight: W >= f_tank*W_max
 
 
-model Breguet "Loitering for a required time at a shaft power, burning fuel, so the aircraft gets lighter."
-  uses W [lbf] "takeoff weight"
-  uses P [hp] "shaft power in loiter"
-  uses BSFC [lb/(hp*hr)] "brake specific fuel consumption"
+model Breguet "Flying for a time at a shaft power, burning fuel, so the aircraft gets lighter."
+  uses W [lbf] "weight at the start"
+  uses W_end [lbf] "weight at the end, with the fuel burned"
+  uses P [hp] "shaft power at the mean weight"
+  uses BSFC [lb/(hp*hr)] "brake specific fuel consumption at the mean weight"
+  uses t [day] "time flown"
   W_fuel [lbf] "fuel burned"
-  W_end [lbf] "weight with the fuel burned"
-  z [-] "Breguet endurance exponent, log of takeoff over end weight"
-  t_end = 7 [day] "required endurance"
+  z [-] "Breguet endurance exponent, log of start over end weight"
 
-  exponent: z >= BSFC*g*P*t_end/W
+  # Power falls in proportion to weight, as at a fixed lift-to-drag ratio, and BSFC holds steady:
+  # taken at the geometric mean weight, the error falls with the square of the time flown.
+  exponent: z >= BSFC*g*P*t/(W*W_end)^0.5
   fuel: W_fuel >= W_end*(z + z^2/2 + z^3/6 + z^4/24)
   burned: W_end + W_fuel <= W
 
@@ -44,28 +46,25 @@ model Battery "A battery, with a mass and a volume per unit of energy it can sto
   V = E_max/(h*rho)
 
 
-model EnergyBalance "A day's sun on the cells powers the aircraft and charges the battery, which carries it through the night."
-  uses P [W] "electrical power in loiter"
-  uses cells "the solar cells"
-  uses battery "the battery"
-  uses state "the station, with its sun"
+model SquareDay "A day's sun on the cells powers the aircraft and charges the battery, which carries it through the night, with sunlight steady through the daylight hours."
+  uses power "the solar power system: its motor, cells and battery"
+  uses P [hp] "shaft power in loiter"
+  uses station "the station, with its sun"
   E [W*hr] "energy the battery delivers each day"
+  P_e = P/power.motor.eta
+  computed t_day = 24 [hr] - station.t_night
+
+  day: power.cells.eta*station.E_sun*power.cells.S >= P_e*t_day + (1 + power.battery.loss)*E
+  night: E >= P_e*station.t_night
 
 
-model SquareDay extends EnergyBalance "Sunlight as steady through the daylight hours, and none at night."
-  computed t_day = 24 [hr] - state.t_night
-
-  day: cells.eta*state.E_sun*cells.S >= P*t_day + (1 + battery.loss)*E
-  night: E >= P*state.t_night
-
-
-model SunCurve extends EnergyBalance "Sunlight that rises and falls through the day: the battery carries the night and the twilight."
+model SunCurve extends SquareDay "Sunlight that rises and falls through the day: the battery carries the night and the twilight."
   D [W*hr/m^2] "the day's shortfall per cell area, which the battery delivers"
-  p = P/(cells.eta*cells.S)
+  p = P_e/(power.cells.eta*power.cells.S)
 
+  # The day's sunlight covers a full day's draw, plus the battery's losses on what it delivers.
+  override day: station.E_sun >= 24 [hr]*p + power.battery.loss*D
   # Near sunrise and sunset sunlight is close to linear in time, so each twilight shortfall is a
   # triangle: p^2/(2*k) at dawn and again at dusk.
-  shortfall: D >= p*state.t_night + p^2/state.k
-  # The day's sunlight covers a full day's draw, plus the battery's losses on what it delivers.
-  day: state.E_sun >= 24 [hr]*p + battery.loss*D
-  delivered: E >= cells.eta*cells.S*D
+  override night: D >= p*station.t_night + p^2/station.k
+  delivered: E >= power.cells.eta*power.cells.S*D

@@ -1,0 +1,45 @@
+# Gas and solar from the simplest choices to full detail. Each architecture runs through three
+# levels: a point mass, then the airframe's shape and structure, then its own power system's
+# detail, which is the plain Gas or Solar model.
+
+import "aircraft.gpm" as aircraft
+import "wing.gpm"
+import "fuselage.gpm"
+import "tail.gpm"
+import "flight.gpm"
+import "propulsion.gpm"
+import "energy.gpm"
+import "power.gpm"
+
+
+model GasAirframe extends aircraft.Gas "The gas aircraft with its airframe in detail: an engine whose weight is in proportion to its power, burning fuel at one rate."
+  aircraft.power.Engine = Engine
+
+
+model GasPointMass extends GasAirframe "The gas aircraft as a point mass: every part a fraction of its weight, flying at a fixed lift-to-drag ratio. With no stall, only the wind sets how slowly it flies."
+  aircraft.Wing = LumpedWing
+  aircraft.Fuselage = LumpedFuselage
+  aircraft.Tail = LumpedTail
+  aircraft.Flight = FixedLD
+  # Nothing here is sized by speed, so there is no speed to check: the fractions stand for a
+  # structure good to whatever speed is flown.
+  aircraft.design.f_ne = 0
+
+
+model SolarAirframe extends aircraft.Solar "The solar aircraft with its airframe in detail: sunlight steady through the daylight hours."
+  aircraft.power.Balance = SquareDay
+
+
+model PointMassSolarAircraft extends aircraft.Aircraft "A solar aircraft as a point mass: no part has a shape, so nothing is checked for room."
+  override param PowerSystem = SolarPower
+
+
+model SolarPointMass extends SolarAirframe "The solar aircraft as a point mass: every part a fraction of its weight, flying at a fixed lift-to-drag ratio. With no stall, only the wind sets how slowly it flies."
+  override param Aircraft = PointMassSolarAircraft
+  aircraft.Wing = LumpedWing
+  aircraft.Fuselage = LumpedFuselage
+  aircraft.Tail = LumpedTail
+  aircraft.Flight = FixedLD
+  # Nothing here is sized by speed, so there is no speed to check: the fractions stand for a
+  # structure good to whatever speed is flown.
+  aircraft.design.f_ne = 0

@@ -4,16 +4,20 @@ import "flight.gpm"
 import "aero.gpm" as aero
 
 
-model Wing "A rectangular wing: its planform, an airfoil, its skin and ribs, and a spar."
+model LumpedWing "A wing whose weight is a fraction of the aircraft's, covering its structure for every load it must carry."
+  uses W_ac [lbf] "aircraft weight"
+  uses design "the condition the structure is sized for"
+  W [lbf] "wing weight"
+  f_wing = 0.15 "wing, as a fraction of aircraft weight"
+
+  weight: W >= f_wing*W_ac
+
+
+model RectangularWing extends LumpedWing "A rectangular wing: its planform, an airfoil, its skin and ribs, and a spar."
   param Aero = aero.WingAero
   param Spar = CapSpar
-  uses W_ac [lbf] "aircraft weight"
-  uses W_cent [lbf] "weight carried at the wing's center, for load cases"
-  uses loiter_state "station keeping, for load cases"
-  uses climb_state "climbing, for load cases"
   S [m^2] "wing area"
   AR [-] "aspect ratio"
-  W [lbf] "wing weight"
   e = 0.9 "span efficiency"
   f_fill = 0.5 "fraction of the inside that contents can fill, around the spar"
   b = (AR*S)^0.5
@@ -23,9 +27,9 @@ model Wing "A rectangular wing: its planform, an airfoil, its skin and ribs, and
   V_inside = f_fill*0.68*airfoil.tau*c^2*b
   airfoil = Airfoil()
   skin = Skin(S = S)
-  spar = Spar(b = b, h = h, S = S, W_ac = W_ac, W_cent = W_cent, loiter_state = loiter_state, climb_state = climb_state)
+  spar = Spar(b = b, h = h, S = S, design = design)
 
-  weight: W >= skin.W + spar.W
+  override weight: W >= skin.W + spar.W
 
 
 model Airfoil "The wing's cross-section shape."
@@ -41,28 +45,28 @@ model Skin "Skin and ribs, with a mass per area."
   weight: W >= rho_A*g*S
 
 
-model Spar "The wing's spar: what it carries, and its weight."
+model LumpedSpar "A spar strong enough for a maneuver, its weight in one relation: heavier with load and with span squared."
   uses b [m] "span"
   uses h [m] "spar depth"
   uses S [m^2] "wing area"
-  uses W_ac [lbf] "aircraft weight"
-  uses W_cent [lbf] "weight carried at the wing's center"
-  uses loiter_state "station keeping, where a gust is met"
-  uses climb_state "climbing, where a gust is met"
+  uses design "the condition the spar is sized for, with the weights it carries"
   W [lbf] "spar weight"
+  N = 2.5 "limit load factor"
+  SF = 1.5 "safety factor from limit to ultimate load"
+  sigma = 500 [MPa] "allowable stress, carbon fiber"
+  rho = 1600 [kg/m^3] "density, carbon fiber"
+
+  # Uniform lift less the weight spread with it leaves the center weight, whose root moment
+  # N*W_cent*b/8 two caps carry as a couple, tapering with the moment to a third of the root's mass.
+  weight: W >= rho*g*SF*N*design.W_cent*b^2/(12*sigma*h)
 
 
-model LumpedSpar extends Spar "A spar whose weight is counted in the skin's."
-  override W = 0 [lbf] "spar weight, counted in the skin's"
-
-
-model CapSpar extends Spar "A spar of carbon caps, sized for a maneuver and a gust in each flight condition."
+model CapSpar extends LumpedSpar "A spar of carbon caps, strong enough for a maneuver and a gust at its never-exceed speed, and stiff enough at limit load."
   caps = SparCaps(b = b)
-  maneuver = ManeuverCase(caps = caps, b = b, h = h, W_cent = W_cent)
-  loiter_gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac, W_cent = W_cent, state = loiter_state)
-  climb_gust = GustCase(caps = caps, b = b, h = h, S = S, W = W_ac, W_cent = W_cent, state = climb_state)
+  maneuver = ManeuverCase(caps = caps, b = b, h = h, W_cent = design.W_cent)
+  gust = GustCase(caps = caps, b = b, h = h, W_cent = design.W_cent, S = S, design = design)
 
-  weight: W >= caps.W
+  override weight: W >= caps.W
 
 
 model SparCaps "Carbon spar caps that taper with the bending moment of a uniform lift."
@@ -95,12 +99,11 @@ model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular pl
   stiffness: caps.A >= N*W_cent*b^2/(8*caps.E*h^2*f_tip)
 
 
-model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust in a flight condition."
+model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust at the design condition."
   uses S [m^2] "wing area"
-  uses W [lbf] "aircraft weight, whose wing loading sets the gust's acceleration"
-  uses state "the flight condition the gust is met in"
+  uses design "the design condition, whose speed and wing loading set the gust's acceleration"
   override N [-] "limit load factor from the gust"
-  U_gust = 5 [m/s] "design vertical gust velocity"
+  U_gust = 5 [m/s] "design vertical gust velocity, equivalent airspeed"
   a = 2*pi "lift curve slope per radian, thin-airfoil value, an upper bound"
 
-  gust: N >= 1 + 0.5*state.rho*state.V*a*U_gust*S/W
+  gust: N >= 1 + 0.5*rho_sl*design.V_ne*a*U_gust*S/design.W

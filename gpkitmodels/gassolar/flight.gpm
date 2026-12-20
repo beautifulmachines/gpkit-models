@@ -1,10 +1,13 @@
 # Flight conditions, and the shaft power to fly in them: holding station in a wind, and climbing.
+# Also the design condition the structure is sized for, which the aircraft carries as a spec.
+# Station keeping is in true airspeed, against a true wind; structural limits are in equivalent
+# airspeed, which sets dynamic pressure at any altitude.
 
 const g = 9.81 [m/s^2] "gravitational acceleration"
+const rho_sl = 1.225 [kg/m^3] "sea-level air density, the reference for equivalent airspeed"
 
 
-model FlightState "Steady flight at altitude, holding station in a wind, under the day's sun."
-  V [knot] "airspeed"
+model Station "The station held: its air at altitude, the wind to hold against, and the day's sun."
   rho = 0.4 [kg/m^3] "air density at altitude"
   mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
   V_wind = 30 [knot] "wind speed to hold station against"
@@ -13,42 +16,48 @@ model FlightState "Steady flight at altitude, holding station in a wind, under t
   t_night = 13.55 [hr] "night, with the sun below the horizon"
   k = 300 [W/(m^2*hr)] "how fast sunlight rises after sunrise and falls before sunset"
 
-  station: V >= V_wind
 
-
-model AirState "Flight at altitude."
+model FlightState "Flying at the station, at an airspeed of its own that holds against the wind."
+  uses station "the station"
   V [knot] "airspeed"
-  rho = 0.4 [kg/m^3] "air density at altitude"
-  mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
+  rho = station.rho
+  mu = station.mu
+  V_E = V*(rho/rho_sl)^0.5
+
+  holds: V >= station.V_wind
 
 
-model PointMassFlight "Steady, level flight of a point mass: its drag is its weight over a lift-to-drag ratio."
-  uses W [lbf] "weight in flight"
+model DesignCondition "The structure's design point: its never-exceed speed, at a weight."
+  uses W [lbf] "aircraft weight"
+  uses W_cent [lbf] "weight carried at the wing's center"
+  V_ne [knot] "never-exceed speed, equivalent airspeed"
+  f_ne = 1.25 "never-exceed speed over the fastest speed flown"
+
+
+model FixedLD "Steady, level flight at a fixed lift-to-drag ratio."
+  uses aircraft "the aircraft"
   uses state "the flight condition"
+  uses W [lbf] "weight in flight"
+  P [hp] "shaft power"
   L_D = 25 "lift-to-drag ratio"
   eta_prop = 0.75 "propeller efficiency"
-  D = W/L_D
-  P = D*state.V/eta_prop
+
+  power: P >= W/L_D*state.V/eta_prop
 
 
-model Flight "Steady, level flight: lift equals weight, and shaft power overcomes the drag of every part."
-  uses wing "the wing"
-  uses fuselage "the fuselage"
-  uses tail "the tail"
-  uses W [lbf] "weight in flight"
-  uses state "the flight condition"
-  P [hp] "shaft power"
-  eta_prop = 0.75 "propeller efficiency"
-  wing_aero = wing.Aero(wing = wing, state = state, L = W)
-  fuselage_aero = fuselage.Aero(fuselage = fuselage, state = state)
-  tail_aero = tail.Aero(tail = tail, state = state)
+model DragBuildup extends FixedLD "Steady, level flight: lift equals weight, and shaft power overcomes the drag of every part."
+  wing_aero = aircraft.wing.Aero(wing = aircraft.wing, state = state, L = W)
+  fuselage_aero = aircraft.fuselage.Aero(fuselage = aircraft.fuselage, state = state)
+  tail_aero = aircraft.tail.Aero(tail = aircraft.tail, state = state)
 
-  power: P >= (wing_aero.D + fuselage_aero.D + tail_aero.D)*state.V/eta_prop
+  override power: P >= (wing_aero.D + fuselage_aero.D + tail_aero.D)*state.V/eta_prop
 
 
-model Climb extends Flight "Climbing: the shaft power to overcome drag and gain height."
-  climb_rate = 100 [ft/min] "required rate of climb"
+model Climb "Climbing: the shaft power of level flight, plus the power to gain height."
+  uses flight "level flight in the same condition"
+  uses W [lbf] "weight"
   P_climb [hp] "shaft power to climb"
+  climb_rate = 100 [ft/min] "required rate of climb"
 
   # Lift equals weight, as in level flight: the climb angle is small.
-  climb_power: P_climb >= P + W*climb_rate/eta_prop
+  climb_power: P_climb >= flight.P + W*climb_rate/flight.eta_prop

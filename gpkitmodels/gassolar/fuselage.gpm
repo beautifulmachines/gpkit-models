@@ -4,13 +4,21 @@ import "flight.gpm"
 import "aero.gpm" as aero
 
 
-model Fuselage "A streamlined shell, a prolate spheroid."
+model LumpedFuselage "A fuselage whose weight is a fraction of the aircraft's."
+  uses W_ac [lbf] "aircraft weight"
+  uses V_held [ft^3] "volume of what it holds"
+  W [lbf] "weight"
+  f_fuselage = 0.03 "fuselage, as a fraction of aircraft weight"
+
+  weight: W >= f_fuselage*W_ac
+
+
+model SpheroidFuselage extends LumpedFuselage "A streamlined shell, a prolate spheroid, holding what the aircraft carries at its center."
   param Aero = aero.TurbulentFuselageAero
   l [m] "length"
   R [m] "radius"
   f [-] "fineness ratio, length over diameter"
   S [m^2] "wetted area"
-  W [lbf] "weight"
   f_fill = 0.5 "fraction of the inside that contents can fill: boxes and a tank in a tapering shell"
   rho_A = 1 [kg/m^2] "shell mass per wetted area, with bulkheads and mounts"
   # A spheroid's volume is 2/3 of its enclosing cylinder's.
@@ -19,4 +27,5 @@ model Fuselage "A streamlined shell, a prolate spheroid."
   fineness: f == l/(2*R)
   # The slender spheroid's area, within 3% of exact for fineness ratios above 4.
   area: S >= (pi^2/2)*R*l
-  weight: W >= rho_A*g*S
+  override weight: W >= rho_A*g*S
+  holds: V_held <= V
