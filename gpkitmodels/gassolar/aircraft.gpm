@@ -42,6 +42,8 @@ model GasAircraft extends Aircraft "A gas-powered aircraft, with its fuel in the
 
 model SolarAircraft extends Aircraft "A solar-electric aircraft, with its battery inside the wing and cells on it."
   override param PowerSystem = SolarPower
+  # A large, thick wing filled with foam would be heavy enough to grow on itself.
+  wing.Interior = HollowInterior
 
   battery_fits: power.battery.V <= wing.V_inside
   cells_fit: power.cells.S <= wing.S

@@ -76,7 +76,8 @@
   fixed f_fill
   fixed f_margin
   fixed f_wing
-  cons  W ≥ f_margin⋅(skin.W + spar.W)
+  fixed interior.W
+  cons  W ≥ f_margin⋅(skin.W + interior.W + spar.W)
 [aircraft.wing.airfoil]
   fixed tau
 [aircraft.wing.skin]
@@ -85,6 +86,8 @@
   fixed rho_A
   fixed g
   cons  W ≥ rho_A⋅g⋅S
+[aircraft.wing.interior]
+  fixed W
 [aircraft.wing.spar]
   free  W
   free  caps.W

@@ -72,7 +72,8 @@ model GasLeg "A leg of flight at an airspeed of its own: level flight at its mea
   state = FlightState(rho = rho, mu = mu, V_wind = V_wind)
   flight = aircraft.Flight(aircraft = aircraft, state = state, W = W_mean)
   burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = P_engine, rho = rho)
-  breguet = Breguet(W = W, W_end = W_end, P = P_engine, BSFC = burn.BSFC, t = t)
+  # The tank holds the premix, so the mix burns at the fuel's rate over its share.
+  breguet = Breguet(W = W, W_end = W_end, P = P_engine, BSFC = burn.BSFC/aircraft.power.engine.f_fuel, t = t)
 
   # The engine turns the propeller and the generator.
   engine_power: P_engine >= flight.P + P_elec/aircraft.power.eta_gen

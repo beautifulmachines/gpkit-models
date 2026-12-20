@@ -48,6 +48,7 @@
   free  W
   free  W_bare
   fixed BSFC_best
+  fixed f_fuel
   fixed p_spec
   cons  W ≥ 2.575⋅[lbf]⋅(W_bare/[lbf])^0.922
   cons  W_bare ≥ 12.78⋅[lbf]⋅(P_max/(10⋅[hp]))^0.772
@@ -56,13 +57,14 @@
   free  AR
   free  S
   free  W
+  free  interior.W
   free  skin.W
   free  spar.W
   fixed e
   fixed f_fill
   fixed f_margin
   fixed f_wing
-  cons  W ≥ f_margin⋅(skin.W + spar.W)
+  cons  W ≥ f_margin⋅(skin.W + interior.W + spar.W)
 [aircraft.wing.airfoil]
   fixed tau
 [aircraft.wing.skin]
@@ -71,6 +73,14 @@
   fixed rho_A
   fixed g
   cons  W ≥ rho_A⋅g⋅S
+[aircraft.wing.interior]
+  free  W
+  free  AR  [aircraft.wing]
+  free  S  [aircraft.wing]
+  fixed rho
+  fixed g
+  fixed tau  [aircraft.wing.airfoil]
+  cons  W ≥ rho⋅g⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5
 [aircraft.wing.spar]
   free  W
   free  caps.W
@@ -324,8 +334,9 @@
   free  P_engine  [loiter.endurance.climb.steps[0]]
   free  t[:]  [loiter.endurance.climb]
   free  W[:]  [loiter.endurance.climb]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t[0]/(W[0]⋅W[1])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t[0]/(W[0]⋅W[1])^0.5
   cons  W_fuel ≥ W[1]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[0] ≥ W[1] + W_fuel
 [loiter.endurance.climb.steps[0].state]
@@ -435,8 +446,9 @@
   free  P_engine  [loiter.endurance.climb.steps[1]]
   free  t[:]  [loiter.endurance.climb]
   free  W[:]  [loiter.endurance.climb]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t[1]/(W[1]⋅W[2])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t[1]/(W[1]⋅W[2])^0.5
   cons  W_fuel ≥ W[2]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[1] ≥ W[2] + W_fuel
 [loiter.endurance.climb.steps[1].state]
@@ -546,8 +558,9 @@
   free  P_engine  [loiter.endurance.climb.steps[2]]
   free  t[:]  [loiter.endurance.climb]
   free  W[:]  [loiter.endurance.climb]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t[2]/(W[2]⋅W[3])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t[2]/(W[2]⋅W[3])^0.5
   cons  W_fuel ≥ W[3]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[2] ≥ W[3] + W_fuel
 [loiter.endurance.climb.steps[2].state]
@@ -657,8 +670,9 @@
   free  P_engine  [loiter.endurance.climb.steps[3]]
   free  t[:]  [loiter.endurance.climb]
   free  W[:]  [loiter.endurance.climb]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t[3]/(W[3]⋅W[4])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t[3]/(W[3]⋅W[4])^0.5
   cons  W_fuel ≥ W[4]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[3] ≥ W[4] + W_fuel
 [loiter.endurance.climb.steps[3].state]
@@ -768,8 +782,9 @@
   free  P_engine  [loiter.endurance.climb.steps[4]]
   free  t[:]  [loiter.endurance.climb]
   free  W[:]  [loiter.endurance.climb]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t[4]/(W[4]⋅W[5])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t[4]/(W[4]⋅W[5])^0.5
   cons  W_fuel ≥ W[5]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[4] ≥ W[5] + W_fuel
 [loiter.endurance.climb.steps[4].state]
@@ -871,9 +886,10 @@
   free  BSFC  [loiter.endurance.legs[0].burn]
   free  P_engine  [loiter.endurance.legs[0]]
   free  W[:]  [loiter.endurance]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t/5/(W[0]⋅W[1])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[0]⋅W[1])^0.5
   cons  W_fuel ≥ W[1]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[0] ≥ W[1] + W_fuel
 [loiter.endurance.legs[0].state]
@@ -975,9 +991,10 @@
   free  BSFC  [loiter.endurance.legs[1].burn]
   free  P_engine  [loiter.endurance.legs[1]]
   free  W[:]  [loiter.endurance]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t/5/(W[1]⋅W[2])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[1]⋅W[2])^0.5
   cons  W_fuel ≥ W[2]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[1] ≥ W[2] + W_fuel
 [loiter.endurance.legs[1].state]
@@ -1079,9 +1096,10 @@
   free  BSFC  [loiter.endurance.legs[2].burn]
   free  P_engine  [loiter.endurance.legs[2]]
   free  W[:]  [loiter.endurance]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t/5/(W[2]⋅W[3])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[2]⋅W[3])^0.5
   cons  W_fuel ≥ W[3]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[2] ≥ W[3] + W_fuel
 [loiter.endurance.legs[2].state]
@@ -1183,9 +1201,10 @@
   free  BSFC  [loiter.endurance.legs[3].burn]
   free  P_engine  [loiter.endurance.legs[3]]
   free  W[:]  [loiter.endurance]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t/5/(W[3]⋅W[4])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[3]⋅W[4])^0.5
   cons  W_fuel ≥ W[4]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[3] ≥ W[4] + W_fuel
 [loiter.endurance.legs[3].state]
@@ -1287,9 +1306,10 @@
   free  BSFC  [loiter.endurance.legs[4].burn]
   free  P_engine  [loiter.endurance.legs[4]]
   free  W[:]  [loiter.endurance]
+  fixed f_fuel  [aircraft.power.engine]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P_engine⋅t/5/(W[4]⋅W[5])^0.5
+  cons  z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[4]⋅W[5])^0.5
   cons  W_fuel ≥ W[5]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[4] ≥ W[5] + W_fuel
 [loiter.endurance.legs[4].state]

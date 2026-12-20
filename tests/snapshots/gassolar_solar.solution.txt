@@ -37,7 +37,7 @@
        ┃┣╸aircraft.W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + power.W_…
        ┃┣╸V_wind/(10⋅[m/s]) ≥ c_1⋅(station.rho/rho_sl)^-1.44 + c_2⋅(station.…
        ┃┣╸state.V ≥ V_wind
-       ┃┣╸wing.W ≥ wing.f_margin⋅(skin.W + spar.W)
+       ┃┣╸wing.W ≥ wing.f_margin⋅(skin.W + interior.W + spar.W)
        ┃┓
        ┃┃
        ┃┣╸[31 terms]
@@ -172,7 +172,7 @@ aircraft.wing
        S : 6.541 [m²]            wing area
        W : 22.18 [lbf]           wing weight
 ...constants
-f_margin : 1.2         (+0.652)  weight margin on the skin and spar
+f_margin : 1.2         (+0.652)  weight margin on the skin, core and spar
        e : 0.9         (-0.6361) span efficiency
   f_fill : 0.5         (~0)      fraction of the inside that contents can fill, around the spar
   f_wing : 0.1         (0)       wing, as a fraction of aircraft weight
@@ -181,10 +181,14 @@ aircraft.wing.airfoil
 ...constants
 tau : 0.115  (-0.3068) thickness-to-chord ratio
 
-aircraft.wing.skin
-    W : 14.14 [lbf]             skin and rib weight
+aircraft.wing.interior
 ...constants
-rho_A : 0.98  [kg/m²] (+0.4986) skin and rib mass per wing area
+W : 0 [lbf] (0) weight
+
+aircraft.wing.skin
+    W : 14.14 [lbf]             skin weight
+...constants
+rho_A : 0.98  [kg/m²] (+0.4986) skin mass per wing area
 
 aircraft.wing.spar
     W : 4.35 [lbf]       spar weight
@@ -287,7 +291,7 @@ Most Sensitive Constraints
 +0.8852  : W_cent ≥ m⋅g + W + W + W + W_cent + W_fuel
 +0.7774  : V ≥ V_wind
 +0.7774  : V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.44 + c_2⋅(rho/rho_sl)^0.991
-+0.652   : W ≥ f_margin⋅(W + W)
++0.652   : W ≥ f_margin⋅(W + W + W)
 +0.4986  : W ≥ rho_A⋅g⋅S
 +0.3704  : E_sun ≥ 24⋅[h]⋅(P/eta + P_avionics + P_payload)/(eta⋅S) + loss⋅D
 +0.3517  : S ≤ S

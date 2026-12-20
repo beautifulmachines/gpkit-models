@@ -12,6 +12,8 @@ model Engine "An engine whose weight is in proportion to its power, with one bes
   p_spec = 0.25 [hp/lbf] "specific power, installed, at sea level"
   # The DF70 measured 0.52 at its best; a little more allows for installation.
   BSFC_best = 0.55 [lb/(hp*hr)] "brake specific fuel consumption at its best"
+  # A two-stroke burns oil premixed with its fuel.
+  f_fuel = 0.98 "fuel's share of the mix it burns, the rest oil"
   # A one-term fit to Gagg and Ferrar's lapse, 1.132*sigma - 0.132, within 0.5% up to 15,000 ft.
   param k_lapse = 1.17 "exponent of maximum power on density ratio"
 

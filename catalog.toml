@@ -13,7 +13,7 @@ id = "gassolar_gas"
 name = "Gas long-endurance aircraft"
 gpm = "gpkitmodels/gassolar/aircraft.gpm"
 model = "Gas"
-expected_cost = 190.132
+expected_cost = 225.061
 
 [[models]]
 id = "gassolar_solar"
