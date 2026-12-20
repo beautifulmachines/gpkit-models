@@ -32,15 +32,16 @@ model Breguet "Flying for a time at a shaft power, burning fuel, so the aircraft
 
 model SolarCells "Solar cells, with an efficiency and a mass per area."
   S [m^2] "area"
-  eta = 0.2 "efficiency"
-  rho_A = 0.3 [kg/m^2] "mass per area"
+  eta = 0.22 "efficiency"
+  rho_A = 0.27 [kg/m^2] "mass per area"
   W = rho_A*g*S
 
 
 model Battery "A battery, with a mass and a volume per unit of energy it can store."
   E_max [W*hr] "energy it can store"
   h = 350 [W*hr/kg] "specific energy"
-  loss = 0.11 "energy lost charging and discharging, per unit delivered: a 90% round trip"
+  # 98% efficient charging and 98% discharging: 1/0.98^2 - 1.
+  loss = 0.041 "energy lost charging and discharging, per unit delivered"
   rho = 1.5 [kg/l] "pack density"
   W = E_max*g/h
   V = E_max/(h*rho)

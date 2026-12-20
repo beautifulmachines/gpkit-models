@@ -59,6 +59,6 @@ model Motor "An electric motor and controller, whose weight grows with its power
   P_max [hp] "maximum shaft power"
   W [lbf] "weight"
   p_spec = 2 [kW/kg] "specific power, motor and controller"
-  eta = 0.9 "efficiency"
+  eta = 0.95 "efficiency"
 
   weight: W >= P_max*g/p_spec

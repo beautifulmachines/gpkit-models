@@ -21,19 +21,39 @@ model BoomTail extends LumpedTail "A horizontal and a vertical tail on a carbon 
   l [ft] "boom length, the tail's moment arm"
   S_h [ft^2] "horizontal tail area"
   S_v [ft^2] "vertical tail area"
-  V_h = 0.4 "horizontal tail volume coefficient"
-  V_v = 0.02 "vertical tail volume coefficient"
-  AR = 4 "aspect ratio of each tail surface"
-  rho_A = 0.6 [kg/m^2] "tail surface mass per area, as the wing's skin"
-  c_h = (S_h/AR)^0.5
+  V_h = 0.45 "horizontal tail volume coefficient"
+  V_v = 0.04 "vertical tail volume coefficient"
+  AR_h = 5 "horizontal tail aspect ratio"
+  AR_v = 4 "vertical tail aspect ratio"
+  horizontal = TailSurface(S = S_h, AR = AR_h)
+  vertical = TailSurface(S = S_v, AR = AR_v)
+  c_h = horizontal.c
   boom = TailBoom(l = l)
-  load = BoomLoad(boom = boom, S_h = S_h, design = design)
+  # Each surface at its greatest lift bends the boom.
+  horizontal_load = BoomLoad(boom = boom, S = S_h, design = design)
+  vertical_load = BoomLoad(boom = boom, S = S_v, design = design)
 
   # Enough tail, far enough back, for the usual stability: the textbook stand-in for a static
   # margin.
-  horizontal: S_h*l >= V_h*wing.S*wing.c
-  vertical: S_v*l >= V_v*wing.S*wing.b
-  override weight: W >= rho_A*g*(S_h + S_v) + boom.W
+  horizontal_volume: S_h*l >= V_h*wing.S*wing.c
+  vertical_volume: S_v*l >= V_v*wing.S*wing.b
+  override weight: W >= horizontal.W + vertical.W + boom.W
+
+
+model TailSurface "A tail surface: a foam core under a carbon skin."
+  uses S [ft^2] "area"
+  uses AR [-] "aspect ratio"
+  W [lbf] "weight"
+  tau = 0.08 "thickness-to-chord ratio"
+  # Upper and lower surfaces, each one ply of carbon fabric at its minimum gauge, 0.3 mm at
+  # 1.6 g/cm^3.
+  rho_A = 0.98 [kg/m^2] "skin mass per surface area"
+  rho_core = 0.024 [g/cm^3] "foam core density"
+  f_margin = 1.1 "weight margin"
+  c = (S/AR)^0.5
+
+  # A 4-digit airfoil's section area is about 0.68*tau*c^2, filled with foam along the span.
+  weight: W >= f_margin*g*(rho_A*S + rho_core*0.68*tau*c*S)
 
 
 model TailBoom "A thin-walled carbon tube from the wing to the tail."
@@ -41,25 +61,28 @@ model TailBoom "A thin-walled carbon tube from the wing to the tail."
   r [in] "radius"
   t [in] "wall thickness"
   W [lbf] "weight"
-  t_min = 0.5 [mm] "minimum wall thickness"
-  rho = 1.6 [g/cm^3] "density, carbon fiber"
-  sigma = 500 [MPa] "allowable stress, carbon fiber"
-  E = 120 [GPa] "modulus, carbon fiber"
+  t_min = 0.3 [mm] "minimum wall thickness"
+  rho = 1.6 [g/cm^3] "density, carbon fabric"
+  sigma = 400 [MPa] "allowable stress, carbon fabric"
+  E = 150 [GPa] "modulus, carbon fabric"
+  # Sized at the root and tapering toward the tail, a taper index of 0.8 leaves 1 - 0.8/2 of a
+  # uniform tube's mass.
+  f_taper = 0.6 "mass over a uniform tube's"
 
   min_gauge: t >= t_min
-  weight: W >= rho*g*2*pi*r*t*l
+  weight: W >= f_taper*rho*g*2*pi*r*t*l
 
 
-model BoomLoad "The horizontal tail at its greatest lift at the never-exceed speed, bending the boom at its root."
+model BoomLoad "A tail surface at its greatest lift at the never-exceed speed, bending the boom at its root."
   uses boom "the boom"
-  uses S_h [ft^2] "horizontal tail area"
+  uses S [ft^2] "tail surface area"
   uses design "the design condition"
   F [lbf] "design tail load"
-  CL_max = 1 "horizontal tail's greatest lift coefficient"
+  CL_max = 1.39 "tail surface's greatest lift coefficient"
   f_safety = 1.5 "factor of safety"
   kappa = 0.1 "greatest tip deflection, over length"
 
-  load: F >= f_safety*0.5*rho_sl*design.V_ne^2*S_h*CL_max
+  load: F >= f_safety*0.5*rho_sl*design.V_ne^2*S*CL_max
   # A thin tube's section modulus is pi*r^2*t, and its second moment of area pi*r^3*t.
   strength: F*boom.l <= boom.sigma*pi*boom.r^2*boom.t
   stiffness: F*boom.l^2 <= kappa*3*boom.E*pi*boom.r^3*boom.t

@@ -128,11 +128,12 @@
   free  W_max  [aircraft.power.tank]
   fixed f_fill
   fixed f_fuselage
+  fixed f_margin
   fixed rho_A
   fixed g
   fixed rho_fuel  [aircraft.power.tank]
   fixed V  [aircraft.payload]
-  cons  W ≥ rho_A⋅g⋅S
+  cons  W ≥ f_margin⋅rho_A⋅g⋅S
   cons  f = l/(2⋅R)
   cons  S ≥ π²/2⋅R⋅l
   cons  f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + W_max/(rho_fuel⋅g)
@@ -141,31 +142,53 @@
   free  S_h
   free  S_v
   free  W
-  free  wing.AR  [aircraft.wing]
+  free  AR  [aircraft.wing]
   free  S  [aircraft.wing]
   free  boom.W
-  fixed AR
+  free  horizontal.W
+  free  vertical.W
+  fixed AR_h
+  fixed AR_v
   fixed f_tail
-  fixed rho_A
   fixed V_h
   fixed V_v
+  cons  W ≥ horizontal.W + vertical.W + boom.W
+  cons  S_h⋅l ≥ V_h⋅S⋅(S/AR)^0.5
+  cons  S_v⋅l ≥ V_v⋅S⋅(AR⋅S)^0.5
+[aircraft.tail.horizontal]
+  free  W
+  free  S_h  [aircraft.tail]
+  fixed f_margin
+  fixed rho_A
+  fixed rho_core
+  fixed tau
+  fixed AR_h  [aircraft.tail]
   fixed g
-  cons  W ≥ rho_A⋅g⋅(S_h + S_v) + boom.W
-  cons  S_h⋅l ≥ V_h⋅S⋅(S/wing.AR)^0.5
-  cons  S_v⋅l ≥ V_v⋅S⋅(wing.AR⋅S)^0.5
+  cons  W ≥ f_margin⋅g⋅(rho_A⋅S_h + rho_core⋅0.68⋅tau⋅(S_h/AR_h)^0.5⋅S_h)
+[aircraft.tail.vertical]
+  free  W
+  free  S_v  [aircraft.tail]
+  fixed f_margin
+  fixed rho_A
+  fixed rho_core
+  fixed tau
+  fixed AR_v  [aircraft.tail]
+  fixed g
+  cons  W ≥ f_margin⋅g⋅(rho_A⋅S_v + rho_core⋅0.68⋅tau⋅(S_v/AR_v)^0.5⋅S_v)
 [aircraft.tail.boom]
   free  r
   free  t
   free  W
   free  l  [aircraft.tail]
   fixed E
+  fixed f_taper
   fixed rho
   fixed sigma
   fixed t_min
   fixed g
   cons  t ≥ t_min
-  cons  W ≥ rho⋅g⋅2⋅π⋅r⋅t⋅l
-[aircraft.tail.load]
+  cons  W ≥ f_taper⋅rho⋅g⋅2⋅π⋅r⋅t⋅l
+[aircraft.tail.horizontal_load]
   free  F
   free  l  [aircraft.tail]
   free  r  [aircraft.tail.boom]
@@ -179,6 +202,22 @@
   fixed rho_sl
   fixed sigma  [aircraft.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_h⋅CL_max
+  cons  F⋅l ≤ sigma⋅π⋅r²⋅t
+  cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
+[aircraft.tail.vertical_load]
+  free  F
+  free  l  [aircraft.tail]
+  free  r  [aircraft.tail.boom]
+  free  S_v  [aircraft.tail]
+  free  t  [aircraft.tail.boom]
+  free  V_ne  [aircraft.design]
+  fixed CL_max
+  fixed f_safety
+  fixed kappa
+  fixed E  [aircraft.tail.boom]
+  fixed rho_sl
+  fixed sigma  [aircraft.tail.boom]
+  cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_v⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
   cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
 [loiter]
@@ -327,9 +366,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[0]]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.climb.steps[0].flight.fuselage_aero]
   free  C_f
   free  D
@@ -351,11 +391,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.climb.steps[0].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[0]]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.climb.steps[1]]
   free  climb_rate
@@ -437,9 +477,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[1]]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.climb.steps[1].flight.fuselage_aero]
   free  C_f
   free  D
@@ -461,11 +502,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.climb.steps[1].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[1]]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.climb.steps[2]]
   free  climb_rate
@@ -547,9 +588,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[2]]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.climb.steps[2].flight.fuselage_aero]
   free  C_f
   free  D
@@ -571,11 +613,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.climb.steps[2].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[2]]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.climb.steps[3]]
   free  climb_rate
@@ -657,9 +699,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[3]]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.climb.steps[3].flight.fuselage_aero]
   free  C_f
   free  D
@@ -681,11 +724,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.climb.steps[3].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[3]]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.climb.steps[4]]
   free  climb_rate
@@ -767,9 +810,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[4]]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.climb.steps[4].flight.fuselage_aero]
   free  C_f
   free  D
@@ -791,11 +835,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.climb.steps[4].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.endurance.climb.air[4]]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.legs[0]]
   free  P_engine
@@ -870,9 +914,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.legs[0].flight.fuselage_aero]
   free  C_f
   free  D
@@ -894,11 +939,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.legs[0].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.legs[1]]
   free  P_engine
@@ -973,9 +1018,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.legs[1].flight.fuselage_aero]
   free  C_f
   free  D
@@ -997,11 +1043,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.legs[1].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.legs[2]]
   free  P_engine
@@ -1076,9 +1122,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.legs[2].flight.fuselage_aero]
   free  C_f
   free  D
@@ -1100,11 +1147,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.legs[2].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.legs[3]]
   free  P_engine
@@ -1179,9 +1226,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.legs[3].flight.fuselage_aero]
   free  C_f
   free  D
@@ -1203,11 +1251,11 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.legs[3].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 [loiter.endurance.legs[4]]
   free  P_engine
@@ -1282,9 +1330,10 @@
   fixed C_Lmax
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
-  cons  c_d ≥ (rho⋅V⋅(S/AR)^0.5/mu/2e+05)^-0.5⋅(0.008 + 0.004⋅C_L⁴)
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≥ 5e+04
-  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 1e+06
+  cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
+  cons (fit_range)  C_L ≥ 0.2
+  cons (fit_range)  C_L ≤ 1.3
+  cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
 [loiter.endurance.legs[4].flight.fuselage_aero]
   free  C_f
   free  D
@@ -1306,9 +1355,9 @@
   free  S_v  [aircraft.tail]
   free  V  [loiter.endurance.legs[4].state]
   fixed CDA_0
-  fixed AR  [aircraft.tail]
+  fixed AR_h  [aircraft.tail]
   fixed mu  [loiter.station]
   fixed rho  [loiter.station]
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR)^0.5/mu)^-0.2
+  cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2

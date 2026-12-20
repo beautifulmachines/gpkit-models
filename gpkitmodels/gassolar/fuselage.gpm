@@ -20,12 +20,14 @@ model SpheroidFuselage extends LumpedFuselage "A streamlined shell, a prolate sp
   f [-] "fineness ratio, length over diameter"
   S [m^2] "wetted area"
   f_fill = 0.5 "fraction of the inside that contents can fill: boxes and a tank in a tapering shell"
-  rho_A = 1 [kg/m^2] "shell mass per wetted area, with bulkheads and mounts"
+  # Two plies of carbon fabric at its minimum gauge, each 0.3 mm at 1.6 g/cm^3.
+  rho_A = 0.98 [kg/m^2] "shell mass per wetted area"
+  f_margin = 2 "weight margin on the shell, for bulkheads, mounts and hatches"
   # A spheroid's volume is 2/3 of its enclosing cylinder's.
   V = f_fill*(2/3)*pi*l*R^2
 
   fineness: f == l/(2*R)
   # The slender spheroid's area, within 3% of exact for fineness ratios above 4.
   area: S >= (pi^2/2)*R*l
-  override weight: W >= rho_A*g*S
+  override weight: W >= f_margin*rho_A*g*S
   holds: V_held <= V

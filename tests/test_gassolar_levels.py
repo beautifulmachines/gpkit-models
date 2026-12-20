@@ -12,12 +12,12 @@ LEVELS = Path(__file__).parents[1] / "gpkitmodels" / "gassolar" / "levels.gpm"
     "model, weight",
     [
         ("GasPointMass", 195.753),
-        ("GasAirframe", 127.425),
-        ("aircraft.Gas", 141.172),
-        ("SolarPointMass", 51.232),
-        ("SolarAirframe", 80.955),
-        ("aircraft.Solar", 88.221),
-        ("aircraft.Solar25", 191.781),
+        ("GasAirframe", 167.042),
+        ("aircraft.Gas", 190.132),
+        ("SolarPointMass", 47.871),
+        ("SolarAirframe", 85.159),
+        ("aircraft.Solar", 93.597),
+        ("aircraft.Solar25", 210.803),
     ],
 )
 def test_level(model, weight):

@@ -35,7 +35,7 @@ model RectangularWing extends LumpedWing "A rectangular wing: its planform, an a
 
 
 model Airfoil "The wing's cross-section shape."
-  param Aero = aero.LowReAero2D
+  param Aero = aero.JHO1Aero2D
   tau = 0.115 "thickness-to-chord ratio"
 
 
