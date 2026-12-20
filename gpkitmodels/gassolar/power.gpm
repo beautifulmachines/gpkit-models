@@ -61,14 +61,15 @@ model GasEndurance "Loitering on fuel for the required time, in legs: the aircra
   fuel_fits: sum(legs.breguet.W_fuel) <= aircraft.power.W_fuel
 
 
-model GasLeg "A leg of the loiter at an airspeed of its own: level flight at its starting weight and throttle, burning fuel along a Breguet curve."
+model GasLeg "A leg of the loiter at an airspeed of its own: level flight at its mean weight and throttle, burning fuel along a Breguet curve."
   uses aircraft "the aircraft, on gas power"
   uses station "the station"
   uses W [lbf] "weight at the start of the leg"
   uses W_end [lbf] "weight at the end of the leg"
   uses t [day] "time flown"
+  W_mean = (W*W_end)^0.5
   state = FlightState(station = station)
-  flight = aircraft.Flight(aircraft = aircraft, state = state, W = W)
+  flight = aircraft.Flight(aircraft = aircraft, state = state, W = W_mean)
   burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = flight.P)
   breguet = Breguet(W = W, W_end = W_end, P = flight.P, BSFC = burn.BSFC, t = t)
 

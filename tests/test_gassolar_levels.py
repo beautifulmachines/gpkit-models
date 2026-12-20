@@ -12,8 +12,8 @@ LEVELS = Path(__file__).parents[1] / "gpkitmodels" / "gassolar" / "levels.gpm"
     "model, weight",
     [
         ("GasPointMass", 50.500),
-        ("GasAirframe", 37.556),
-        ("aircraft.Gas", 49.851),
+        ("GasAirframe", 37.016),
+        ("aircraft.Gas", 50.256),
         ("SolarPointMass", 41.549),
         ("SolarAirframe", 30.677),
         ("aircraft.Solar", 31.949),

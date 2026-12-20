@@ -330,7 +330,7 @@
   fixed C_Lmax
   fixed e  [aircraft.wing]
   fixed rho  [loiter.station]
-  cons  W[0] ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  (W[0]⋅W[1])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
@@ -389,7 +389,7 @@
   free  W[:]  [loiter.endurance]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P⋅t/5/W[0]
+  cons  z ≥ BSFC⋅g⋅P⋅t/5/(W[0]⋅W[1])^0.5
   cons  W_fuel ≥ W[1]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[0] ≥ W[1] + W_fuel
 [loiter.endurance.legs[1]]
@@ -424,7 +424,7 @@
   fixed C_Lmax
   fixed e  [aircraft.wing]
   fixed rho  [loiter.station]
-  cons  W[1] ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  (W[1]⋅W[2])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
@@ -483,7 +483,7 @@
   free  W[:]  [loiter.endurance]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P⋅t/5/W[1]
+  cons  z ≥ BSFC⋅g⋅P⋅t/5/(W[1]⋅W[2])^0.5
   cons  W_fuel ≥ W[2]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[1] ≥ W[2] + W_fuel
 [loiter.endurance.legs[2]]
@@ -518,7 +518,7 @@
   fixed C_Lmax
   fixed e  [aircraft.wing]
   fixed rho  [loiter.station]
-  cons  W[2] ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  (W[2]⋅W[3])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
@@ -577,7 +577,7 @@
   free  W[:]  [loiter.endurance]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P⋅t/5/W[2]
+  cons  z ≥ BSFC⋅g⋅P⋅t/5/(W[2]⋅W[3])^0.5
   cons  W_fuel ≥ W[3]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[2] ≥ W[3] + W_fuel
 [loiter.endurance.legs[3]]
@@ -612,7 +612,7 @@
   fixed C_Lmax
   fixed e  [aircraft.wing]
   fixed rho  [loiter.station]
-  cons  W[3] ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  (W[3]⋅W[4])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
@@ -671,7 +671,7 @@
   free  W[:]  [loiter.endurance]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P⋅t/5/W[3]
+  cons  z ≥ BSFC⋅g⋅P⋅t/5/(W[3]⋅W[4])^0.5
   cons  W_fuel ≥ W[4]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[3] ≥ W[4] + W_fuel
 [loiter.endurance.legs[4]]
@@ -706,7 +706,7 @@
   fixed C_Lmax
   fixed e  [aircraft.wing]
   fixed rho  [loiter.station]
-  cons  W[4] ≤ 0.5⋅rho⋅V²⋅C_L⋅S
+  cons  (W[4]⋅W[5])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
@@ -765,6 +765,6 @@
   free  W[:]  [loiter.endurance]
   fixed g
   fixed t  [loiter.endurance]
-  cons  z ≥ BSFC⋅g⋅P⋅t/5/W[4]
+  cons  z ≥ BSFC⋅g⋅P⋅t/5/(W[4]⋅W[5])^0.5
   cons  W_fuel ≥ W[5]⋅(z + z²/2 + z³/6 + z⁴/24)
   cons  W[4] ≥ W[5] + W_fuel

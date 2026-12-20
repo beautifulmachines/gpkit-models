@@ -17,15 +17,15 @@ model FuelTank "A fuel tank, whose weight is a fraction of the fuel it can hold.
 model Breguet "Flying for a time at a shaft power, burning fuel, so the aircraft gets lighter."
   uses W [lbf] "weight at the start"
   uses W_end [lbf] "weight at the end, with the fuel burned"
-  uses P [hp] "shaft power at the start"
-  uses BSFC [lb/(hp*hr)] "brake specific fuel consumption"
+  uses P [hp] "shaft power at the mean weight"
+  uses BSFC [lb/(hp*hr)] "brake specific fuel consumption at the mean weight"
   uses t [day] "time flown"
   W_fuel [lbf] "fuel burned"
   z [-] "Breguet endurance exponent, log of start over end weight"
 
   # Power falls in proportion to weight, as at a fixed lift-to-drag ratio, and BSFC holds steady:
-  # both are close over a short time.
-  exponent: z >= BSFC*g*P*t/W
+  # taken at the geometric mean weight, the error falls with the square of the time flown.
+  exponent: z >= BSFC*g*P*t/(W*W_end)^0.5
   fuel: W_fuel >= W_end*(z + z^2/2 + z^3/6 + z^4/24)
   burned: W_end + W_fuel <= W
 
