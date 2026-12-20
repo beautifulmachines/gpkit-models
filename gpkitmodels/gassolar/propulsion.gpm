@@ -6,11 +6,13 @@ import "flight.gpm"
 
 model Engine "An engine whose weight is in proportion to its power, with one best fuel consumption at any size."
   param Burn = ConstantBSFC
-  P_max [hp] "maximum shaft power"
+  P_max [hp] "maximum shaft power at sea level"
   W [lbf] "weight"
   # The small engine's weight fit at 1 hp.
-  p_spec = 0.4 [hp/lbf] "specific power"
+  p_spec = 0.4 [hp/lbf] "specific power, at sea level"
   BSFC_best = 0.6 [lb/(hp*hr)] "brake specific fuel consumption at its best"
+  # A one-term fit to Gagg and Ferrar's lapse, 1.132*sigma - 0.132, within 0.5% up to 15,000 ft.
+  param k_lapse = 1.17 "exponent of maximum power on density ratio"
 
   weight: W >= P_max/p_spec
 
@@ -25,16 +27,19 @@ model SmallEngine extends Engine "A small engine, heavier per unit of power and 
   efficiency: BSFC_best >= 0.6 [lb/(hp*hr)]*(P_max/(1 [hp]))^-0.1
 
 
-model ConstantBSFC "The engine at a shaft power, burning fuel at its best rate whatever the throttle."
+model ConstantBSFC "The engine at a shaft power in air of a density, within the power it can give there, burning fuel at its best rate whatever the throttle."
   uses engine "the engine"
   uses P [hp] "shaft power"
+  uses rho [kg/m^3] "air density"
   BSFC [lb/(hp*hr)] "brake specific fuel consumption"
+  P_avail = engine.P_max*(rho/rho_sl)^engine.k_lapse
 
+  max_power: P <= P_avail
   consumption: BSFC >= engine.BSFC_best
 
 
-model ThrottledBSFC extends ConstantBSFC "The engine at a shaft power, burning more fuel per unit of power away from its best power setting."
-  u = P/engine.P_max
+model ThrottledBSFC extends ConstantBSFC "The engine at a shaft power in air of a density, burning more fuel per unit of power away from its best power setting there."
+  u = P/P_avail
 
   # A fit to the RCV DF70's measured fuel consumption from 12% to 97% of its maximum power, within
   # 2.2% of the data in gpkitmodels/GP/aircraft/engine/DF70. Consumption is best near 80% power,

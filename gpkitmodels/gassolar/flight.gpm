@@ -8,8 +8,9 @@ const rho_sl = 1.225 [kg/m^3] "sea-level air density, the reference for equivale
 
 
 model Station "The station held: its air at altitude, the wind to hold against, and the day's sun."
-  rho = 0.4 [kg/m^3] "air density at altitude"
-  mu = 1.5e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
+  # 15,000 ft in the standard atmosphere, low enough for the payload to see the ground.
+  rho = 0.771 [kg/m^3] "air density at altitude"
+  mu = 1.64e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
   V_wind = 30 [knot] "wind speed to hold station against"
   # The sun at 25 deg N on the December solstice, top of atmosphere, from sun.py.
   E_sun = 6.29 [kW*hr/m^2] "the day's sunlight per area"
@@ -17,14 +18,22 @@ model Station "The station held: its air at altitude, the wind to hold against, 
   k = 300 [W/(m^2*hr)] "how fast sunlight rises after sunrise and falls before sunset"
 
 
-model FlightState "Flying at the station, at an airspeed of its own that holds against the wind."
-  uses station "the station"
+model TroposphereAir "Air in the standard troposphere, at a fraction of the height where it has a given density."
+  uses rho_top [kg/m^3] "density at the full height"
+  f = 1 "height, as a fraction of the full height"
+  # Temperature falls linearly with height, and density goes as temperature to the power
+  # g/(R*L_T) - 1 = 4.256.
+  computed rho = rho_sl*(1 - f*(1 - (rho_top/rho_sl)^(1/4.256)))^4.256
+
+
+model FlightState "Flying in air of a density, at an airspeed of its own that holds against the wind there."
+  uses rho [kg/m^3] "air density"
+  uses mu [kg/(m*s)] "dynamic viscosity of air"
+  uses V_wind [knot] "wind speed"
   V [knot] "airspeed"
-  rho = station.rho
-  mu = station.mu
   V_E = V*(rho/rho_sl)^0.5
 
-  holds: V >= station.V_wind
+  holds: V >= V_wind
 
 
 model DesignCondition "The structure's design point: its never-exceed speed, at a weight."

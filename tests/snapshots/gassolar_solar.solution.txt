@@ -40,7 +40,7 @@
        ┃┣╸wing.W ≥ skin.W + spar.W
        ┃┣╸c_d ≥ (station.rho⋅state.V⋅(wing.S/wing.AR)^0.5/mu/2e+05)^-0.5⋅(0.…
        ┃┓
-       ┃┣╸[30 terms]
+       ┃┣╸[29 terms]
        ┃┛
 
 
@@ -80,7 +80,6 @@ m : 10  [lb]  (+0.4009)  mass
 V : 0.3 [ft³] (+0.03518) volume
 
 aircraft.power
-     P_max : 0.3951 [hp]      most shaft power it can give the propeller
     W_cent : 0.3249 [lbf]     weight at the wing's center, without fuel
     W_span : 24.98  [lbf]     weight spread along the wing
 ...constants
@@ -194,45 +193,45 @@ loiter
 ...constants
 P_payload : 50 [W] (+0.1969) payload electrical draw, on in loiter
 
-loiter.climb
-   P_climb : 0.3951 [hp]                 shaft power to climb
-...constants
-climb_rate : 100    [ft/min] (+0.007045) required rate of climb
-
 loiter.endurance.balance
     D : 3533  [h⋅W/m²]     the day's shortfall per cell area, which the battery delivers
     E : 3451  [h⋅W]        energy the battery delivers each day
 ...constants
 t_day : 10.45 [h]      (0)
 
-loiter.flight
+loiter.endurance.climb
+   P_climb : 0.3951 [hp]                 shaft power to climb
+...constants
+climb_rate : 100    [ft/min] (+0.007046) required rate of climb
+
+loiter.endurance.flight
        P : 0.1813 [hp]           shaft power
 ...constants
 eta_prop : 0.75        (-0.6045) propeller efficiency
      L_D : 25          (0)       lift-to-drag ratio
 
-loiter.flight.fuselage_aero
+loiter.endurance.flight.fuselage_aero
 C_f : 0.005637        skin friction coefficient
   D : 0.04016  [lbf]  drag
 
-loiter.flight.tail_aero
+loiter.endurance.flight.tail_aero
   C_f : 0.007515           skin friction coefficient of the surfaces, at their chord
  C_fb : 0.004194           skin friction coefficient of the boom, at its length
     D : 0.1047   [lbf]     drag
 ...constants
 CDA_0 : 0.1      [ft²] (0) drag area of the tail and boom
 
-loiter.flight.wing_aero
+loiter.endurance.flight.wing_aero
 C_D : 0.0241        drag coefficient
 C_L : 0.9765        lift coefficient
   D : 1.306  [lbf]  drag
 
-loiter.flight.wing_aero.section
+loiter.endurance.flight.wing_aero.section
    c_d : 0.01258       profile drag coefficient
 ...constants
 C_Lmax : 1.4      (~0) maximum lift coefficient
 
-loiter.state
+loiter.endurance.state
 V : 30.53 [kn]  airspeed
 
 loiter.station
@@ -284,6 +283,5 @@ Most Sensitive Constraints
 +0.01447 : F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
 +0.01302 : P_climb ≤ P_max
 +0.01302 : P_climb ≥ P + W⋅climb_rate/eta_prop
-+0.01302 : P_max ≤ P_max
 +0.01302 : W ≥ P_max⋅g/p_spec
 +0.01302 : W_cent ≥ W
