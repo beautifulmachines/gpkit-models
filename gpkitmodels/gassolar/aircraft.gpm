@@ -12,8 +12,8 @@ import "payload.gpm"
 import "systems.gpm"
 
 
-model Aircraft "A long-endurance aircraft on gas or solar power, carrying a payload."
-  param PowerSystem = GasPower
+model Aircraft "A long-endurance aircraft carrying a payload, on a power system that each kind of aircraft chooses."
+  param PowerSystem = PowerSystem
   param Wing = RectangularWing
   param Fuselage = SpheroidFuselage
   param Tail = BoomTail
@@ -24,7 +24,7 @@ model Aircraft "A long-endurance aircraft on gas or solar power, carrying a payl
   design = DesignCondition(W = W, W_cent = W_cent)
   payload = Payload()
   power = PowerSystem()
-  wing = Wing(W_ac = W, design = design, V_held = power.V_wing, S_held = power.S_wing)
+  wing = Wing(W_ac = W, design = design)
   fuselage = Fuselage(W_ac = W, V_held = payload.V + power.V_fuselage)
   tail = Tail(wing = wing, W_ac = W, design = design)
   systems = Systems(W_ac = W)
@@ -34,6 +34,17 @@ model Aircraft "A long-endurance aircraft on gas or solar power, carrying a payl
   weights:
     W >= W_cent + wing.W + power.W_span
     W_cent >= W_body + power.W_fuel
+
+
+model GasAircraft extends Aircraft "A gas-powered aircraft, with its fuel in the fuselage."
+  override param PowerSystem = GasPower
+
+
+model SolarAircraft extends Aircraft "A solar-electric aircraft, with its battery inside the wing and cells on it."
+  override param PowerSystem = SolarPower
+
+  battery_fits: power.battery.V <= wing.V_inside
+  cells_fit: power.cells.S <= wing.S
 
 
 model Loiter "Holding station against a wind for the required time, after climbing there."
@@ -51,13 +62,14 @@ model Loiter "Holding station against a wind for the required time, after climbi
 
 model Design "An aircraft and the mission it flies."
   minimize aircraft.W
+  param Aircraft = GasAircraft
   aircraft = Aircraft()
   loiter = Loiter(aircraft = aircraft)
 
 
 model Gas extends Design "A gas-powered aircraft that loiters for a required time, with its fuel in the fuselage."
-  aircraft.PowerSystem = GasPower
+  override param Aircraft = GasAircraft
 
 
 model Solar extends Design "A solar-electric aircraft that stores a day's surplus to fly through the night, with its battery in the wing and cells on it."
-  aircraft.PowerSystem = SolarPower
+  override param Aircraft = SolarAircraft

@@ -12,8 +12,7 @@ model PowerSystem "What powers the aircraft: an engine on fuel, or a motor on ce
   W_cent [lbf] "weight at the wing's center, without fuel"
   W_span [lbf] "weight spread along the wing"
   W_fuel [lbf] "fuel it carries at takeoff"
-  # Each power system also names the room it takes: V_fuselage, the volume it takes in the
-  # fuselage; V_wing, inside the wing; and S_wing, the wing area it covers.
+  # Each power system also names V_fuselage, the volume it takes in the fuselage.
 
 
 model GasPower extends PowerSystem "An engine burning fuel from a tank in the fuselage."
@@ -23,8 +22,6 @@ model GasPower extends PowerSystem "An engine burning fuel from a tank in the fu
   tank = FuelTank()
   override W_span = 0 [lbf] "nothing along the wing"
   V_fuselage = tank.V
-  V_wing = 0 [ft^3] "nothing inside the wing"
-  S_wing = 0 [m^2] "nothing on the wing"
 
   weight: W_cent >= engine.W + tank.W
   fuel: tank.W_max >= W_fuel
@@ -39,8 +36,6 @@ model SolarPower extends PowerSystem "A motor drawing on solar cells across the 
   battery = Battery()
   override W_fuel = 0 [lbf] "no fuel"
   V_fuselage = 0 [ft^3] "nothing in the fuselage"
-  V_wing = battery.V
-  S_wing = cells.S
 
   weight: W_cent >= motor.W
   spread: W_span >= cells.W + battery.W

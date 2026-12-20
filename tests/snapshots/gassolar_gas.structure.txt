@@ -28,8 +28,6 @@
   free  engine.W
   free  tank.W
   free  W_max
-  fixed S_wing
-  fixed V_wing
   fixed W_span
   cons  W_cent ≥ engine.W + tank.W
   cons  W_max ≥ W_fuel
@@ -56,12 +54,7 @@
   fixed e
   fixed f_fill
   fixed f_wing
-  fixed S_wing  [aircraft.power]
-  fixed tau
-  fixed V_wing  [aircraft.power]
   cons  W ≥ skin.W + spar.W
-  cons  V_wing ≤ f_fill⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5
-  cons  S_wing ≤ S
 [aircraft.wing.airfoil]
   fixed tau
 [aircraft.wing.skin]

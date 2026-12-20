@@ -9,6 +9,7 @@ import "tail.gpm"
 import "flight.gpm"
 import "propulsion.gpm"
 import "energy.gpm"
+import "power.gpm"
 
 
 model GasAirframe extends aircraft.Gas "The gas aircraft with its airframe in detail: an engine whose weight is in proportion to its power, burning fuel at one rate."
@@ -29,7 +30,12 @@ model SolarAirframe extends aircraft.Solar "The solar aircraft with its airframe
   aircraft.power.Balance = SquareDay
 
 
+model PointMassSolarAircraft extends aircraft.Aircraft "A solar aircraft as a point mass: no part has a shape, so nothing is checked for room."
+  override param PowerSystem = SolarPower
+
+
 model SolarPointMass extends SolarAirframe "The solar aircraft as a point mass: every part a fraction of its weight, flying at a fixed lift-to-drag ratio. With no stall, only the wind sets how slowly it flies."
+  override param Aircraft = PointMassSolarAircraft
   aircraft.Wing = LumpedWing
   aircraft.Fuselage = LumpedFuselage
   aircraft.Tail = LumpedTail

@@ -3,15 +3,25 @@
 [aircraft]
   free  W
   free  W_cent
+  free  AR
+  free  E_max
+  free  cells.S
+  free  wing.S
   free  fuselage.W
   free  systems.W
   free  tail.W
   free  wing.W
   free  power.W_cent
   free  W_span
+  fixed f_fill
   fixed g
+  fixed h
   fixed m
+  fixed rho
+  fixed tau
   fixed W_fuel
+  cons  E_max/(h⋅rho) ≤ f_fill⋅0.68⋅tau⋅((wing.S/AR)^0.5)²⋅(AR⋅wing.S)^0.5
+  cons  cells.S ≤ wing.S
   cons (weights)  W ≥ W_cent + wing.W + W_span
   cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + power.W_cent + W_fuel
 [aircraft.design]
@@ -56,19 +66,12 @@
   free  AR
   free  S
   free  W
-  free  E_max  [aircraft.power.battery]
-  free  cells.S  [aircraft.power.cells]
   free  skin.W
   free  spar.W
   fixed e
   fixed f_fill
   fixed f_wing
-  fixed h  [aircraft.power.battery]
-  fixed rho  [aircraft.power.battery]
-  fixed tau
   cons  W ≥ skin.W + spar.W
-  cons  E_max/(h⋅rho) ≤ f_fill⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5
-  cons  cells.S ≤ S
 [aircraft.wing.airfoil]
   fixed tau
 [aircraft.wing.skin]

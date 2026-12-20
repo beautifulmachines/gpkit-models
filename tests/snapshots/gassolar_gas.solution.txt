@@ -84,8 +84,6 @@ aircraft.power
 W_cent : 3.303  [lbf]     weight at the wing's center, without fuel
 W_fuel : 19.99  [lbf]     fuel it carries at takeoff
 ...constants
-S_wing : 0      [m²]  (0) nothing on the wing
-V_wing : 0      [ft³] (0) nothing inside the wing
 W_span : 0      [lbf] (0) nothing along the wing
 
 aircraft.power.engine

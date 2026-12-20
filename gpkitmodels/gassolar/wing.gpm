@@ -7,8 +7,6 @@ import "aero.gpm" as aero
 model LumpedWing "A wing whose weight is a fraction of the aircraft's, covering its structure for every load it must carry."
   uses W_ac [lbf] "aircraft weight"
   uses design "the condition the structure is sized for"
-  uses V_held [ft^3] "volume of what it holds inside"
-  uses S_held [m^2] "area of what covers it"
   W [lbf] "wing weight"
   f_wing = 0.15 "wing, as a fraction of aircraft weight"
 
@@ -32,8 +30,6 @@ model RectangularWing extends LumpedWing "A rectangular wing: its planform, an a
   spar = Spar(b = b, h = h, S = S, design = design)
 
   override weight: W >= skin.W + spar.W
-  holds: V_held <= V_inside
-  covered: S_held <= S
 
 
 model Airfoil "The wing's cross-section shape."
