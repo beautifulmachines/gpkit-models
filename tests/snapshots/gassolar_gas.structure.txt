@@ -116,9 +116,10 @@
   free  S  [aircraft.airframe.wing]
   free  V_ne  [aircraft.airframe.design]
   free  W  [aircraft]
+  fixed a
   fixed U_gust
   fixed rho_sl
-  cons  N ≥ 1 + 0.5⋅rho_sl⋅V_ne⋅2⋅π⋅U_gust⋅S/W
+  cons  N ≥ 1 + 0.5⋅rho_sl⋅V_ne⋅a⋅U_gust⋅S/W
 [aircraft.airframe.wing.spar.maneuver_load]
   free  A  [aircraft.airframe.wing.spar.caps]
   free  AR  [aircraft.airframe.wing]

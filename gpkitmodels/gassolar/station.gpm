@@ -68,7 +68,7 @@ model StratosphereStation25N extends StratosphereStation "The stratosphere at 25
 
 model TroposphereAir "Air in the standard troposphere, at a fraction of the height where it has a given density."
   uses rho_top [kg/m^3] "density at the full height"
-  uses f [-] "height, as a fraction of the full height"
+  param f = 1 "height, as a fraction of the full height"
   # Temperature falls linearly with height, and density goes as temperature to the power
   # g/(R*L_T) - 1 = 4.256.
   computed rho = physics::rho_sl*(1 - f*(1 - (rho_top/physics::rho_sl)^(1/4.256)))^4.256

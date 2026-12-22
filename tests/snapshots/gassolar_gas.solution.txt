@@ -156,6 +156,7 @@ aircraft.airframe.wing.spar.gust
      N : 3.552            limit load factor
 ...constants
 U_gust : 5     [m/s] (~0) design vertical gust velocity, equivalent airspeed
+     a : 6.283       (~0) lift curve slope per radian, thin-airfoil value, an upper bound
 
 aircraft.airframe.wing.spar.gust_load
 ...constants
