@@ -7,4 +7,4 @@ model Payload "What the aircraft carries: a mass, a volume and an electrical loa
   m = 10 [lb] "mass"
   V = 0.3 [ft^3] "volume"
   P = 50 [W] "electrical draw, on at the station"
-  W = m*g
+  W = m*physics::g

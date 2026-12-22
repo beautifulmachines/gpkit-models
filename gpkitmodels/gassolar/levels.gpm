@@ -9,15 +9,15 @@ import "tail.gpm"
 import "wing.gpm"
 
 
-model GasAirframe extends Gas "The gas aircraft with its airframe in detail: an engine whose weight is in proportion to its power, burning fuel at one rate."
-  aircraft.power.Engine = Engine
+model GasAirframe extends design::Gas "The gas aircraft with its airframe in detail: an engine whose weight is in proportion to its power, burning fuel at one rate."
+  aircraft.power.Engine = propulsion::Engine
 
 
 model GasPointMass extends GasAirframe "The gas aircraft as a point mass: every part a fraction of its weight, with a typical drag."
-  aircraft.airframe.Wing = LumpedWing
-  aircraft.airframe.Fuselage = LumpedFuselage
-  aircraft.airframe.Tail = LumpedTail
+  aircraft.airframe.Wing = wing::LumpedWing
+  aircraft.airframe.Fuselage = fuselage::LumpedFuselage
+  aircraft.airframe.Tail = tail::LumpedTail
 
 
-model SolarAirframe extends Solar "The solar aircraft with its airframe in detail: sunlight steady through the daylight hours."
-  aircraft.power.Balance = SquareDay
+model SolarAirframe extends design::Solar "The solar aircraft with its airframe in detail: sunlight steady through the daylight hours."
+  aircraft.power.Balance = energy::SquareDay

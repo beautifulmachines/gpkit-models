@@ -10,11 +10,11 @@ model Airframe "A wing, a fuselage and a tail. Every part's simplest choice is a
   uses W_ac [lbf] "aircraft weight"
   uses W_cent [lbf] "weight carried at the wing's center"
   uses V_held [ft^3] "volume the fuselage holds"
-  param Wing = RectangularWing
-  param Fuselage = SpheroidFuselage
-  param Tail = BoomTail
+  param Wing = wing::RectangularWing
+  param Fuselage = fuselage::SpheroidFuselage
+  param Tail = tail::BoomTail
   # The structure is sized at takeoff, with the fuel aboard.
-  design = DesignCondition(W = W_ac, W_cent = W_cent)
+  design = flight::DesignCondition(W = W_ac, W_cent = W_cent)
   wing = Wing(design = design)
   fuselage = Fuselage(design = design, V_held = V_held)
   tail = Tail(wing = wing, design = design)

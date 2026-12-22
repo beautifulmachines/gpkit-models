@@ -26,7 +26,7 @@ model TroposphereStation extends Station "A station in the troposphere, below th
   rho_min = 0.577 [kg/m^3] "least density the fit covers"
   rho_max = 1.06 [kg/m^3] "greatest density the fit covers"
 
-  wind: V_wind/(10 [m/s]) >= c_1*(rho/rho_sl)^p_1 + c_2*(rho/rho_sl)^p_2
+  wind: V_wind/(10 [m/s]) >= c_1*(rho/physics::rho_sl)^p_1 + c_2*(rho/physics::rho_sl)^p_2
   loose fit_range:
     rho >= rho_min
     rho <= rho_max
@@ -46,7 +46,7 @@ model StratosphereStation extends Station "A station in the stratosphere, above 
   rho_min = 0.0474 [kg/m^3] "least density the fit covers"
   rho_max = 0.241 [kg/m^3] "greatest density the fit covers, at the jet stream's peak"
 
-  wind: V_wind/(10 [m/s]) >= c_1*(rho/rho_sl)^p_1 + c_2*(rho/rho_sl)^p_2
+  wind: V_wind/(10 [m/s]) >= c_1*(rho/physics::rho_sl)^p_1 + c_2*(rho/physics::rho_sl)^p_2
   loose fit_range:
     rho >= rho_min
     rho <= rho_max
@@ -71,4 +71,4 @@ model TroposphereAir "Air in the standard troposphere, at a fraction of the heig
   uses f [-] "height, as a fraction of the full height"
   # Temperature falls linearly with height, and density goes as temperature to the power
   # g/(R*L_T) - 1 = 4.256.
-  computed rho = rho_sl*(1 - f*(1 - (rho_top/rho_sl)^(1/4.256)))^4.256
+  computed rho = physics::rho_sl*(1 - f*(1 - (rho_top/physics::rho_sl)^(1/4.256)))^4.256
