@@ -1,21 +1,26 @@
 # The wing: its planform and parts, and the load cases its spar is sized for.
 
-import "flight.gpm"
-import "aero.gpm" as aero
+import "aero.gpm"
+import "physics.gpm"
 
 
-model LumpedWing "A wing whose weight is a fraction of the aircraft's, covering its structure for every load it must carry."
+model Wing "What lifts the aircraft."
   uses W_ac [lbf] "aircraft weight"
   uses design "the condition the structure is sized for"
   W [lbf] "wing weight"
+  param Aero = FixedLD
+
+
+model LumpedWing extends Wing "A wing whose weight is a fraction of the aircraft's, covering its structure for every load it must carry."
+  override param Aero = FixedLD
   # About gassolar's gas wing; optimistic for solar, whose wing is large to carry its cells.
   f_wing = 0.1 "wing, as a fraction of aircraft weight"
 
   weight: W >= f_wing*W_ac
 
 
-model RectangularWing extends LumpedWing "A rectangular wing: its planform, an airfoil, a skin, what fills it, and a spar."
-  param Aero = aero.WingAero
+model RectangularWing extends Wing "A rectangular wing: its planform, an airfoil, a skin, what fills it, and a spar."
+  override param Aero = FiniteWingAero
   param Spar = CapSpar
   param Interior = FoamInterior
   S [m^2] "wing area"
@@ -34,11 +39,11 @@ model RectangularWing extends LumpedWing "A rectangular wing: its planform, an a
   interior = Interior(V = V)
   spar = Spar(b = b, h = h, S = S, design = design)
 
-  override weight: W >= f_margin*(skin.W + interior.W + spar.W)
+  weight: W >= f_margin*(skin.W + interior.W + spar.W)
 
 
 model Airfoil "The wing's cross-section shape."
-  param Aero = aero.JHO1Aero2D
+  param Aero = JHO1Aero2D
   tau = 0.115 "thickness-to-chord ratio"
 
 
@@ -52,24 +57,30 @@ model Skin "The wing's skin, with a mass per area."
   weight: W >= rho_A*g*S
 
 
-model HollowInterior "An empty wing: the skin holds its shape over the spar, with nothing inside but what it carries."
+model WingFill "What fills the wing under its skin."
   uses V [m^3] "volume inside"
-  W = 0 [lbf] "weight"
+  W [lbf] "weight"
 
 
-model FoamInterior extends HollowInterior "A wing filled with foam under its skin. Where contents displace the foam, the foam they replace stands in for their packaging and mounts."
-  override W [lbf] "weight"
+model HollowInterior extends WingFill "An empty wing: the skin holds its shape over the spar, with nothing inside but what it carries."
+  override W = 0 [lbf] "weight"
+
+
+model FoamInterior extends WingFill "A wing filled with foam under its skin. Where contents displace the foam, the foam they replace stands in for their packaging and mounts."
   rho = 0.036 [g/cm^3] "foam density"
 
   weight: W >= rho*g*V
 
 
-model LumpedSpar "A spar strong enough for a maneuver, its weight in one relation: heavier with load and with span squared."
+model WingSpar "What carries the wing's bending."
   uses b [m] "span"
   uses h [m] "spar depth"
   uses S [m^2] "wing area"
   uses design "the condition the spar is sized for, with the weights it carries"
   W [lbf] "spar weight"
+
+
+model LumpedSpar extends WingSpar "A spar strong enough for a maneuver, its weight in one relation: heavier with load and with span squared."
   N = 2.5 "limit load factor"
   SF = 1.5 "safety factor from limit to ultimate load"
   sigma = 500 [MPa] "allowable stress, carbon fiber"
@@ -80,12 +91,14 @@ model LumpedSpar "A spar strong enough for a maneuver, its weight in one relatio
   weight: W >= rho*g*SF*N*design.W_cent*b^2/(12*sigma*h)
 
 
-model CapSpar extends LumpedSpar "A spar of carbon caps, strong enough for a maneuver and a gust at its never-exceed speed, and stiff enough at ultimate load."
+model CapSpar extends WingSpar "A spar of carbon caps, strong and stiff enough at ultimate load, in a maneuver and in a gust at the never-exceed speed."
+  N = 5 "limit load factor of the maneuver"
   caps = SparCaps(b = b)
-  maneuver = ManeuverCase(caps = caps, b = b, h = h, W_cent = design.W_cent)
-  gust = GustCase(caps = caps, b = b, h = h, W_cent = design.W_cent, S = S, design = design)
+  gust = Gust(S = S, design = design)
+  maneuver_load = SparLoad(caps = caps, b = b, h = h, W_cent = design.W_cent, N = N)
+  gust_load = SparLoad(caps = caps, b = b, h = h, W_cent = design.W_cent, N = gust.N)
 
-  override weight: W >= caps.W
+  weight: W >= caps.W
 
 
 model SparCaps "Carbon spar caps that taper with the bending moment of a uniform lift."
@@ -100,12 +113,12 @@ model SparCaps "Carbon spar caps that taper with the bending moment of a uniform
   weight: W >= rho*g*A*b/3
 
 
-model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular planform: strong and stiff enough at ultimate load."
+model SparLoad "Uniform lift at a load factor on a rectangular planform: the caps are strong and stiff enough at ultimate load."
   uses caps "the spar caps"
   uses b [m] "span"
   uses h [m] "spar depth"
   uses W_cent [lbf] "weight carried at the wing's center"
-  N = 5 "limit load factor"
+  uses N [-] "limit load factor"
   SF = 1.5 "safety factor from limit to ultimate load"
   f_tip = 0.2 "allowable tip deflection, as a fraction of semi-span"
 
@@ -118,10 +131,10 @@ model ManeuverCase "Pulling a load factor, with uniform lift on a rectangular pl
   stiffness: caps.A >= SF*N*W_cent*b^2/(8*caps.E*h^2*f_tip)
 
 
-model GustCase extends ManeuverCase "Meeting a sharp-edged vertical gust at the design condition."
+model Gust "The load factor from a sharp-edged vertical gust at the never-exceed speed."
   uses S [m^2] "wing area"
   uses design "the design condition, whose speed and wing loading set the gust's acceleration"
-  override N [-] "limit load factor from the gust"
+  N [-] "limit load factor"
   U_gust = 5 [m/s] "design vertical gust velocity, equivalent airspeed"
   a = 2*pi "lift curve slope per radian, thin-airfoil value, an upper bound"
 

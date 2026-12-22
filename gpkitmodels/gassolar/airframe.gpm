@@ -1,0 +1,25 @@
+# The airframe: everything that flies the payload and the power system, whatever they are.
+
+import "flight.gpm"
+import "fuselage.gpm"
+import "tail.gpm"
+import "wing.gpm"
+
+
+model Airframe "A wing, a fuselage and a tail. Every part's simplest choice is a fraction of the aircraft's weight, and together those make a point mass."
+  uses W_ac [lbf] "aircraft weight"
+  uses W_cent [lbf] "weight carried at the wing's center"
+  uses V_held [ft^3] "volume the fuselage holds"
+  param Wing = RectangularWing
+  param Fuselage = SpheroidFuselage
+  param Tail = BoomTail
+  # The structure is sized at takeoff, with the fuel aboard.
+  design = DesignCondition(W = W_ac, W_cent = W_cent)
+  wing = Wing(W_ac = W_ac, design = design)
+  fuselage = Fuselage(W_ac = W_ac, V_held = V_held)
+  tail = Tail(wing = wing, W_ac = W_ac, design = design)
+  W_body = fuselage.W + tail.W
+
+
+model ShapedAirframe extends Airframe "An airframe whose wing has a shape, so things can be fitted in it and on it."
+  override param Wing = RectangularWing

@@ -12,7 +12,7 @@ This repository contains those GP-/SP-compatible models that we consider well do
   * [Net Present Value](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/misc/Net%20Present%20Value): financial tradeoff between cash and equipment
   * [Raymer Weights](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/misc/Raymer%20Weights): rule-of-thumb weight relations for aircraft design
 * **Top-down modeling**
-  * [Gas vs solar](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/gassolar/): a long-endurance aircraft built level by level, from a point mass to components with structure, propulsion and a tail, solving both architectures at every level
+  * [Gas vs solar](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/gassolar/): a long-endurance aircraft on gas or solar power: each is an aircraft of its own on a shared airframe, with simpler and more detailed choices of every part
   * [Building a model top-down](docs/top-down-modeling.md): the method, and what each level taught about it
 * **GP models**
   * Aircraft

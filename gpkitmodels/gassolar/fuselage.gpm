@@ -1,20 +1,25 @@
 # The fuselage: a streamlined shell that holds what the aircraft carries at its center.
 
-import "flight.gpm"
-import "aero.gpm" as aero
+import "aero.gpm"
+import "physics.gpm"
 
 
-model LumpedFuselage "A fuselage whose weight is a fraction of the aircraft's."
+model Fuselage "What holds the payload and whatever else sits at the center."
   uses W_ac [lbf] "aircraft weight"
   uses V_held [ft^3] "volume of what it holds"
   W [lbf] "weight"
+  param Aero = FixedFuselageDragArea
+
+
+model LumpedFuselage extends Fuselage "A fuselage whose weight is a fraction of the aircraft's, with a fixed drag area."
+  override param Aero = FixedFuselageDragArea
   f_fuselage = 0.03 "fuselage, as a fraction of aircraft weight"
 
   weight: W >= f_fuselage*W_ac
 
 
-model SpheroidFuselage extends LumpedFuselage "A streamlined shell, a prolate spheroid, holding what the aircraft carries at its center."
-  param Aero = aero.TurbulentFuselageAero
+model SpheroidFuselage extends Fuselage "A streamlined shell, a prolate spheroid, holding what the aircraft carries at its center."
+  override param Aero = TurbulentFuselageAero
   l [m] "length"
   R [m] "radius"
   f [-] "fineness ratio, length over diameter"
@@ -29,5 +34,5 @@ model SpheroidFuselage extends LumpedFuselage "A streamlined shell, a prolate sp
   fineness: f == l/(2*R)
   # The slender spheroid's area, within 3% of exact for fineness ratios above 4.
   area: S >= (pi^2/2)*R*l
-  override weight: W >= f_margin*rho_A*g*S
+  weight: W >= f_margin*rho_A*g*S
   holds: V_held <= V

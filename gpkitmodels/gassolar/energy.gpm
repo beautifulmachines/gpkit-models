@@ -1,7 +1,7 @@
 # Energy: where it is stored, and how it is spent over the mission. Burning fuel lightens the
 # aircraft along a Breguet curve; a battery's energy is power times time.
 
-import "flight.gpm"
+import "physics.gpm"
 
 
 model FuelTank "A fuel tank, whose weight is a fraction of the fuel it can hold."

@@ -1,25 +1,59 @@
-"""Gas and solar at each level of detail, from a point mass to the full model."""
+"""Gas and solar at each level of detail, and every choice of airframe part."""
 
+from itertools import product
 from pathlib import Path
 
 import pytest
-from gpkit.gpm import load
+from gpkit.gpm import GPMError, load
 
-LEVELS = Path(__file__).parents[1] / "gpkitmodels" / "gassolar" / "levels.gpm"
+GASSOLAR = Path(__file__).parents[1] / "gpkitmodels" / "gassolar"
+
+
+def weight(file, model, settings=None):
+    "Takeoff weight in lbf."
+    sol = load(GASSOLAR / file, model, settings=settings).solve(verbosity=0)
+    return sol.cost.to("lbf").magnitude
 
 
 @pytest.mark.parametrize(
-    "model, weight",
+    "model, expected",
     [
-        ("GasPointMass", 209.663),
+        ("GasPointMass", 252.084),
         ("GasAirframe", 190.107),
-        ("aircraft.Gas", 225.061),
-        ("SolarPointMass", 47.871),
+        ("Gas", 225.061),
         ("SolarAirframe", 85.159),
-        ("aircraft.Solar", 93.597),
-        ("aircraft.Solar25", 210.803),
+        ("Solar", 93.597),
+        ("Solar25", 210.803),
     ],
 )
-def test_level(model, weight):
-    sol = load(LEVELS, model).solve(verbosity=0)
-    assert sol.cost.to("lbf").magnitude == pytest.approx(weight, rel=1e-4)
+def test_level(model, expected):
+    assert weight("levels.gpm", model) == pytest.approx(expected, rel=1e-4)
+
+
+def test_solar_is_a_choice_of_aircraft():
+    "Gas and solar are two choices on one problem, Design."
+    settings = {"Aircraft": "SolarAircraft", "Station": "StratosphereStation"}
+    assert weight("design.gpm", "Design", settings) == pytest.approx(93.597, rel=1e-4)
+
+
+@pytest.mark.parametrize("model", ["Gas", "Solar"])
+@pytest.mark.parametrize(
+    "wing, fuselage, tail",
+    product(
+        ["LumpedWing", "RectangularWing"],
+        ["LumpedFuselage", "SpheroidFuselage"],
+        ["LumpedTail", "BoomTail"],
+    ),
+)
+def test_part_choices(model, wing, fuselage, tail):
+    "Each combination solves, unless a part needs the shape a lumped wing doesn't have."
+    settings = {
+        "aircraft.airframe.Wing": wing,
+        "aircraft.airframe.Fuselage": fuselage,
+        "aircraft.airframe.Tail": tail,
+    }
+    if wing == "LumpedWing" and (model == "Solar" or tail == "BoomTail"):
+        with pytest.raises(GPMError):
+            load(GASSOLAR / "levels.gpm", model, settings=settings)
+    else:
+        assert weight("levels.gpm", model, settings) > 0

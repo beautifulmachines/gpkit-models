@@ -16,30 +16,30 @@ COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
 AIR = {
     "Gas": {},
     "Solar": {
-        "loiter.station.rho": "0.2 [kg/m^3]",
-        "loiter.station.mu": "1.42e-5 [kg/(m*s)]",
+        "station.rho": "0.2 [kg/m^3]",
+        "station.mu": "1.42e-5 [kg/(m*s)]",
     },
 }
 # Each level's model, by architecture, and its line style.
 LEVELS = {
-    "Point mass": ("{}PointMass", ":"),
-    "Airframe": ("{}Airframe", "--"),
-    "Full detail": ("aircraft.{}", "-"),
+    "Point mass": ({"Gas": "GasPointMass"}, ":"),
+    "Airframe": ({"Gas": "GasAirframe", "Solar": "SolarAirframe"}, "--"),
+    "Full detail": ({"Gas": "Gas", "Solar": "Solar"}, "-"),
 }
 YMAX = 130
 winds = np.linspace(8, 52, 45)
 
 fig, ax = plt.subplots(figsize=(7.5, 4.8))
-for label, (model, style) in LEVELS.items():
-    for name in ("Gas", "Solar"):
+for label, (models, style) in LEVELS.items():
+    for name, model in models.items():
         weights = []
         for vw in winds:
             settings = {
-                "loiter.Station": "Station",
-                "loiter.station.V_wind": f"{vw} [knot]",
+                "Station": "Station",
+                "station.V_wind": f"{vw} [knot]",
                 **AIR[name],
             }
-            m = load(HERE / "levels.gpm", model.format(name), settings=settings)
+            m = load(HERE / "levels.gpm", model, settings=settings)
             try:
                 weights.append(m.solve(verbosity=0).cost.to("lbf").magnitude)
             except Infeasible:

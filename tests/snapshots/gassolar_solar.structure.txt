@@ -5,30 +5,27 @@
   free  W_cent
   free  AR
   free  E_max
-  free  cells.S
   free  wing.S
+  free  cells.S
   free  fuselage.W
-  free  systems.W
   free  tail.W
   free  wing.W
-  free  power.W_cent
-  free  W_span
+  free  motor.W
+  free  systems.W
   fixed f_fill
   fixed g
   fixed h
   fixed m
   fixed rho
+  fixed rho_A
   fixed tau
-  fixed W_fuel
   cons  E_max/(h⋅rho) ≤ f_fill⋅0.68⋅tau⋅((wing.S/AR)^0.5)²⋅(AR⋅wing.S)^0.5
   cons  cells.S ≤ wing.S
-  cons (weights)  W ≥ W_cent + wing.W + W_span
-  cons (weights)  W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + power.W_cent + W_fuel
-[aircraft.design]
-  free  V_ne
-  fixed f_ne
+  cons (weights)  W ≥ W_cent + wing.W + rho_A⋅g⋅cells.S + E_max⋅g/h
+  cons (weights)  W_cent ≥ m⋅g + systems.W + fuselage.W + tail.W + motor.W
 [aircraft.payload]
   fixed m
+  fixed P
   fixed V
 [aircraft.systems]
   free  W
@@ -38,27 +35,15 @@
   fixed W_avionics
   cons  W ≥ W_avionics + f_sys⋅aircraft.W
 [aircraft.power]
-  free  W_cent
-  free  W_span
-  free  E_max
+[aircraft.power.cells]
   free  S
-  free  W
-  fixed V_fuselage
-  fixed W_fuel
-  fixed g
-  fixed h
+  fixed eta
   fixed rho_A
-  cons  W_cent ≥ W
-  cons  W_span ≥ rho_A⋅g⋅S + E_max⋅g/h
 [aircraft.power.battery]
   free  E_max
   fixed h
   fixed loss
   fixed rho
-[aircraft.power.cells]
-  free  S
-  fixed eta
-  fixed rho_A
 [aircraft.power.motor]
   free  P_max
   free  W
@@ -66,7 +51,13 @@
   fixed p_spec
   fixed g
   cons  W ≥ P_max⋅g/p_spec
-[aircraft.wing]
+[aircraft.airframe]
+[aircraft.airframe.design]
+  free  V_ne
+  fixed f_ne
+  fixed V_max
+  cons  V_ne ≤ V_max
+[aircraft.airframe.wing]
   free  AR
   free  S
   free  W
@@ -75,127 +66,122 @@
   fixed e
   fixed f_fill
   fixed f_margin
-  fixed f_wing
   fixed interior.W
   cons  W ≥ f_margin⋅(skin.W + interior.W + spar.W)
-[aircraft.wing.airfoil]
+[aircraft.airframe.wing.airfoil]
   fixed tau
-[aircraft.wing.skin]
+[aircraft.airframe.wing.skin]
   free  W
-  free  S  [aircraft.wing]
+  free  S  [aircraft.airframe.wing]
   fixed rho_A
   fixed g
   cons  W ≥ rho_A⋅g⋅S
-[aircraft.wing.interior]
+[aircraft.airframe.wing.interior]
   fixed W
-[aircraft.wing.spar]
+[aircraft.airframe.wing.spar]
   free  W
   free  caps.W
   fixed N
-  fixed rho
-  fixed SF
-  fixed sigma
   cons  W ≥ caps.W
-[aircraft.wing.spar.caps]
+[aircraft.airframe.wing.spar.caps]
   free  A
   free  W
-  free  AR  [aircraft.wing]
-  free  S  [aircraft.wing]
+  free  AR  [aircraft.airframe.wing]
+  free  S  [aircraft.airframe.wing]
   fixed E
   fixed rho
   fixed sigma
   fixed g
   cons  W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/3
-[aircraft.wing.spar.maneuver]
-  free  A  [aircraft.wing.spar.caps]
-  free  AR  [aircraft.wing]
-  free  W_cent  [aircraft]
-  fixed f_tip
-  fixed N
-  fixed SF
-  fixed E  [aircraft.wing.spar.caps]
-  fixed sigma  [aircraft.wing.spar.caps]
-  fixed tau  [aircraft.wing.airfoil]
-  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
-  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip
-[aircraft.wing.spar.gust]
+[aircraft.airframe.wing.spar.gust]
   free  N
-  free  A  [aircraft.wing.spar.caps]
-  free  AR  [aircraft.wing]
-  free  S  [aircraft.wing]
-  free  V_ne  [aircraft.design]
+  free  S  [aircraft.airframe.wing]
+  free  V_ne  [aircraft.airframe.design]
   free  W  [aircraft]
+  fixed U_gust
+  fixed rho_sl
+  cons  N ≥ 1 + 0.5⋅rho_sl⋅V_ne⋅2⋅π⋅U_gust⋅S/W
+[aircraft.airframe.wing.spar.maneuver_load]
+  free  A  [aircraft.airframe.wing.spar.caps]
+  free  AR  [aircraft.airframe.wing]
   free  W_cent  [aircraft]
   fixed f_tip
   fixed SF
-  fixed U_gust
-  fixed E  [aircraft.wing.spar.caps]
-  fixed rho_sl
-  fixed sigma  [aircraft.wing.spar.caps]
-  fixed tau  [aircraft.wing.airfoil]
+  fixed E  [aircraft.airframe.wing.spar.caps]
+  fixed N  [aircraft.airframe.wing.spar]
+  fixed sigma  [aircraft.airframe.wing.spar.caps]
+  fixed tau  [aircraft.airframe.wing.airfoil]
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
   cons  A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip
-  cons  N ≥ 1 + 0.5⋅rho_sl⋅V_ne⋅2⋅π⋅U_gust⋅S/W
-[aircraft.fuselage]
+[aircraft.airframe.wing.spar.gust_load]
+  free  A  [aircraft.airframe.wing.spar.caps]
+  free  AR  [aircraft.airframe.wing]
+  free  N  [aircraft.airframe.wing.spar.gust]
+  free  W_cent  [aircraft]
+  fixed f_tip
+  fixed SF
+  fixed E  [aircraft.airframe.wing.spar.caps]
+  fixed sigma  [aircraft.airframe.wing.spar.caps]
+  fixed tau  [aircraft.airframe.wing.airfoil]
+  cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
+  cons  A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip
+[aircraft.airframe.fuselage]
   free  f
   free  l
   free  R
   free  S
   free  W
   fixed f_fill
-  fixed f_fuselage
   fixed f_margin
   fixed rho_A
   fixed g
   fixed V  [aircraft.payload]
-  fixed V_fuselage  [aircraft.power]
-  cons  W ≥ f_margin⋅rho_A⋅g⋅S
   cons  f = l/(2⋅R)
   cons  S ≥ π²/2⋅R⋅l
-  cons  f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + V_fuselage
-[aircraft.tail]
+  cons  W ≥ f_margin⋅rho_A⋅g⋅S
+  cons  V ≤ f_fill⋅0.6667⋅π⋅l⋅R²
+[aircraft.airframe.tail]
   free  l
   free  S_h
   free  S_v
   free  W
-  free  AR  [aircraft.wing]
-  free  S  [aircraft.wing]
+  free  AR  [aircraft.airframe.wing]
+  free  S  [aircraft.airframe.wing]
   free  boom.W
   free  horizontal.W
   free  vertical.W
   fixed AR_h
   fixed AR_v
-  fixed f_tail
   fixed V_h
   fixed V_v
-  cons  W ≥ horizontal.W + vertical.W + boom.W
   cons  S_h⋅l ≥ V_h⋅S⋅(S/AR)^0.5
   cons  S_v⋅l ≥ V_v⋅S⋅(AR⋅S)^0.5
-[aircraft.tail.horizontal]
+  cons  W ≥ horizontal.W + vertical.W + boom.W
+[aircraft.airframe.tail.horizontal]
   free  W
-  free  S_h  [aircraft.tail]
+  free  S_h  [aircraft.airframe.tail]
   fixed f_margin
   fixed rho_A
   fixed rho_core
   fixed tau
-  fixed AR_h  [aircraft.tail]
+  fixed AR_h  [aircraft.airframe.tail]
   fixed g
   cons  W ≥ f_margin⋅g⋅(rho_A⋅S_h + rho_core⋅0.68⋅tau⋅(S_h/AR_h)^0.5⋅S_h)
-[aircraft.tail.vertical]
+[aircraft.airframe.tail.vertical]
   free  W
-  free  S_v  [aircraft.tail]
+  free  S_v  [aircraft.airframe.tail]
   fixed f_margin
   fixed rho_A
   fixed rho_core
   fixed tau
-  fixed AR_v  [aircraft.tail]
+  fixed AR_v  [aircraft.airframe.tail]
   fixed g
   cons  W ≥ f_margin⋅g⋅(rho_A⋅S_v + rho_core⋅0.68⋅tau⋅(S_v/AR_v)^0.5⋅S_v)
-[aircraft.tail.boom]
+[aircraft.airframe.tail.boom]
   free  r
   free  t
   free  W
-  free  l  [aircraft.tail]
+  free  l  [aircraft.airframe.tail]
   fixed E
   fixed f_taper
   fixed rho
@@ -204,41 +190,39 @@
   fixed g
   cons  t ≥ t_min
   cons  W ≥ f_taper⋅rho⋅g⋅2⋅π⋅r⋅t⋅l
-[aircraft.tail.horizontal_load]
+[aircraft.airframe.tail.horizontal_load]
   free  F
-  free  l  [aircraft.tail]
-  free  r  [aircraft.tail.boom]
-  free  S_h  [aircraft.tail]
-  free  t  [aircraft.tail.boom]
-  free  V_ne  [aircraft.design]
+  free  l  [aircraft.airframe.tail]
+  free  r  [aircraft.airframe.tail.boom]
+  free  S_h  [aircraft.airframe.tail]
+  free  t  [aircraft.airframe.tail.boom]
+  free  V_ne  [aircraft.airframe.design]
   fixed CL_max
   fixed f_safety
   fixed kappa
-  fixed E  [aircraft.tail.boom]
+  fixed E  [aircraft.airframe.tail.boom]
   fixed rho_sl
-  fixed sigma  [aircraft.tail.boom]
+  fixed sigma  [aircraft.airframe.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_h⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
   cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
-[aircraft.tail.vertical_load]
+[aircraft.airframe.tail.vertical_load]
   free  F
-  free  l  [aircraft.tail]
-  free  r  [aircraft.tail.boom]
-  free  S_v  [aircraft.tail]
-  free  t  [aircraft.tail.boom]
-  free  V_ne  [aircraft.design]
+  free  l  [aircraft.airframe.tail]
+  free  r  [aircraft.airframe.tail.boom]
+  free  S_v  [aircraft.airframe.tail]
+  free  t  [aircraft.airframe.tail.boom]
+  free  V_ne  [aircraft.airframe.design]
   fixed CL_max
   fixed f_safety
   fixed kappa
-  fixed E  [aircraft.tail.boom]
+  fixed E  [aircraft.airframe.tail.boom]
   fixed rho_sl
-  fixed sigma  [aircraft.tail.boom]
+  fixed sigma  [aircraft.airframe.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_v⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
   cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
-[loiter]
-  fixed P_payload
-[loiter.station]
+[station]
   free  rho
   free  V_wind
   fixed c_1
@@ -253,109 +237,102 @@
   cons  V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.44 + c_2⋅(rho/rho_sl)^0.991
   cons (fit_range)  rho ≥ rho_min
   cons (fit_range)  rho ≤ rho_max
-[loiter.endurance]
+[mission]
   free  E
   free  E_max  [aircraft.power.battery]
-  free  P_climb
+  free  P
   free  P_max  [aircraft.power.motor]
-  free  rho  [loiter.station]
-  free  V
-  free  V_ne  [aircraft.design]
-  fixed f_ne  [aircraft.design]
-  fixed rho_sl
-  cons  P_climb ≤ P_max
-  cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
+  free  W  [aircraft]
+  fixed climb_rate
+  fixed eta_prop
+  cons  P_max ≥ P + W⋅climb_rate/eta_prop
   cons  E ≤ E_max
-[loiter.endurance.state]
+[mission.state]
   free  V
-  free  V_wind  [loiter.station]
+  free  V_wind  [station]
   cons  V ≥ V_wind
-[loiter.endurance.flight]
+[mission.flight]
   free  P
   free  fuselage_aero.D
   free  tail_aero.D
   free  wing_aero.D
-  free  V  [loiter.endurance.state]
+  free  rho  [station]
+  free  V  [mission.state]
+  free  V_ne  [aircraft.airframe.design]
   fixed eta_prop
-  fixed L_D
+  fixed f_ne  [aircraft.airframe.design]
+  fixed rho_sl
   cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
-[loiter.endurance.flight.wing_aero]
+  cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
+[mission.flight.wing_aero]
   free  C_D
   free  C_L
   free  D
-  free  AR  [aircraft.wing]
+  free  AR  [aircraft.airframe.wing]
   free  c_d
-  free  rho  [loiter.station]
-  free  S  [aircraft.wing]
-  free  V  [loiter.endurance.state]
+  free  rho  [station]
+  free  S  [aircraft.airframe.wing]
+  free  V  [mission.state]
   free  W  [aircraft]
   fixed C_Lmax
-  fixed e  [aircraft.wing]
+  fixed e  [aircraft.airframe.wing]
   cons  W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
   cons  D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-[loiter.endurance.flight.wing_aero.section]
+[mission.flight.wing_aero.section]
   free  c_d
-  free  AR  [aircraft.wing]
-  free  C_L  [loiter.endurance.flight.wing_aero]
-  free  rho  [loiter.station]
-  free  S  [aircraft.wing]
-  free  V  [loiter.endurance.state]
+  free  AR  [aircraft.airframe.wing]
+  free  C_L  [mission.flight.wing_aero]
+  free  rho  [station]
+  free  S  [aircraft.airframe.wing]
+  free  V  [mission.state]
   fixed C_Lmax
-  fixed mu  [loiter.station]
+  fixed mu  [station]
   cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
   cons (fit_range)  C_L ≥ 0.2
   cons (fit_range)  C_L ≤ 1.3
   cons (fit_range)  rho⋅V⋅(S/AR)^0.5/mu ≤ 7e+05
-[loiter.endurance.flight.fuselage_aero]
+[mission.flight.fuselage_aero]
   free  C_f
   free  D
-  free  f  [aircraft.fuselage]
-  free  l  [aircraft.fuselage]
-  free  rho  [loiter.station]
-  free  S  [aircraft.fuselage]
-  free  V  [loiter.endurance.state]
-  fixed mu  [loiter.station]
+  free  f  [aircraft.airframe.fuselage]
+  free  l  [aircraft.airframe.fuselage]
+  free  rho  [station]
+  free  S  [aircraft.airframe.fuselage]
+  free  V  [mission.state]
+  fixed mu  [station]
   cons  C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
-[loiter.endurance.flight.tail_aero]
+[mission.flight.tail_aero]
   free  C_f
   free  C_fb
   free  D
-  free  l  [aircraft.tail]
-  free  r  [aircraft.tail.boom]
-  free  rho  [loiter.station]
-  free  S_h  [aircraft.tail]
-  free  S_v  [aircraft.tail]
-  free  V  [loiter.endurance.state]
-  fixed CDA_0
-  fixed AR_h  [aircraft.tail]
-  fixed mu  [loiter.station]
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  free  l  [aircraft.airframe.tail]
+  free  r  [aircraft.airframe.tail.boom]
+  free  rho  [station]
+  free  S_h  [aircraft.airframe.tail]
+  free  S_v  [aircraft.airframe.tail]
+  free  V  [mission.state]
+  fixed AR_h  [aircraft.airframe.tail]
+  fixed mu  [station]
   cons  C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
   cons  C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
-[loiter.endurance.climb]
-  free  P_climb
-  free  P  [loiter.endurance.flight]
-  free  W  [aircraft]
-  fixed climb_rate
-  fixed eta_prop  [loiter.endurance.flight]
-  cons  P_climb ≥ P + W⋅climb_rate/eta_prop
-[loiter.endurance.balance]
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+[mission.balance]
   free  D
   free  E
-  free  P  [loiter.endurance.flight]
+  free  flight.P  [mission.flight]
   free  S  [aircraft.power.cells]
   fixed t_day
-  fixed E_sun  [loiter.station]
+  fixed E_sun  [station]
   fixed cells.eta  [aircraft.power.cells]
   fixed motor.eta  [aircraft.power.motor]
-  fixed k  [loiter.station]
+  fixed k  [station]
   fixed loss  [aircraft.power.battery]
+  fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
-  fixed P_payload  [loiter]
-  fixed t_night  [loiter.station]
-  cons  E_sun ≥ 24⋅[h]⋅(P/motor.eta + P_avionics + P_payload)/(cells.eta⋅S) + loss⋅D
-  cons  D ≥ (P/motor.eta + P_avionics + P_payload)/(cells.eta⋅S)⋅t_night + ((P/motor.eta + P_avionics + P_payload)/(cells.eta⋅S))²/k
+  fixed t_night  [station]
+  cons  E_sun ≥ 24⋅[h]⋅(flight.P/motor.eta + P_avionics + payload.P)/(cells.eta⋅S) + loss⋅D
+  cons  D ≥ (flight.P/motor.eta + P_avionics + payload.P)/(cells.eta⋅S)⋅t_night + ((flight.P/motor.eta + P_avionics + payload.P)/(cells.eta⋅S))²/k
   cons  E ≥ cells.eta⋅S⋅D
