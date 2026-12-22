@@ -156,6 +156,7 @@ aircraft.airframe.wing.spar.gust
      N : 3.552            limit load factor
 ...constants
 U_gust : 5     [m/s] (~0) design vertical gust velocity, equivalent airspeed
+     a : 6.283       (~0) lift curve slope per radian, thin-airfoil value, an upper bound
 
 aircraft.airframe.wing.spar.gust_load
 ...constants
@@ -216,6 +217,8 @@ climb_rate_min : 100   [ft/min] (+0.3833)  slowest rate of climb allowed
            L_T : 6.5   [K/km]   (-0.03775) fall in temperature with height
           T_sl : 288.1 [K]      (+0.03775) sea-level temperature
          h_top : 4.57  [km]     (0)
+          f[:] : [ 0.2       0.4       0.6       0.8       1      ]          height at the top of each step, as a fraction of the station's
+            sens ( -0.00432  +0.00114  +0.00261  +0.00589  +0.831 )
 
 mission.climb.air[0]
 ...constants

@@ -39,7 +39,8 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
   T_sl = 288.15 [K] "sea-level temperature"
   L_T = 6.5 [K/km] "fall in temperature with height"
   computed h_top = T_sl/L_T*(1 - (station.rho/physics::rho_sl)^(1/4.256))
-  air(N) = station::TroposphereAir(rho_top = station.rho, f = linspace(1/N, 1, N))
+  f = linspace(1/N, 1, N) "height at the top of each step, as a fraction of the station's"
+  air(N) = station::TroposphereAir(rho_top = station.rho, f = f)
   # Viscosity changes little over the climb, and the climb burns little of the fuel.
   steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = station.mu, V_wind = station.V_wind, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
 
