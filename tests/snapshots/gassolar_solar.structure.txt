@@ -243,9 +243,9 @@
   free  P
   free  P_max  [aircraft.power.motor]
   free  W  [aircraft]
-  fixed climb_rate
+  fixed climb_rate_min
   fixed eta_prop
-  cons  P_max ≥ P + W⋅climb_rate/eta_prop
+  cons  P_max ≥ P + W⋅climb_rate_min/eta_prop
   cons  E ≤ E_max
 [mission.state]
   free  V

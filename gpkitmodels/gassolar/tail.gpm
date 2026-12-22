@@ -6,7 +6,6 @@ import "physics.gpm"
 
 model Tail "What keeps the aircraft stable and trimmed."
   uses wing "the wing it stabilizes"
-  uses W_ac [lbf] "aircraft weight"
   uses design "the condition the structure is sized for"
   W [lbf] "weight"
   param Aero = FixedTailDragArea
@@ -17,7 +16,7 @@ model LumpedTail extends Tail "The tail and its boom, with a weight that is a fr
   # About the boom tail's share of aircraft weight, for gas and solar alike.
   f_tail = 0.03 "tail and boom, as a fraction of aircraft weight"
 
-  weight: W >= f_tail*W_ac
+  weight: W >= f_tail*design.W
 
 
 model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube boom, sized by tail volume coefficients."

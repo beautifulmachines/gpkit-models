@@ -47,6 +47,11 @@
   cons  W_bare ≥ 12.78⋅[lbf]⋅(P_max/(10⋅[hp]))^0.772
   cons (fit_range)  P_max ≤ 337⋅[hp]
 [aircraft.airframe]
+[aircraft.airframe.design]
+  free  V_ne
+  fixed f_ne
+  fixed V_max
+  cons  V_ne ≤ V_max
 [aircraft.airframe.fuselage]
   free  f
   free  l
@@ -64,11 +69,6 @@
   cons  S ≥ π²/2⋅R⋅l
   cons  W ≥ f_margin⋅rho_A⋅g⋅S
   cons  f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + W_max/(rho_fuel⋅g)
-[aircraft.airframe.design]
-  free  V_ne
-  fixed f_ne
-  fixed V_max
-  cons  V_ne ≤ V_max
 [aircraft.airframe.wing]
   free  AR
   free  S
@@ -261,7 +261,7 @@
   free  legs[2].breguet.W_fuel
   free  legs[3].breguet.W_fuel
   free  legs[4].breguet.W_fuel
-  fixed climb_rate
+  fixed climb_rate_loiter
   fixed t
   fixed g
   fixed m  [aircraft.payload]
@@ -813,12 +813,12 @@
   free  P_engine
   free  flight.P
   free  W[:]  [mission]
-  fixed climb_rate  [mission]
+  fixed climb_rate_loiter  [mission]
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
-  cons  P_engine ≥ flight.P + (W[0]⋅W[1])^0.5⋅climb_rate/eta_prop + (P_avionics + payload.P)/eta_gen
+  cons  P_engine ≥ flight.P + (W[0]⋅W[1])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + payload.P)/eta_gen
 [mission.legs[0].burn]
   free  BSFC
   free  P_engine  [mission.legs[0]]
@@ -918,12 +918,12 @@
   free  P_engine
   free  flight.P
   free  W[:]  [mission]
-  fixed climb_rate  [mission]
+  fixed climb_rate_loiter  [mission]
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
-  cons  P_engine ≥ flight.P + (W[1]⋅W[2])^0.5⋅climb_rate/eta_prop + (P_avionics + payload.P)/eta_gen
+  cons  P_engine ≥ flight.P + (W[1]⋅W[2])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + payload.P)/eta_gen
 [mission.legs[1].burn]
   free  BSFC
   free  P_engine  [mission.legs[1]]
@@ -1023,12 +1023,12 @@
   free  P_engine
   free  flight.P
   free  W[:]  [mission]
-  fixed climb_rate  [mission]
+  fixed climb_rate_loiter  [mission]
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
-  cons  P_engine ≥ flight.P + (W[2]⋅W[3])^0.5⋅climb_rate/eta_prop + (P_avionics + payload.P)/eta_gen
+  cons  P_engine ≥ flight.P + (W[2]⋅W[3])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + payload.P)/eta_gen
 [mission.legs[2].burn]
   free  BSFC
   free  P_engine  [mission.legs[2]]
@@ -1128,12 +1128,12 @@
   free  P_engine
   free  flight.P
   free  W[:]  [mission]
-  fixed climb_rate  [mission]
+  fixed climb_rate_loiter  [mission]
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
-  cons  P_engine ≥ flight.P + (W[3]⋅W[4])^0.5⋅climb_rate/eta_prop + (P_avionics + payload.P)/eta_gen
+  cons  P_engine ≥ flight.P + (W[3]⋅W[4])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + payload.P)/eta_gen
 [mission.legs[3].burn]
   free  BSFC
   free  P_engine  [mission.legs[3]]
@@ -1233,12 +1233,12 @@
   free  P_engine
   free  flight.P
   free  W[:]  [mission]
-  fixed climb_rate  [mission]
+  fixed climb_rate_loiter  [mission]
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
-  cons  P_engine ≥ flight.P + (W[4]⋅W[5])^0.5⋅climb_rate/eta_prop + (P_avionics + payload.P)/eta_gen
+  cons  P_engine ≥ flight.P + (W[4]⋅W[5])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + payload.P)/eta_gen
 [mission.legs[4].burn]
   free  BSFC
   free  P_engine  [mission.legs[4]]

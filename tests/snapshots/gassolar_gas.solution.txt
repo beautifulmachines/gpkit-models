@@ -202,10 +202,10 @@ P_avionics : 40    [W]   (+0.1553)  avionics electrical draw, on the whole fligh
 W_avionics : 4     [lbf] (+0.09755) avionics weight
 
 mission
-      W[:] : [ 222   192   165   140   117   94.8 ] [lbf] weight at the start of each leg, and at the end
+             W[:] : [ 222   192   165   140   117   94.8 ] [lbf] weight at the start of each leg, and at the end
 ...constants
-         t : 7 [d]      (+3.209) required endurance
-climb_rate : 0 [ft/min] (0)      rate of climb while loitering
+                t : 7 [d]      (+3.209) required endurance
+climb_rate_loiter : 0 [ft/min] (0)      rate of climb while loitering
 
 mission.climb
           W[:] : [ 225    225    224    224    223    222   ] [lbf]    weight at the start of each step, and at the top
@@ -665,16 +665,16 @@ Most Sensitive Constraints
 +0.5718  : (W[0]⋅W[1])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.5562  : W_cent ≥ m⋅g + W + W + W + W + W + W_fuel
 +0.5537  : V ≥ V_wind
-+0.5324  : P_engine ≥ P + (W[0]⋅W[1])^0.5⋅climb_rate/eta_prop + (P_avionics + P)/eta_gen
++0.5324  : P_engine ≥ P + (W[0]⋅W[1])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
 +0.4824  : P ≥ (D + D + D)⋅V/eta_prop
-+0.4762  : P_engine ≥ P + (W[1]⋅W[2])^0.5⋅climb_rate/eta_prop + (P_avionics + P)/eta_gen
++0.4762  : P_engine ≥ P + (W[1]⋅W[2])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
 +0.4576  : f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + W_max/(rho_fuel⋅g)
 +0.4459  : V ≥ V_wind
-+0.4423  : P_engine ≥ P + (W[2]⋅W[3])^0.5⋅climb_rate/eta_prop + (P_avionics + P)/eta_gen
++0.4423  : P_engine ≥ P + (W[2]⋅W[3])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
 +0.4261  : (W[1]⋅W[2])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.4244  : P ≥ (D + D + D)⋅V/eta_prop
-+0.4219  : P_engine ≥ P + (W[3]⋅W[4])^0.5⋅climb_rate/eta_prop + (P_avionics + P)/eta_gen
-+0.4098  : P_engine ≥ P + (W[4]⋅W[5])^0.5⋅climb_rate/eta_prop + (P_avionics + P)/eta_gen
++0.4219  : P_engine ≥ P + (W[3]⋅W[4])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
++0.4098  : P_engine ≥ P + (W[4]⋅W[5])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
 +0.3876  : P ≥ (D + D + D)⋅V/eta_prop
 [ ~0        ~0        ~0        ~0        +0.383   ] : climb_rate[:] ≥ climb_rate_min
 +0.3752  : A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip

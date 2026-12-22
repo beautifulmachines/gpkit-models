@@ -5,7 +5,7 @@ import "physics.gpm"
 
 
 model Fuselage "What holds the payload and whatever else sits at the center."
-  uses W_ac [lbf] "aircraft weight"
+  uses design "the condition the structure is sized for"
   uses V_held [ft^3] "volume of what it holds"
   W [lbf] "weight"
   param Aero = FixedFuselageDragArea
@@ -15,7 +15,7 @@ model LumpedFuselage extends Fuselage "A fuselage whose weight is a fraction of 
   override param Aero = FixedFuselageDragArea
   f_fuselage = 0.03 "fuselage, as a fraction of aircraft weight"
 
-  weight: W >= f_fuselage*W_ac
+  weight: W >= f_fuselage*design.W
 
 
 model SpheroidFuselage extends Fuselage "A streamlined shell, a prolate spheroid, holding what the aircraft carries at its center."

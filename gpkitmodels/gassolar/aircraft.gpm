@@ -34,7 +34,7 @@ model SolarAircraft extends Aircraft "A solar-electric aircraft, with its batter
   payload = Payload()
   systems = Systems(W_ac = W)
   power = SolarPower()
-  airframe = ShapedAirframe(W_ac = W, W_cent = W_cent, V_held = payload.V)
+  airframe = Airframe(W_ac = W, W_cent = W_cent, V_held = payload.V)
   # A large, thick wing filled with foam would be heavy enough to grow on itself.
   airframe.wing.Interior = HollowInterior
 

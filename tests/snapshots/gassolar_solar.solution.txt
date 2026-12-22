@@ -212,7 +212,7 @@ P_avionics : 40   [W]   (+0.139)  avionics electrical draw, on the whole flight
 
 mission
 ...constants
-climb_rate : 100 [ft/min] (+0.01036) required rate of climb
+climb_rate_min : 100 [ft/min] (+0.01036) slowest rate of climb allowed
 
 mission.balance
     D : 4700  [h⋅W/m²]     the day's shortfall per cell area, which the battery delivers
@@ -299,7 +299,7 @@ Most Sensitive Constraints
 +0.02677 : f = l/(2⋅R)
 +0.02555 : C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 +0.02555 : D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
-+0.02543 : P_max ≥ P + W⋅climb_rate/eta_prop
++0.02543 : P_max ≥ P + W⋅climb_rate_min/eta_prop
 +0.02543 : W ≥ P_max⋅g/p_spec
 +0.01875 : W ≥ f_margin⋅g⋅(rho_A⋅S_h + rho_core⋅0.68⋅tau⋅(S_h/AR_h)^0.5⋅S_h)
 +0.01672 : t ≥ t_min

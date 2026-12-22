@@ -15,11 +15,11 @@ model Mission "How an aircraft reaches a station and holds it."
 model GasMission extends Mission "Climbing from sea level to the station, then loitering on fuel for the required time, in legs."
   param N = 5
   t = 7 [day] "required endurance"
-  climb_rate = 0 [ft/min] "rate of climb while loitering"
+  climb_rate_loiter = 0 [ft/min] "rate of climb while loitering"
   W(N + 1) [lbf] "weight at the start of each leg, and at the end"
   # The payload is off in the climb; the avionics are on.
   climb = GasClimb(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics)
-  legs(N) = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, V_wind = station.V_wind, P_elec = aircraft.systems.P_avionics + aircraft.payload.P, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t/N)
+  legs(N) = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, V_wind = station.V_wind, P_elec = aircraft.systems.P_avionics + aircraft.payload.P, climb_rate = climb_rate_loiter, W = W[:-1], W_end = W[1:], t = t/N)
 
   takeoff: climb.W[0] <= aircraft.W
   top: W[0] <= climb.W[-1]
@@ -71,7 +71,7 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
 
 
 model SolarMission extends Mission "Climbing to the station, then holding it day after day: the cells power the aircraft and charge the battery for the night."
-  climb_rate = 100 [ft/min] "required rate of climb"
+  climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   P_elec = aircraft.systems.P_avionics + aircraft.payload.P
   state = FlightState(rho = station.rho, mu = station.mu, V_wind = station.V_wind)
   # Its weight never changes.
@@ -79,5 +79,5 @@ model SolarMission extends Mission "Climbing to the station, then holding it day
   balance = aircraft.power.Balance(power = aircraft.power, P = flight.P, P_elec = P_elec, station = station)
 
   # The motor gives the same power at any height, so the climb is hardest at the station.
-  climbs: aircraft.power.motor.P_max >= flight.P + aircraft.W*climb_rate/flight.eta_prop
+  climbs: aircraft.power.motor.P_max >= flight.P + aircraft.W*climb_rate_min/flight.eta_prop
   night_fits: balance.E <= aircraft.power.battery.E_max

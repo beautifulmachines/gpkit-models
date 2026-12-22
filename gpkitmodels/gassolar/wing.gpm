@@ -5,7 +5,6 @@ import "physics.gpm"
 
 
 model Wing "What lifts the aircraft."
-  uses W_ac [lbf] "aircraft weight"
   uses design "the condition the structure is sized for"
   W [lbf] "wing weight"
   param Aero = FixedLD
@@ -16,7 +15,7 @@ model LumpedWing extends Wing "A wing whose weight is a fraction of the aircraft
   # About gassolar's gas wing; optimistic for solar, whose wing is large to carry its cells.
   f_wing = 0.1 "wing, as a fraction of aircraft weight"
 
-  weight: W >= f_wing*W_ac
+  weight: W >= f_wing*design.W
 
 
 model RectangularWing extends Wing "A rectangular wing: its planform, an airfoil, a skin, what fills it, and a spar."

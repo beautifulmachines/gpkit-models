@@ -15,11 +15,7 @@ model Airframe "A wing, a fuselage and a tail. Every part's simplest choice is a
   param Tail = BoomTail
   # The structure is sized at takeoff, with the fuel aboard.
   design = DesignCondition(W = W_ac, W_cent = W_cent)
-  wing = Wing(W_ac = W_ac, design = design)
-  fuselage = Fuselage(W_ac = W_ac, V_held = V_held)
-  tail = Tail(wing = wing, W_ac = W_ac, design = design)
+  wing = Wing(design = design)
+  fuselage = Fuselage(design = design, V_held = V_held)
+  tail = Tail(wing = wing, design = design)
   W_body = fuselage.W + tail.W
-
-
-model ShapedAirframe extends Airframe "An airframe whose wing has a shape, so things can be fitted in it and on it."
-  override param Wing = RectangularWing
