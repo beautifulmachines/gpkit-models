@@ -8,11 +8,11 @@ model Tail "What keeps the aircraft stable and trimmed."
   uses wing "the wing it stabilizes"
   uses design "the condition the structure is sized for"
   W [lbf] "weight"
-  param Aero = FixedTailDragArea
+  param Aero = aero::FixedTailDragArea
 
 
 model LumpedTail extends Tail "The tail and its boom, with a weight that is a fraction of the aircraft's and a fixed drag area."
-  override param Aero = FixedTailDragArea
+  override param Aero = aero::FixedTailDragArea
   # About the boom tail's share of aircraft weight, for gas and solar alike.
   f_tail = 0.03 "tail and boom, as a fraction of aircraft weight"
 
@@ -20,7 +20,7 @@ model LumpedTail extends Tail "The tail and its boom, with a weight that is a fr
 
 
 model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube boom, sized by tail volume coefficients."
-  override param Aero = BoomTailAero
+  override param Aero = aero::BoomTailAero
   l [ft] "boom length, the tail's moment arm"
   S_h [ft^2] "horizontal tail area"
   S_v [ft^2] "vertical tail area"
@@ -56,7 +56,7 @@ model TailSurface "A tail surface: a foam core under a carbon skin."
   c = (S/AR)^0.5
 
   # A 4-digit airfoil's section area is about 0.68*tau*c^2, filled with foam along the span.
-  weight: W >= f_margin*g*(rho_A*S + rho_core*0.68*tau*c*S)
+  weight: W >= f_margin*physics::g*(rho_A*S + rho_core*0.68*tau*c*S)
 
 
 model TailBoom "A thin-walled carbon tube from the wing to the tail."
@@ -73,7 +73,7 @@ model TailBoom "A thin-walled carbon tube from the wing to the tail."
   f_taper = 0.6 "mass over a uniform tube's"
 
   min_gauge: t >= t_min
-  weight: W >= f_taper*rho*g*2*pi*r*t*l
+  weight: W >= f_taper*rho*physics::g*2*pi*r*t*l
 
 
 model BoomLoad "A tail surface at its greatest lift at the never-exceed speed, bending the boom at its root."
@@ -85,7 +85,7 @@ model BoomLoad "A tail surface at its greatest lift at the never-exceed speed, b
   f_safety = 1.5 "factor of safety"
   kappa = 0.1 "greatest tip deflection, over length"
 
-  load: F >= f_safety*0.5*rho_sl*design.V_ne^2*S*CL_max
+  load: F >= f_safety*0.5*physics::rho_sl*design.V_ne^2*S*CL_max
   # A thin tube's section modulus is pi*r^2*t, and its second moment of area pi*r^3*t.
   strength: F*boom.l <= boom.sigma*pi*boom.r^2*boom.t
   stiffness: F*boom.l^2 <= kappa*3*boom.E*pi*boom.r^3*boom.t

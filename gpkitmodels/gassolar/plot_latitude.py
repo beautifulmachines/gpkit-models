@@ -19,7 +19,7 @@ BANDS = {"Gas": "troposphere", "Solar": "stratosphere"}
 # Each level's model, by architecture, and its line style.
 LEVELS = {
     "Point mass": ({"Gas": "GasPointMass"}, ":"),
-    "Full detail": ({"Gas": "Gas", "Solar": "Solar"}, "-"),
+    "Full detail": ({"Gas": "design::Gas", "Solar": "design::Solar"}, "-"),
 }
 YMAX = 250
 latitudes = np.arange(0, 41, 2)

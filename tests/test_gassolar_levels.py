@@ -20,10 +20,10 @@ def weight(file, model, settings=None):
     [
         ("GasPointMass", 252.084),
         ("GasAirframe", 190.107),
-        ("Gas", 225.061),
+        ("design::Gas", 225.061),
         ("SolarAirframe", 85.159),
-        ("Solar", 93.597),
-        ("Solar25", 210.803),
+        ("design::Solar", 93.597),
+        ("design::Solar25", 210.803),
     ],
 )
 def test_level(model, expected):
@@ -32,17 +32,20 @@ def test_level(model, expected):
 
 def test_solar_is_a_choice_of_aircraft():
     "Gas and solar are two choices on one problem, Design."
-    settings = {"Aircraft": "SolarAircraft", "Station": "StratosphereStation"}
+    settings = {
+        "Aircraft": "aircraft::SolarAircraft",
+        "Station": "station::StratosphereStation",
+    }
     assert weight("design.gpm", "Design", settings) == pytest.approx(93.597, rel=1e-4)
 
 
-@pytest.mark.parametrize("model", ["Gas", "Solar"])
+@pytest.mark.parametrize("model", ["design::Gas", "design::Solar"])
 @pytest.mark.parametrize(
     "wing, fuselage, tail",
     product(
-        ["LumpedWing", "RectangularWing"],
-        ["LumpedFuselage", "SpheroidFuselage"],
-        ["LumpedTail", "BoomTail"],
+        ["wing::LumpedWing", "wing::RectangularWing"],
+        ["fuselage::LumpedFuselage", "fuselage::SpheroidFuselage"],
+        ["tail::LumpedTail", "tail::BoomTail"],
     ),
 )
 def test_part_choices(model, wing, fuselage, tail):
@@ -52,7 +55,9 @@ def test_part_choices(model, wing, fuselage, tail):
         "aircraft.airframe.Fuselage": fuselage,
         "aircraft.airframe.Tail": tail,
     }
-    if wing == "LumpedWing" and (model == "Solar" or tail == "BoomTail"):
+    if wing == "wing::LumpedWing" and (
+        model == "design::Solar" or tail == "tail::BoomTail"
+    ):
         with pytest.raises(GPMError, match=r"airframe\.wing has no (V_inside|S) "):
             load(GASSOLAR / "levels.gpm", model, settings=settings)
     else:

@@ -10,7 +10,7 @@ model FlightState "Flying in air of a density, at an airspeed of its own that ho
   uses mu [kg/(m*s)] "dynamic viscosity of air"
   uses V_wind [knot] "wind speed"
   V [knot] "airspeed"
-  V_E = V*(rho/rho_sl)^0.5
+  V_E = V*(rho/physics::rho_sl)^0.5
 
   holds: V >= V_wind
 

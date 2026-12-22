@@ -24,7 +24,7 @@ AIR = {
 LEVELS = {
     "Point mass": ({"Gas": "GasPointMass"}, ":"),
     "Airframe": ({"Gas": "GasAirframe", "Solar": "SolarAirframe"}, "--"),
-    "Full detail": ({"Gas": "Gas", "Solar": "Solar"}, "-"),
+    "Full detail": ({"Gas": "design::Gas", "Solar": "design::Solar"}, "-"),
 }
 YMAX = 130
 winds = np.linspace(8, 52, 45)
@@ -35,7 +35,7 @@ for label, (models, style) in LEVELS.items():
         weights = []
         for vw in winds:
             settings = {
-                "Station": "Station",
+                "Station": "station::Station",
                 "station.V_wind": f"{vw} [knot]",
                 **AIR[name],
             }

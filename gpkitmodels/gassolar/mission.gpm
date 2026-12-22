@@ -38,8 +38,8 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   T_sl = 288.15 [K] "sea-level temperature"
   L_T = 6.5 [K/km] "fall in temperature with height"
-  computed h_top = T_sl/L_T*(1 - (station.rho/rho_sl)^(1/4.256))
-  air(N) = TroposphereAir(rho_top = station.rho, f = linspace(1/N, 1, N))
+  computed h_top = T_sl/L_T*(1 - (station.rho/physics::rho_sl)^(1/4.256))
+  air(N) = station::TroposphereAir(rho_top = station.rho, f = linspace(1/N, 1, N))
   # Viscosity changes little over the climb, and the climb burns little of the fuel.
   steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = station.mu, V_wind = station.V_wind, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
 
@@ -59,11 +59,11 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
   uses t [day] "time flown"
   P_engine [hp] "engine shaft power"
   W_mean = (W*W_end)^0.5
-  state = FlightState(rho = rho, mu = mu, V_wind = V_wind)
-  flight = LevelFlight(airframe = aircraft.airframe, state = state, W = W_mean)
+  state = flight::FlightState(rho = rho, mu = mu, V_wind = V_wind)
+  flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = W_mean)
   burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = P_engine, rho = rho)
   # The tank holds the premix, so the mix burns at the fuel's rate over its share.
-  breguet = Breguet(W = W, W_end = W_end, P = P_engine, BSFC = burn.BSFC/aircraft.power.engine.f_fuel, t = t)
+  breguet = energy::Breguet(W = W, W_end = W_end, P = P_engine, BSFC = burn.BSFC/aircraft.power.engine.f_fuel, t = t)
 
   # The engine turns the propeller, which also lifts the aircraft as it climbs, and the
   # generator. Lift equals weight, as in level flight: the climb angle is small.
@@ -73,9 +73,9 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
 model SolarMission extends Mission "Climbing to the station, then holding it day after day: the cells power the aircraft and charge the battery for the night."
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   P_elec = aircraft.systems.P_avionics + aircraft.payload.P
-  state = FlightState(rho = station.rho, mu = station.mu, V_wind = station.V_wind)
+  state = flight::FlightState(rho = station.rho, mu = station.mu, V_wind = station.V_wind)
   # Its weight never changes.
-  flight = LevelFlight(airframe = aircraft.airframe, state = state, W = aircraft.W)
+  flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = aircraft.W)
   balance = aircraft.power.Balance(power = aircraft.power, P = flight.P, P_elec = P_elec, station = station)
 
   # The motor gives the same power at any height, so the climb is hardest at the station.

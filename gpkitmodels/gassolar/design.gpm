@@ -6,24 +6,24 @@ import "station.gpm"
 
 model Design "The lightest aircraft that holds a station."
   minimize aircraft.W
-  param Aircraft = GasAircraft
-  param Station = Station
+  param Aircraft = aircraft::GasAircraft
+  param Station = station::Station
   aircraft = Aircraft()
   station = Station()
   mission = aircraft.Mission(aircraft = aircraft, station = station)
 
 
 model Gas extends Design "A gas-powered aircraft that loiters for a required time at 15,000 ft, with its fuel in the fuselage."
-  override param Aircraft = GasAircraft
-  override param Station = TroposphereStation
+  override param Aircraft = aircraft::GasAircraft
+  override param Station = station::TroposphereStation
   # Low enough for the payload to see the ground.
   station.rho = 0.771 [kg/m^3]
 
 
 model Solar extends Design "A solar-electric aircraft that stores a day's surplus to fly through the night, flying above the jet stream at the height that suits it best."
-  override param Aircraft = SolarAircraft
-  override param Station = StratosphereStation
+  override param Aircraft = aircraft::SolarAircraft
+  override param Station = station::StratosphereStation
 
 
 model Solar25 extends Solar "The solar aircraft at 25 deg N."
-  override param Station = StratosphereStation25N
+  override param Station = station::StratosphereStation25N

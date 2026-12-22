@@ -11,16 +11,16 @@ import "wing.gpm"
 
 model Aircraft "What flies the mission."
   W [lbf] "takeoff weight"
-  param Mission = GasMission
+  param Mission = mission::GasMission
 
 
 model GasAircraft extends Aircraft "A gas-powered aircraft, with its engine and fuel at the wing's center."
-  override param Mission = GasMission
+  override param Mission = mission::GasMission
   W_cent [lbf] "weight carried at the wing's center"
-  payload = Payload()
-  systems = Systems(W_ac = W)
-  power = GasPower()
-  airframe = Airframe(W_ac = W, W_cent = W_cent, V_held = payload.V + power.tank.V)
+  payload = payload::Payload()
+  systems = systems::Systems(W_ac = W)
+  power = power::GasPower()
+  airframe = airframe::Airframe(W_ac = W, W_cent = W_cent, V_held = payload.V + power.tank.V)
   W_zf = payload.W + systems.W + airframe.W_body + power.W + airframe.wing.W
 
   weights:
@@ -29,14 +29,14 @@ model GasAircraft extends Aircraft "A gas-powered aircraft, with its engine and 
 
 
 model SolarAircraft extends Aircraft "A solar-electric aircraft, with its battery inside the wing and cells on it."
-  override param Mission = SolarMission
+  override param Mission = mission::SolarMission
   W_cent [lbf] "weight carried at the wing's center"
-  payload = Payload()
-  systems = Systems(W_ac = W)
-  power = SolarPower()
-  airframe = Airframe(W_ac = W, W_cent = W_cent, V_held = payload.V)
+  payload = payload::Payload()
+  systems = systems::Systems(W_ac = W)
+  power = power::SolarPower()
+  airframe = airframe::Airframe(W_ac = W, W_cent = W_cent, V_held = payload.V)
   # A large, thick wing filled with foam would be heavy enough to grow on itself.
-  airframe.wing.Interior = HollowInterior
+  airframe.wing.Interior = wing::HollowInterior
 
   weights:
     W >= W_cent + airframe.wing.W + power.W_span
