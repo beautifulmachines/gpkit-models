@@ -275,7 +275,6 @@
   free  t[:]
   free  W[:]
   fixed climb_rate_min
-  fixed f[:]
   fixed h_top
   fixed L_T
   fixed T_sl
