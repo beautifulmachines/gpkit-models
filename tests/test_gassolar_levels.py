@@ -58,7 +58,7 @@ def test_part_choices(model, wing, fuselage, tail):
     if wing == "wing::LumpedWing" and (
         model == "design::Solar" or tail == "tail::BoomTail"
     ):
-        with pytest.raises(GPMError, match=r"airframe\.wing has no (V_inside|S) "):
+        with pytest.raises(GPMError, match=r"airframe\.wing has no (Interior|S) "):
             load(GASSOLAR / "levels.gpm", model, settings=settings)
     else:
         assert weight("levels.gpm", model, settings) > 0

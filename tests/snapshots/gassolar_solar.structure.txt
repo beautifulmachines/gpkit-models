@@ -35,6 +35,13 @@
   fixed W_avionics
   cons  W ≥ W_avionics + f_sys⋅aircraft.W
 [aircraft.power]
+[aircraft.power.motor]
+  free  P_max
+  free  W
+  fixed eta
+  fixed p_spec
+  fixed g
+  cons  W ≥ P_max⋅g/p_spec
 [aircraft.power.cells]
   free  S
   fixed eta
@@ -44,13 +51,6 @@
   fixed h
   fixed loss
   fixed rho
-[aircraft.power.motor]
-  free  P_max
-  free  W
-  fixed eta
-  fixed p_spec
-  fixed g
-  cons  W ≥ P_max⋅g/p_spec
 [aircraft.airframe]
 [aircraft.airframe.design]
   free  V_ne
