@@ -13,7 +13,7 @@ authors = [
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
 dependencies = [
-    "gpkit-core>=0.16.2",
+    "gpkit-core>=0.16.3",
     "pandas>=2.0.0",
 ]
 
