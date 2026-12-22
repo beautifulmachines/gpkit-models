@@ -1,46 +1,46 @@
 
-           ┃┓            ┓           ┓            ┓               ┓
-           ┃┃            ┃           ┃            ┃               ┃
-           ┃┃            ┃           ┃            ┃               ┃
-           ┃┃            ┃           ┃            ┃               ┣╸P╶⎨
-           ┃┃            ┃           ┣╸E_max      ┣╸balance.D     ┃ (0.515hp)
-           ┃┃            ┣╸W_span    ┃ (6,764h⋅W) ┃ (4,700h⋅W/m²) ┃
-           ┃┃            ┃ (46.5lbf) ┃            ┃               ┛
-           ┃┃            ┃           ┃            ┃               ┣╸1/cells.S
-           ┃┃            ┃           ┛            ┛               ┛ (0.153/m²)
-      Cost╺┫┃            ┛           ┣╸cells.S
- (93.6lbf) ┃┣╸aircraft.W ┓
-           ┃┃ (93.6lbf)  ┃
-           ┃┃            ┣╸aircraft.W_cent╶⎨
+           ┃┓            ┓            ┓               ┓           ┓
+           ┃┃            ┃            ┃               ┃           ┃
+           ┃┃            ┃            ┃               ┃           ┃
+           ┃┃            ┃            ┃               ┣╸flight.P  ┣╸wing_aero.D╶⎨
+           ┃┃            ┣╸E_max      ┣╸balance.D     ┃ (0.515hp) ┃ (2.52lbf)
+           ┃┃            ┃ (6,764h⋅W) ┃ (4,700h⋅W/m²) ┃           ┛
+           ┃┃            ┃            ┃               ┛           ┣╸state.V
+           ┃┃            ┃            ┃               ┣╸1/cells.S
+           ┃┃            ┛            ┛               ┛ (0.153/m²)
+      Cost╺┫┃            ┓
+ (93.6lbf) ┃┣╸aircraft.W ┃
+           ┃┃ (93.6lbf)  ┣╸W_cent╶⎨
            ┃┃            ┃ (24.9lbf)
            ┃┃            ┛
            ┃┃            ┓           ┓           ┓
            ┃┃            ┃           ┃           ┃
            ┃┃            ┣╸wing.W    ┣╸skin.W    ┣╸cells.S
-           ┃┃            ┃ (22.2lbf) ┛ (14.1lbf) ┛
-           ┃┛            ┛           ┣╸spar.W╶⎨
+           ┃┃            ┃ (22.2lbf) ┛ (14.1lbf) ┛ (6.54m²)
+           ┃┃            ┛           ┣╸spar.W╶⎨
+           ┃┛            ┣╸cells.S
 
 
 
        ┃┓
-       ┃┣╸aircraft.W ≥ aircraft.W_cent + wing.W + W_span
+       ┃┣╸aircraft.W ≥ W_cent + wing.W + cells.rho_A⋅g⋅cells.S + E_max⋅g/h
        ┃┛
        ┃┣╸aircraft.W ≤ 0.5⋅station.rho⋅state.V²⋅C_L⋅wing.S
        ┃┛
-       ┃┣╸P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅state.V/eta_prop
-       ┃┣╸W_span ≥ cells.rho_A⋅g⋅cells.S + E_max⋅g/h
+       ┃┣╸flight.P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅state.V/e…
+       ┃┛
        ┃┣╸C_D ≥ c_d + C_L²/(π⋅e⋅AR)
-       ┃┣╸balance.D ≥ (P/motor.eta + P_avionics + P_payload)/(cells.eta⋅cell…
+       ┃┣╸balance.D ≥ (flight.P/motor.eta + P_avionics + payload.P)/(cells.e…
  Model╺┫┣╸balance.E ≤ E_max
        ┃┣╸balance.E ≥ cells.eta⋅cells.S⋅balance.D
        ┃┣╸wing_aero.D ≥ 0.5⋅station.rho⋅state.V²⋅C_D⋅wing.S
-       ┃┣╸aircraft.W_cent ≥ m⋅g + fuselage.W + tail.W + systems.W + power.W_…
+       ┃┣╸W_cent ≥ m⋅g + systems.W + fuselage.W + tail.W + motor.W
        ┃┣╸V_wind/(10⋅[m/s]) ≥ c_1⋅(station.rho/rho_sl)^-1.44 + c_2⋅(station.…
        ┃┣╸state.V ≥ V_wind
        ┃┣╸wing.W ≥ wing.f_margin⋅(skin.W + interior.W + spar.W)
+       ┃┣╸skin.W ≥ skin.rho_A⋅g⋅wing.S
        ┃┓
-       ┃┃
-       ┃┣╸[31 terms]
+       ┃┣╸[28 terms]
        ┃┛
 
 
@@ -58,34 +58,130 @@ aircraft
      W : 93.6 [lbf]  takeoff weight
 W_cent : 24.9 [lbf]  weight carried at the wing's center
 
-aircraft.design
-V_ne : 23.62 [kn]            never-exceed speed, equivalent airspeed
+aircraft.airframe.design
+ V_ne : 23.62 [kn]            never-exceed speed, equivalent airspeed
 ...constants
-f_ne : 1.25       (+0.07936) never-exceed speed over the fastest speed flown
+ f_ne : 1.25       (+0.07936) never-exceed speed over the fastest speed flown
+V_max : 200   [kn] (~0)       fastest the drag and gust relations hold, neglecting compressibility
 
-aircraft.fuselage
-         R : 0.09467 [m]                radius
-         S : 0.4229  [m²]               wetted area
-         W : 1.828   [lbf]              weight
-         f : 4.781                      fineness ratio, length over diameter
-         l : 0.9051  [m]                length
+aircraft.airframe.fuselage
+       R : 0.09467 [m]                radius
+       S : 0.4229  [m²]               wetted area
+       W : 1.828   [lbf]              weight
+       f : 4.781                      fineness ratio, length over diameter
+       l : 0.9051  [m]                length
 ...constants
-  f_margin : 2               (+0.06498) weight margin on the shell, for bulkheads, mounts and hatches
-     rho_A : 0.98    [kg/m²] (+0.06498) shell mass per wetted area
-    f_fill : 0.5             (-0.05865) fraction of the inside that contents can fill: boxes and a tank in a tapering shell
-f_fuselage : 0.03            (0)        fuselage, as a fraction of aircraft weight
+f_margin : 2               (+0.06498) weight margin on the shell, for bulkheads, mounts and hatches
+   rho_A : 0.98    [kg/m²] (+0.06498) shell mass per wetted area
+  f_fill : 0.5             (-0.05865) fraction of the inside that contents can fill: boxes and a tank in a tapering shell
+
+aircraft.airframe.tail
+ S_h : 1.909 [ft²]             horizontal tail area
+ S_v : 4.872 [ft²]             vertical tail area
+   W : 3.672 [lbf]             weight
+   l : 25.99 [ft]              boom length, the tail's moment arm
+...constants
+ V_v : 0.04        (+0.1528)   vertical tail volume coefficient
+ V_h : 0.45        (+0.03304)  horizontal tail volume coefficient
+AR_v : 4           (-0.008573) vertical tail aspect ratio
+AR_h : 5           (+0.004963) horizontal tail aspect ratio
+
+aircraft.airframe.tail.boom
+      W : 1.586   [lbf]              weight
+      r : 1.975   [in]               radius
+      t : 0.01181 [in]               wall thickness
+...constants
+f_taper : 0.6             (+0.05639) mass over a uniform tube's
+    rho : 1.6     [g/cm³] (+0.05639) density, carbon fabric
+      E : 150     [GPa]   (-0.03968) modulus, carbon fabric
+  t_min : 0.3     [mm]    (+0.01672) minimum wall thickness
+  sigma : 400     [MPa]   (~0)       allowable stress, carbon fabric
+
+aircraft.airframe.tail.horizontal
+       W : 0.5273 [lbf]              weight
+...constants
+f_margin : 1.1            (+0.01875) weight margin
+   rho_A : 0.98   [kg/m²] (+0.01499) skin mass per surface area
+rho_core : 0.024  [g/cm³] (+0.00376) foam core density
+     tau : 0.08           (+0.00376) thickness-to-chord ratio
+
+aircraft.airframe.tail.horizontal_load
+       F : 11.31 [lbf]      design tail load
+...constants
+  CL_max : 1.39        (~0) tail surface's greatest lift coefficient
+f_safety : 1.5         (~0) factor of safety
+   kappa : 0.1         (~0) greatest tip deflection, over length
+
+aircraft.airframe.tail.vertical
+       W : 1.558 [lbf]              weight
+...constants
+f_margin : 1.1           (+0.0554)  weight margin
+   rho_A : 0.98  [kg/m²] (+0.03826) skin mass per surface area
+rho_core : 0.024 [g/cm³] (+0.01715) foam core density
+     tau : 0.08          (+0.01715) thickness-to-chord ratio
+
+aircraft.airframe.tail.vertical_load
+       F : 19.18 [lbf]            design tail load
+...constants
+  CL_max : 1.39        (+0.03968) tail surface's greatest lift coefficient
+f_safety : 1.5         (+0.03968) factor of safety
+   kappa : 0.1         (-0.03968) greatest tip deflection, over length
+
+aircraft.airframe.wing
+      AR : 28.72                 aspect ratio
+       S : 6.541 [m²]            wing area
+       W : 22.18 [lbf]           wing weight
+...constants
+f_margin : 1.2         (+0.652)  weight margin on the skin, core and spar
+       e : 0.9         (-0.6361) span efficiency
+  f_fill : 0.5         (~0)      fraction of the inside that contents can fill, around the spar
+
+aircraft.airframe.wing.airfoil
+...constants
+tau : 0.115  (-0.3068) thickness-to-chord ratio
+
+aircraft.airframe.wing.interior
+...constants
+W : 0 [lbf] (0) weight
+
+aircraft.airframe.wing.skin
+    W : 14.14 [lbf]             skin weight
+...constants
+rho_A : 0.98  [kg/m²] (+0.4986) skin mass per wing area
+
+aircraft.airframe.wing.spar
+W : 4.35 [lbf]           spar weight
+...constants
+N : 5          (+0.1534) limit load factor of the maneuver
+
+aircraft.airframe.wing.spar.caps
+    A : 0.0002698 [m²]              cap area at the root, both caps
+    W : 4.35      [lbf]             cap weight
+...constants
+  rho : 1600      [kg/m³] (+0.1534) density
+    E : 120       [GPa]   (-0.1534) modulus, carbon fiber
+sigma : 500       [MPa]   (~0)      allowable stress, carbon fiber
+
+aircraft.airframe.wing.spar.gust
+     N : 4.846            limit load factor
+...constants
+U_gust : 5     [m/s] (~0) design vertical gust velocity, equivalent airspeed
+
+aircraft.airframe.wing.spar.gust_load
+...constants
+   SF : 1.5  (~0) safety factor from limit to ultimate load
+f_tip : 0.2  (~0) allowable tip deflection, as a fraction of semi-span
+
+aircraft.airframe.wing.spar.maneuver_load
+...constants
+   SF : 1.5  (+0.1534) safety factor from limit to ultimate load
+f_tip : 0.2  (-0.1534) allowable tip deflection, as a fraction of semi-span
 
 aircraft.payload
 ...constants
 m : 10  [lb]  (+0.3556)  mass
+P : 50  [W]   (+0.1738)  electrical draw, on at the station
 V : 0.3 [ft³] (+0.05865) volume
-
-aircraft.power
-    W_cent : 0.7153 [lbf]     weight at the wing's center, without fuel
-    W_span : 46.52  [lbf]     weight spread along the wing
-...constants
-V_fuselage : 0      [ft³] (0) nothing in the fuselage
-    W_fuel : 0      [lbf] (0) no fuel
 
 aircraft.power.battery
 E_max : 6764  [h⋅W]                energy it can store
@@ -114,157 +210,44 @@ aircraft.systems
 W_avionics : 4    [lbf] (+0.1422) avionics weight
 P_avionics : 40   [W]   (+0.139)  avionics electrical draw, on the whole flight
 
-aircraft.tail
-   S_h : 1.909 [ft²]             horizontal tail area
-   S_v : 4.872 [ft²]             vertical tail area
-     W : 3.672 [lbf]             weight
-     l : 25.99 [ft]              boom length, the tail's moment arm
+mission
 ...constants
-   V_v : 0.04        (+0.1528)   vertical tail volume coefficient
-   V_h : 0.45        (+0.03304)  horizontal tail volume coefficient
-  AR_v : 4           (-0.008573) vertical tail aspect ratio
-  AR_h : 5           (+0.004963) horizontal tail aspect ratio
-f_tail : 0.03        (0)         tail and boom, as a fraction of aircraft weight
+climb_rate_min : 100 [ft/min] (+0.01036) slowest rate of climb allowed
 
-aircraft.tail.boom
-      W : 1.586   [lbf]              weight
-      r : 1.975   [in]               radius
-      t : 0.01181 [in]               wall thickness
-...constants
-f_taper : 0.6             (+0.05639) mass over a uniform tube's
-    rho : 1.6     [g/cm³] (+0.05639) density, carbon fabric
-      E : 150     [GPa]   (-0.03968) modulus, carbon fabric
-  t_min : 0.3     [mm]    (+0.01672) minimum wall thickness
-  sigma : 400     [MPa]   (~0)       allowable stress, carbon fabric
-
-aircraft.tail.horizontal
-       W : 0.5273 [lbf]              weight
-...constants
-f_margin : 1.1            (+0.01875) weight margin
-   rho_A : 0.98   [kg/m²] (+0.01499) skin mass per surface area
-rho_core : 0.024  [g/cm³] (+0.00376) foam core density
-     tau : 0.08           (+0.00376) thickness-to-chord ratio
-
-aircraft.tail.horizontal_load
-       F : 11.37 [lbf]      design tail load
-...constants
-  CL_max : 1.39        (~0) tail surface's greatest lift coefficient
-f_safety : 1.5         (~0) factor of safety
-   kappa : 0.1         (~0) greatest tip deflection, over length
-
-aircraft.tail.vertical
-       W : 1.558 [lbf]              weight
-...constants
-f_margin : 1.1           (+0.0554)  weight margin
-   rho_A : 0.98  [kg/m²] (+0.03826) skin mass per surface area
-rho_core : 0.024 [g/cm³] (+0.01715) foam core density
-     tau : 0.08          (+0.01715) thickness-to-chord ratio
-
-aircraft.tail.vertical_load
-       F : 19.18 [lbf]            design tail load
-...constants
-  CL_max : 1.39        (+0.03968) tail surface's greatest lift coefficient
-f_safety : 1.5         (+0.03968) factor of safety
-   kappa : 0.1         (-0.03968) greatest tip deflection, over length
-
-aircraft.wing
-      AR : 28.72                 aspect ratio
-       S : 6.541 [m²]            wing area
-       W : 22.18 [lbf]           wing weight
-...constants
-f_margin : 1.2         (+0.652)  weight margin on the skin, core and spar
-       e : 0.9         (-0.6361) span efficiency
-  f_fill : 0.5         (~0)      fraction of the inside that contents can fill, around the spar
-  f_wing : 0.1         (0)       wing, as a fraction of aircraft weight
-
-aircraft.wing.airfoil
-...constants
-tau : 0.115  (-0.3068) thickness-to-chord ratio
-
-aircraft.wing.interior
-...constants
-W : 0 [lbf] (0) weight
-
-aircraft.wing.skin
-    W : 14.14 [lbf]             skin weight
-...constants
-rho_A : 0.98  [kg/m²] (+0.4986) skin mass per wing area
-
-aircraft.wing.spar
-    W : 4.35 [lbf]       spar weight
-...constants
-    N : 2.5          (0) limit load factor
-   SF : 1.5          (0) safety factor from limit to ultimate load
-  rho : 1600 [kg/m³] (0) density, carbon fiber
-sigma : 500  [MPa]   (0) allowable stress, carbon fiber
-
-aircraft.wing.spar.caps
-    A : 0.0002698 [m²]              cap area at the root, both caps
-    W : 4.35      [lbf]             cap weight
-...constants
-  rho : 1600      [kg/m³] (+0.1534) density
-    E : 120       [GPa]   (-0.1534) modulus, carbon fiber
-sigma : 500       [MPa]   (~0)      allowable stress, carbon fiber
-
-aircraft.wing.spar.gust
-     N : 4.847            limit load factor from the gust
-...constants
-    SF : 1.5         (~0) safety factor from limit to ultimate load
-U_gust : 5     [m/s] (~0) design vertical gust velocity, equivalent airspeed
- f_tip : 0.2         (~0) allowable tip deflection, as a fraction of semi-span
-
-aircraft.wing.spar.maneuver
-...constants
-    N : 5    (+0.1534) limit load factor
-   SF : 1.5  (+0.1534) safety factor from limit to ultimate load
-f_tip : 0.2  (-0.1534) allowable tip deflection, as a fraction of semi-span
-
-loiter
-...constants
-P_payload : 50 [W] (+0.1738) payload electrical draw, on in loiter
-
-loiter.endurance.balance
+mission.balance
     D : 4700  [h⋅W/m²]     the day's shortfall per cell area, which the battery delivers
     E : 6764  [h⋅W]        energy the battery delivers each day
 ...constants
 t_day : 11.36 [h]      (0)
 
-loiter.endurance.climb
-   P_climb : 0.8699 [hp]                shaft power to climb
-...constants
-climb_rate : 100    [ft/min] (+0.01036) required rate of climb
-
-loiter.endurance.flight
+mission.flight
        P : 0.5153 [hp]          shaft power
 ...constants
 eta_prop : 0.8         (-1.431) propeller efficiency
-     L_D : 30          (0)      lift-to-drag ratio
 
-loiter.endurance.flight.fuselage_aero
+mission.flight.fuselage_aero
 C_f : 0.005931        skin friction coefficient
   D : 0.05093  [lbf]  drag
 
-loiter.endurance.flight.tail_aero
-  C_f : 0.008119           skin friction coefficient of the surfaces, at their chord
- C_fb : 0.003843           skin friction coefficient of the boom, at its length
-    D : 0.2613   [lbf]     drag
-...constants
-CDA_0 : 0.1      [ft²] (0) drag area of the tail and boom
+mission.flight.tail_aero
+ C_f : 0.008119        skin friction coefficient of the surfaces, at their chord
+C_fb : 0.003843        skin friction coefficient of the boom, at its length
+   D : 0.2613   [lbf]  drag
 
-loiter.endurance.flight.wing_aero
+mission.flight.wing_aero
 C_D : 0.02962        drag coefficient
 C_L : 1.1            lift coefficient
   D : 2.52    [lbf]  drag
 
-loiter.endurance.flight.wing_aero.section
+mission.flight.wing_aero.section
    c_d : 0.01472       profile drag coefficient
 ...constants
 C_Lmax : 1.3      (~0) maximum lift coefficient
 
-loiter.endurance.state
+mission.state
 V : 47.43 [kn]  airspeed
 
-loiter.station
+station
  V_wind : 47.43    [kn]                 wind speed to hold station against
     rho : 0.1944   [kg/m³]              air density at altitude
 ...constants
@@ -279,21 +262,20 @@ rho_min : 0.0474   [kg/m³]   (~0)       least density the fit covers
 
 Most Sensitive Constraints
 --------------------------
-+2.751   : W ≥ W_cent + W + W_span
++2.751   : W ≥ W_cent + W + rho_A⋅g⋅S + E_max⋅g/h
 +1.574   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +1.421   : P ≥ (D + D + D)⋅V/eta_prop
-+1.367   : W_span ≥ rho_A⋅g⋅S + E_max⋅g/h
 +1.264   : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +1.264   : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-+1.261   : D ≥ (P/eta + P_avionics + P_payload)/(eta⋅S)⋅t_night + ((P/eta + P_avionics + P_payload)/(eta⋅S))²/k
++1.261   : D ≥ (P/eta + P_avionics + P)/(eta⋅S)⋅t_night + ((P/eta + P_avionics + P)/(eta⋅S))²/k
 +1.253   : E ≤ E_max
 +1.253   : E ≥ eta⋅S⋅D
-+0.8852  : W_cent ≥ m⋅g + W + W + W + W_cent + W_fuel
++0.8852  : W_cent ≥ m⋅g + W + W + W + W
 +0.7774  : V ≥ V_wind
 +0.7774  : V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.44 + c_2⋅(rho/rho_sl)^0.991
 +0.652   : W ≥ f_margin⋅(W + W + W)
 +0.4986  : W ≥ rho_A⋅g⋅S
-+0.3704  : E_sun ≥ 24⋅[h]⋅(P/eta + P_avionics + P_payload)/(eta⋅S) + loss⋅D
++0.3704  : E_sun ≥ 24⋅[h]⋅(P/eta + P_avionics + P)/(eta⋅S) + loss⋅D
 +0.3517  : S ≤ S
 +0.3086  : W ≥ W_avionics + f_sys⋅W
 +0.2033  : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
@@ -308,7 +290,7 @@ Most Sensitive Constraints
 +0.06843 : C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
 +0.06498 : W ≥ f_margin⋅rho_A⋅g⋅S
 +0.06264 : C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
-+0.05865 : f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + V_fuselage
++0.05865 : V ≤ f_fill⋅0.6667⋅π⋅l⋅R²
 +0.05639 : W ≥ f_taper⋅rho⋅g⋅2⋅π⋅r⋅t⋅l
 +0.0554  : W ≥ f_margin⋅g⋅(rho_A⋅S_v + rho_core⋅0.68⋅tau⋅(S_v/AR_v)^0.5⋅S_v)
 +0.03968 : F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_v⋅CL_max
@@ -317,9 +299,7 @@ Most Sensitive Constraints
 +0.02677 : f = l/(2⋅R)
 +0.02555 : C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 +0.02555 : D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
-+0.02543 : P_climb ≤ P_max
-+0.02543 : P_climb ≥ P + W⋅climb_rate/eta_prop
++0.02543 : P_max ≥ P + W⋅climb_rate_min/eta_prop
 +0.02543 : W ≥ P_max⋅g/p_spec
-+0.02543 : W_cent ≥ W
 +0.01875 : W ≥ f_margin⋅g⋅(rho_A⋅S_h + rho_core⋅0.68⋅tau⋅(S_h/AR_h)^0.5⋅S_h)
 +0.01672 : t ≥ t_min

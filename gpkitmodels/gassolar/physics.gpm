@@ -1,0 +1,4 @@
+# Constants every file shares.
+
+const g = 9.81 [m/s^2] "gravitational acceleration"
+const rho_sl = 1.225 [kg/m^3] "sea-level air density, the reference for equivalent airspeed"

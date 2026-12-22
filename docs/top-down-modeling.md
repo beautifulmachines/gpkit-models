@@ -7,7 +7,8 @@ levels in [`gpkitmodels/gassolar/`](../gpkitmodels/gassolar/) are the worked cas
 
 - Start with a model simple enough to check by hand.
 - Every level is a complete problem that solves. When there are alternatives to compare, each
-  level solves all of them.
+  level solves every one it can describe. A point mass has no wing area to hold solar cells, so
+  only the gas aircraft has that level.
 - Each step adds one physical effect: swap a component through a model param, override one
   relation, or add one.
 - Say how each step moved the answer and why. A move nobody can explain is the finding.

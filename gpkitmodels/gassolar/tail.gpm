@@ -1,23 +1,26 @@
 # The tail: what keeps the aircraft stable and trimmed, carried on a boom behind the wing.
 
-import "flight.gpm"
-import "aero.gpm" as aero
+import "aero.gpm"
+import "physics.gpm"
 
 
-model LumpedTail "The tail and its boom, with a weight that is a fraction of the aircraft's and a fixed drag area."
-  param Aero = aero.FixedDragArea
+model Tail "What keeps the aircraft stable and trimmed."
   uses wing "the wing it stabilizes"
-  uses W_ac [lbf] "aircraft weight"
   uses design "the condition the structure is sized for"
   W [lbf] "weight"
+  param Aero = FixedTailDragArea
+
+
+model LumpedTail extends Tail "The tail and its boom, with a weight that is a fraction of the aircraft's and a fixed drag area."
+  override param Aero = FixedTailDragArea
   # About the boom tail's share of aircraft weight, for gas and solar alike.
   f_tail = 0.03 "tail and boom, as a fraction of aircraft weight"
 
-  weight: W >= f_tail*W_ac
+  weight: W >= f_tail*design.W
 
 
-model BoomTail extends LumpedTail "A horizontal and a vertical tail on a carbon tube boom, sized by tail volume coefficients."
-  override param Aero = aero.BoomTailAero
+model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube boom, sized by tail volume coefficients."
+  override param Aero = BoomTailAero
   l [ft] "boom length, the tail's moment arm"
   S_h [ft^2] "horizontal tail area"
   S_v [ft^2] "vertical tail area"
@@ -37,7 +40,7 @@ model BoomTail extends LumpedTail "A horizontal and a vertical tail on a carbon 
   # margin.
   horizontal_volume: S_h*l >= V_h*wing.S*wing.c
   vertical_volume: S_v*l >= V_v*wing.S*wing.b
-  override weight: W >= horizontal.W + vertical.W + boom.W
+  weight: W >= horizontal.W + vertical.W + boom.W
 
 
 model TailSurface "A tail surface: a foam core under a carbon skin."

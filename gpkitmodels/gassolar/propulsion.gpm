@@ -1,7 +1,7 @@
 # Powerplants: an engine that burns fuel, or a motor that draws on a battery, each with the most
 # shaft power it can give.
 
-import "flight.gpm"
+import "physics.gpm"
 
 
 model Engine "An engine whose weight is in proportion to its power, with one best fuel consumption at any size."

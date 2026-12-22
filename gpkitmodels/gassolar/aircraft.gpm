@@ -1,90 +1,45 @@
-# The long-endurance aircraft: a wing, a fuselage, a tail, systems and a payload, on a power system
-# that is either gas or solar, and the mission it flies. Every part's simplest choice is a weight
-# fraction, and together those make a point mass; each detailed choice gives a part its shape and
-# physics.
+# The aircraft: a payload and a power system on an airframe. Gas and solar differ in where their
+# weight sits, what has to fit where, and how they hold station, so each is an aircraft of its own.
 
-import "flight.gpm"
-import "wing.gpm"
-import "fuselage.gpm"
-import "tail.gpm"
-import "power.gpm"
+import "airframe.gpm"
+import "mission.gpm"
 import "payload.gpm"
+import "power.gpm"
 import "systems.gpm"
+import "wing.gpm"
 
 
-model Aircraft "A long-endurance aircraft carrying a payload, on a power system that each kind of aircraft chooses."
-  param PowerSystem = PowerSystem
-  param Wing = RectangularWing
-  param Fuselage = SpheroidFuselage
-  param Tail = BoomTail
-  param Flight = DragBuildup
+model Aircraft "What flies the mission."
   W [lbf] "takeoff weight"
+  param Mission = GasMission
+
+
+model GasAircraft extends Aircraft "A gas-powered aircraft, with its engine and fuel at the wing's center."
+  override param Mission = GasMission
   W_cent [lbf] "weight carried at the wing's center"
-  # The structure is sized at takeoff, with the fuel aboard.
-  design = DesignCondition(W = W, W_cent = W_cent)
   payload = Payload()
   systems = Systems(W_ac = W)
-  power = PowerSystem()
-  wing = Wing(W_ac = W, design = design)
-  fuselage = Fuselage(W_ac = W, V_held = payload.V + power.V_fuselage)
-  tail = Tail(wing = wing, W_ac = W, design = design)
-  W_body = payload.W + fuselage.W + tail.W + systems.W + power.W_cent
-  W_zf = W_body + wing.W + power.W_span
+  power = GasPower()
+  airframe = Airframe(W_ac = W, W_cent = W_cent, V_held = payload.V + power.tank.V)
+  W_zf = payload.W + systems.W + airframe.W_body + power.W + airframe.wing.W
 
   weights:
-    W >= W_cent + wing.W + power.W_span
-    W_cent >= W_body + power.W_fuel
-
-
-model GasAircraft extends Aircraft "A gas-powered aircraft, with its fuel in the fuselage."
-  override param PowerSystem = GasPower
+    W >= W_cent + airframe.wing.W
+    W_cent >= payload.W + systems.W + airframe.W_body + power.W + power.W_fuel
 
 
 model SolarAircraft extends Aircraft "A solar-electric aircraft, with its battery inside the wing and cells on it."
-  override param PowerSystem = SolarPower
+  override param Mission = SolarMission
+  W_cent [lbf] "weight carried at the wing's center"
+  payload = Payload()
+  systems = Systems(W_ac = W)
+  power = SolarPower()
+  airframe = Airframe(W_ac = W, W_cent = W_cent, V_held = payload.V)
   # A large, thick wing filled with foam would be heavy enough to grow on itself.
-  wing.Interior = HollowInterior
+  airframe.wing.Interior = HollowInterior
 
-  battery_fits: power.battery.V <= wing.V_inside
-  cells_fit: power.cells.S <= wing.S
-
-
-model Loiter "Holding station against a wind for the required time, after climbing there with the payload off."
-  uses aircraft "the aircraft flying it"
-  param Station = Station
-  station = Station()
-  P_payload = 50 [W] "payload electrical draw, on in loiter"
-  endurance = aircraft.power.Endurance(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics + P_payload)
-
-
-model Design "An aircraft and the mission it flies."
-  minimize aircraft.W
-  param Aircraft = GasAircraft
-  aircraft = Aircraft()
-  loiter = Loiter(aircraft = aircraft)
-
-
-model Gas extends Design "A gas-powered aircraft that loiters for a required time at 15,000 ft, with its fuel in the fuselage."
-  override param Aircraft = GasAircraft
-  loiter.Station = TroposphereStation
-  # Low enough for the payload to see the ground.
-  loiter.station.rho = 0.771 [kg/m^3]
-
-
-model Solar extends Design "A solar-electric aircraft that stores a day's surplus to fly through the night, with its battery in the wing and cells on it, flying above the jet stream at the height that suits it best."
-  override param Aircraft = SolarAircraft
-  loiter.Station = StratosphereStation
-
-
-model Solar25 extends Solar "The solar aircraft at 25 deg N: less sun, a longer night, and the jet stream's stronger winds below the wind's minimum."
-  # The sun at 25 deg N on the December solstice, from sun.py.
-  loiter.station.E_sun = 6.29 [kW*hr/m^2]
-  loiter.station.t_night = 13.55 [hr]
-  loiter.station.k = 300 [W/(m^2*hr)]
-  # fit_wind.py stratosphere 25: the worst December 90th-percentile wind from 0 to 25 deg N,
-  # rms 5.0%, max 7.4%.
-  loiter.station.p_1 = -4
-  loiter.station.p_2 = 0.906
-  loiter.station.c_1 = 3.82e-6
-  loiter.station.c_2 = 21.9
-  loiter.station.rho_max = 0.322 [kg/m^3]
+  weights:
+    W >= W_cent + airframe.wing.W + power.W_span
+    W_cent >= payload.W + systems.W + airframe.W_body + power.motor.W
+  battery_fits: power.battery.V <= airframe.wing.V_inside
+  cells_fit: power.cells.S <= airframe.wing.S

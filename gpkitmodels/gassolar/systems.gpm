@@ -1,6 +1,5 @@
 # The aircraft's systems: avionics, wiring, servos and landing gear.
 
-
 model Systems "Avionics, wiring, servos and landing gear: the avionics a fixed weight drawing power the whole flight, the rest a fraction of the aircraft's weight."
   uses W_ac [lbf] "aircraft weight"
   W [lbf] "weight"
