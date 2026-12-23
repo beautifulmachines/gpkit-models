@@ -58,6 +58,11 @@ aircraft
      W : 93.6 [lbf]  takeoff weight
 W_cent : 24.9 [lbf]  weight carried at the wing's center
 
+aircraft.airframe
+...constants
+V_v : 0.04  (+0.1528)  vertical tail volume coefficient
+V_h : 0.45  (+0.03304) horizontal tail volume coefficient
+
 aircraft.airframe.design
  V_ne : 23.62 [kn]            never-exceed speed, equivalent airspeed
 ...constants
@@ -81,8 +86,6 @@ aircraft.airframe.tail
    W : 3.672 [lbf]             weight
    l : 25.99 [ft]              boom length, the tail's moment arm
 ...constants
- V_v : 0.04        (+0.1528)   vertical tail volume coefficient
- V_h : 0.45        (+0.03304)  horizontal tail volume coefficient
 AR_v : 4           (-0.008573) vertical tail aspect ratio
 AR_h : 5           (+0.004963) horizontal tail aspect ratio
 
@@ -105,7 +108,7 @@ f_margin : 1.1            (+0.01875) weight margin
 rho_core : 0.024  [g/cm³] (+0.00376) foam core density
      tau : 0.08           (+0.00376) thickness-to-chord ratio
 
-aircraft.airframe.tail.horizontal_load
+aircraft.airframe.tail.horizontal_case
        F : 11.31 [lbf]      design tail load
 ...constants
   CL_max : 1.39        (~0) tail surface's greatest lift coefficient
@@ -120,7 +123,7 @@ f_margin : 1.1           (+0.0554)  weight margin
 rho_core : 0.024 [g/cm³] (+0.01715) foam core density
      tau : 0.08          (+0.01715) thickness-to-chord ratio
 
-aircraft.airframe.tail.vertical_load
+aircraft.airframe.tail.vertical_case
        F : 19.18 [lbf]            design tail load
 ...constants
   CL_max : 1.39        (+0.03968) tail surface's greatest lift coefficient
@@ -168,12 +171,12 @@ aircraft.airframe.wing.spar.gust
 U_gust : 5     [m/s] (~0) design vertical gust velocity, equivalent airspeed
      a : 6.283       (~0) lift curve slope per radian, thin-airfoil value, an upper bound
 
-aircraft.airframe.wing.spar.gust_load
+aircraft.airframe.wing.spar.gust_case
 ...constants
    SF : 1.5  (~0) safety factor from limit to ultimate load
 f_tip : 0.2  (~0) allowable tip deflection, as a fraction of semi-span
 
-aircraft.airframe.wing.spar.maneuver_load
+aircraft.airframe.wing.spar.maneuver_case
 ...constants
    SF : 1.5  (+0.1534) safety factor from limit to ultimate load
 f_tip : 0.2  (-0.1534) allowable tip deflection, as a fraction of semi-span

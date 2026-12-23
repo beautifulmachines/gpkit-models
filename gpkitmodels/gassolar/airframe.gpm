@@ -10,12 +10,29 @@ model Airframe "A wing, a fuselage and a tail. Every part's simplest choice is a
   uses W_ac [lbf] "aircraft weight"
   uses W_cent [lbf] "weight carried at the wing's center"
   uses V_held [ft^3] "volume the fuselage holds"
-  param Wing = wing::RectangularWing
-  param Fuselage = fuselage::SpheroidFuselage
-  param Tail = tail::BoomTail
+  param Wing = wing::LumpedWing
+  param Fuselage = fuselage::LumpedFuselage
+  param Tail = tail::LumpedTail
   # The structure is sized at takeoff, with the fuel aboard.
   design = flight::DesignCondition(W = W_ac, W_cent = W_cent)
   wing = Wing(design = design)
   fuselage = Fuselage(design = design, V_held = V_held)
-  tail = Tail(wing = wing, design = design)
+  tail = Tail(design = design)
   W_body = fuselage.W + tail.W
+
+
+model LumpedAirframe extends Airframe "Every part a fraction of the aircraft's weight, with a typical drag: a point mass."
+  override param Tail = tail::LumpedTail
+
+
+model ConventionalAirframe extends Airframe "A wing, a fuselage and an aft tail on a boom, the tail sized against the wing."
+  override param Wing = wing::RectangularWing
+  override param Fuselage = fuselage::SpheroidFuselage
+  override param Tail = tail::BoomTail
+  V_h = 0.45 "horizontal tail volume coefficient"
+  V_v = 0.04 "vertical tail volume coefficient"
+
+  # Enough tail, far enough back, for the usual stability: the textbook stand-in for a static
+  # margin.
+  horizontal_volume: tail.S_h*tail.l >= V_h*wing.S*wing.c
+  vertical_volume: tail.S_v*tail.l >= V_v*wing.S*wing.b

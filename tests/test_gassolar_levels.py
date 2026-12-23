@@ -4,6 +4,7 @@ from itertools import product
 from pathlib import Path
 
 import pytest
+from gpkit.exceptions import UnboundedGP
 from gpkit.gpm import GPMError, load
 
 GASSOLAR = Path(__file__).parents[1] / "gpkitmodels" / "gassolar"
@@ -40,25 +41,29 @@ def test_solar_is_a_choice_of_aircraft():
 
 
 @pytest.mark.parametrize("model", ["design::Gas", "design::Solar"])
+@pytest.mark.parametrize("configuration", ["LumpedAirframe", "ConventionalAirframe"])
 @pytest.mark.parametrize(
     "wing, fuselage, tail",
     product(
-        ["wing::LumpedWing", "wing::RectangularWing"],
-        ["fuselage::LumpedFuselage", "fuselage::SpheroidFuselage"],
-        ["tail::LumpedTail", "tail::BoomTail"],
+        ["LumpedWing", "RectangularWing"],
+        ["LumpedFuselage", "SpheroidFuselage"],
+        ["LumpedTail", "BoomTail"],
     ),
 )
-def test_part_choices(model, wing, fuselage, tail):
-    "Each combination solves, unless a part needs the shape a lumped wing doesn't have."
+def test_part_choices(model, configuration, wing, fuselage, tail):
+    """A combination solves if its configuration sizes the tail, and if the wing has
+    a planform wherever solar or a conventional tail needs one."""
     settings = {
-        "aircraft.airframe.Wing": wing,
-        "aircraft.airframe.Fuselage": fuselage,
-        "aircraft.airframe.Tail": tail,
+        "aircraft.Configuration": f"airframe::{configuration}",
+        "aircraft.airframe.Wing": f"wing::{wing}",
+        "aircraft.airframe.Fuselage": f"fuselage::{fuselage}",
+        "aircraft.airframe.Tail": f"tail::{tail}",
     }
-    if wing == "wing::LumpedWing" and (
-        model == "design::Solar" or tail == "tail::BoomTail"
-    ):
-        with pytest.raises(GPMError, match=r"airframe\.wing has no (Interior|S) "):
-            load(GASSOLAR / "levels.gpm", model, settings=settings)
-    else:
+    conventional = configuration == "ConventionalAirframe"
+    sized = tail == ("BoomTail" if conventional else "LumpedTail")
+    needs_planform = conventional or model == "design::Solar"
+    if sized and not (needs_planform and wing == "LumpedWing"):
         assert weight("levels.gpm", model, settings) > 0
+    else:
+        with pytest.raises((GPMError, UnboundedGP)):
+            weight("levels.gpm", model, settings)

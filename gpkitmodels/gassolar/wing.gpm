@@ -94,8 +94,8 @@ model CapSpar extends WingSpar "A spar of carbon caps, strong and stiff enough a
   N = 5 "limit load factor of the maneuver"
   caps = SparCaps(b = b)
   gust = Gust(S = S, design = design)
-  maneuver_load = SparLoad(caps = caps, b = b, h = h, W_cent = design.W_cent, N = N)
-  gust_load = SparLoad(caps = caps, b = b, h = h, W_cent = design.W_cent, N = gust.N)
+  maneuver_case = SparLoadCase(caps = caps, b = b, h = h, W_cent = design.W_cent, N = N)
+  gust_case = SparLoadCase(caps = caps, b = b, h = h, W_cent = design.W_cent, N = gust.N)
 
   weight: W >= caps.W
 
@@ -112,7 +112,7 @@ model SparCaps "Carbon spar caps that taper with the bending moment of a uniform
   weight: W >= rho*physics::g*A*b/3
 
 
-model SparLoad "Uniform lift at a load factor on a rectangular planform: the caps are strong and stiff enough at ultimate load."
+model SparLoadCase "Uniform lift at a load factor on a rectangular planform: the caps are strong and stiff enough at ultimate load."
   uses caps "the spar caps"
   uses b [m] "span"
   uses h [m] "spar depth"

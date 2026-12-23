@@ -52,6 +52,15 @@
   fixed loss
   fixed rho
 [aircraft.airframe]
+  free  AR
+  free  l
+  free  S
+  free  S_h
+  free  S_v
+  fixed V_h
+  fixed V_v
+  cons  S_h⋅l ≥ V_h⋅S⋅(S/AR)^0.5
+  cons  S_v⋅l ≥ V_v⋅S⋅(AR⋅S)^0.5
 [aircraft.airframe.design]
   free  V_ne
   fixed f_ne
@@ -102,7 +111,7 @@
   fixed U_gust
   fixed rho_sl
   cons  N ≥ 1 + 0.5⋅rho_sl⋅V_ne⋅a⋅U_gust⋅S/W
-[aircraft.airframe.wing.spar.maneuver_load]
+[aircraft.airframe.wing.spar.maneuver_case]
   free  A  [aircraft.airframe.wing.spar.caps]
   free  AR  [aircraft.airframe.wing]
   free  W_cent  [aircraft]
@@ -114,7 +123,7 @@
   fixed tau  [aircraft.airframe.wing.airfoil]
   cons  A ≥ 0.25⋅W_cent⋅AR⋅N⋅SF/tau/sigma
   cons  A ≥ 0.125⋅W_cent⋅AR²⋅N⋅SF/tau²/E/f_tip
-[aircraft.airframe.wing.spar.gust_load]
+[aircraft.airframe.wing.spar.gust_case]
   free  A  [aircraft.airframe.wing.spar.caps]
   free  AR  [aircraft.airframe.wing]
   free  N  [aircraft.airframe.wing.spar.gust]
@@ -146,17 +155,11 @@
   free  S_h
   free  S_v
   free  W
-  free  AR  [aircraft.airframe.wing]
-  free  S  [aircraft.airframe.wing]
   free  boom.W
   free  horizontal.W
   free  vertical.W
   fixed AR_h
   fixed AR_v
-  fixed V_h
-  fixed V_v
-  cons  S_h⋅l ≥ V_h⋅S⋅(S/AR)^0.5
-  cons  S_v⋅l ≥ V_v⋅S⋅(AR⋅S)^0.5
   cons  W ≥ horizontal.W + vertical.W + boom.W
 [aircraft.airframe.tail.horizontal]
   free  W
@@ -191,7 +194,7 @@
   fixed g
   cons  t ≥ t_min
   cons  W ≥ f_taper⋅rho⋅g⋅2⋅π⋅r⋅t⋅l
-[aircraft.airframe.tail.horizontal_load]
+[aircraft.airframe.tail.horizontal_case]
   free  F
   free  l  [aircraft.airframe.tail]
   free  r  [aircraft.airframe.tail.boom]
@@ -207,7 +210,7 @@
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_h⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
   cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
-[aircraft.airframe.tail.vertical_load]
+[aircraft.airframe.tail.vertical_case]
   free  F
   free  l  [aircraft.airframe.tail]
   free  r  [aircraft.airframe.tail.boom]

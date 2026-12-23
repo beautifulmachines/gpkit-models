@@ -1,12 +1,10 @@
 # Gas and solar with simpler choices than the full Gas and Solar models: each architecture's airframe
 # in detail with a simple power system, and gas as a point mass.
 
+import "airframe.gpm"
 import "design.gpm"
 import "energy.gpm"
-import "fuselage.gpm"
 import "propulsion.gpm"
-import "tail.gpm"
-import "wing.gpm"
 
 
 model GasAirframe extends design::Gas "The gas aircraft with its airframe in detail: an engine whose weight is in proportion to its power, burning fuel at one rate."
@@ -14,9 +12,7 @@ model GasAirframe extends design::Gas "The gas aircraft with its airframe in det
 
 
 model GasPointMass extends GasAirframe "The gas aircraft as a point mass: every part a fraction of its weight, with a typical drag."
-  aircraft.airframe.Wing = wing::LumpedWing
-  aircraft.airframe.Fuselage = fuselage::LumpedFuselage
-  aircraft.airframe.Tail = tail::LumpedTail
+  aircraft.Configuration = airframe::LumpedAirframe
 
 
 model SolarAirframe extends design::Solar "The solar aircraft with its airframe in detail: sunlight steady through the daylight hours."
