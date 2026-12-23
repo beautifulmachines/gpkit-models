@@ -5,7 +5,7 @@ import "physics.gpm"
 
 
 model Engine "An engine whose weight is in proportion to its power, with one best fuel consumption at any size."
-  param Burn = ConstantBSFC
+  param Burn = ConstantBSFCBurn
   P_max [hp] "maximum shaft power at sea level"
   W [lbf] "weight"
   # The small engine's installed weight fit at 2.5 hp.
@@ -21,7 +21,7 @@ model Engine "An engine whose weight is in proportion to its power, with one bes
 
 
 model SmallEngine extends Engine "A small engine, heavier per unit of power the smaller it is, and burning more per unit of power at part throttle."
-  override param Burn = ThrottledBSFC
+  override param Burn = ThrottledBSFCBurn
   W_bare [lbf] "weight of the engine alone"
 
   # A fit to small piston engines, 3 to 340 hp, from the University of North Dakota's UAS
@@ -34,7 +34,7 @@ model SmallEngine extends Engine "A small engine, heavier per unit of power the 
   override weight: W >= 2.575 [lbf]*(W_bare/(1 [lbf]))^0.922
 
 
-model ConstantBSFC "The engine at a shaft power in air of a density, within the power it can give there, burning fuel at its best rate whatever the throttle."
+model ConstantBSFCBurn "The engine at a shaft power in air of a density, within the power it can give there, burning fuel at its best rate whatever the throttle."
   uses engine "the engine"
   uses P [hp] "shaft power"
   uses rho [kg/m^3] "air density"
@@ -45,7 +45,7 @@ model ConstantBSFC "The engine at a shaft power in air of a density, within the 
   consumption: BSFC >= engine.BSFC_best
 
 
-model ThrottledBSFC extends ConstantBSFC "The engine at a shaft power in air of a density, burning more fuel per unit of power away from its best power setting there."
+model ThrottledBSFCBurn extends ConstantBSFCBurn "The engine at a shaft power in air of a density, burning more fuel per unit of power away from its best power setting there."
   u = P/P_avail
 
   # A fit to the RCV DF70's measured fuel consumption from 12% to 97% of its maximum power, within

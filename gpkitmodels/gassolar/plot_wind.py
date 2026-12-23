@@ -35,7 +35,7 @@ for label, (models, style) in LEVELS.items():
         weights = []
         for vw in winds:
             settings = {
-                "Station": "station::Station",
+                "Station": "station::StationConditions",
                 "station.V_wind": f"{vw} [knot]",
                 **AIR[name],
             }

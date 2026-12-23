@@ -5,7 +5,6 @@ import "physics.gpm"
 
 
 model Tail "What keeps the aircraft stable and trimmed."
-  uses wing "the wing it stabilizes"
   uses design "the condition the structure is sized for"
   W [lbf] "weight"
   param Aero = aero::FixedTailDragArea
@@ -19,13 +18,11 @@ model LumpedTail extends Tail "The tail and its boom, with a weight that is a fr
   weight: W >= f_tail*design.W
 
 
-model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube boom, sized by tail volume coefficients."
+model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube boom."
   override param Aero = aero::BoomTailAero
   l [ft] "boom length, the tail's moment arm"
   S_h [ft^2] "horizontal tail area"
   S_v [ft^2] "vertical tail area"
-  V_h = 0.45 "horizontal tail volume coefficient"
-  V_v = 0.04 "vertical tail volume coefficient"
   AR_h = 5 "horizontal tail aspect ratio"
   AR_v = 4 "vertical tail aspect ratio"
   horizontal = TailSurface(S = S_h, AR = AR_h)
@@ -33,13 +30,9 @@ model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube b
   c_h = horizontal.c
   boom = TailBoom(l = l)
   # Each surface at its greatest lift bends the boom.
-  horizontal_load = BoomLoad(boom = boom, S = S_h, design = design)
-  vertical_load = BoomLoad(boom = boom, S = S_v, design = design)
+  horizontal_case = BoomLoadCase(boom = boom, S = S_h, design = design)
+  vertical_case = BoomLoadCase(boom = boom, S = S_v, design = design)
 
-  # Enough tail, far enough back, for the usual stability: the textbook stand-in for a static
-  # margin.
-  horizontal_volume: S_h*l >= V_h*wing.S*wing.c
-  vertical_volume: S_v*l >= V_v*wing.S*wing.b
   weight: W >= horizontal.W + vertical.W + boom.W
 
 
@@ -76,7 +69,7 @@ model TailBoom "A thin-walled carbon tube from the wing to the tail."
   weight: W >= f_taper*rho*physics::g*2*pi*r*t*l
 
 
-model BoomLoad "A tail surface at its greatest lift at the never-exceed speed, bending the boom at its root."
+model BoomLoadCase "A tail surface at its greatest lift at the never-exceed speed, bending the boom at its root."
   uses boom "the boom"
   uses S [ft^2] "tail surface area"
   uses design "the design condition"
