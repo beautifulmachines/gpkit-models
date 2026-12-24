@@ -5,7 +5,7 @@ import "physics.gpm"
 
 
 model Engine "An engine whose weight is in proportion to its power, with one best fuel consumption at any size."
-  param Burn = ConstantBSFCBurn
+  param Burn: ConstantBSFCBurn = ConstantBSFCBurn
   P_max [hp] "maximum shaft power at sea level"
   W [lbf] "weight"
   # The small engine's installed weight fit at 2.5 hp.
@@ -15,13 +15,13 @@ model Engine "An engine whose weight is in proportion to its power, with one bes
   # A two-stroke burns oil premixed with its fuel.
   f_fuel = 0.98 "fuel's share of the mix it burns, the rest oil"
   # A one-term fit to Gagg and Ferrar's lapse, 1.132*sigma - 0.132, within 0.5% up to 15,000 ft.
-  param k_lapse = 1.17 "exponent of maximum power on density ratio"
+  param k_lapse: number = 1.17 "exponent of maximum power on density ratio"
 
   weight: W >= P_max/p_spec
 
 
 model SmallEngine extends Engine "A small engine, heavier per unit of power the smaller it is, and burning more per unit of power at part throttle."
-  override param Burn = ThrottledBSFCBurn
+  override param Burn: ConstantBSFCBurn = ThrottledBSFCBurn
   W_bare [lbf] "weight of the engine alone"
 
   # A fit to small piston engines, 3 to 340 hp, from the University of North Dakota's UAS

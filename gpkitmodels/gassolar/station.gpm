@@ -19,8 +19,8 @@ model TroposphereStation extends StationConditions "A station in the troposphere
   override V_wind [knot] "wind speed to hold station against"
   # fit_wind.py troposphere 38: the worst December 90th-percentile wind from 0 to 38 deg N,
   # rms 1.3%, max 2.0%. Here the wind only rises with height.
-  param p_1 = -1.3
-  param p_2 = 0
+  param p_1: number = -1.3
+  param p_2: number = 0
   c_1 = 1.76
   c_2 = 0
   rho_min = 0.577 [kg/m^3] "least density the fit covers"
@@ -39,8 +39,8 @@ model StratosphereStation extends StationConditions "A station in the stratosphe
   override V_wind [knot] "wind speed to hold station against"
   # fit_wind.py stratosphere 11: the worst December 90th-percentile wind from 0 to 11 deg N,
   # through each of its four levels.
-  param p_1 = -1.44
-  param p_2 = 0.991
+  param p_1: number = -1.44
+  param p_2: number = 0.991
   c_1 = 0.0219
   c_2 = 13.2
   rho_min = 0.0474 [kg/m^3] "least density the fit covers"
@@ -59,8 +59,8 @@ model StratosphereStation25N extends StratosphereStation "The stratosphere at 25
   override k = 300 [W/(m^2*hr)] "how fast sunlight rises after sunrise and falls before sunset"
   # fit_wind.py stratosphere 25: the worst December 90th-percentile wind from 0 to 25 deg N,
   # rms 5.0%, max 7.4%.
-  override param p_1 = -4
-  override param p_2 = 0.906
+  override param p_1: number = -4
+  override param p_2: number = 0.906
   override c_1 = 3.82e-6
   override c_2 = 21.9
   override rho_max = 0.322 [kg/m^3] "greatest density the fit covers, at the jet stream's peak"
@@ -68,7 +68,7 @@ model StratosphereStation25N extends StratosphereStation "The stratosphere at 25
 
 model TroposphereAir "Air in the standard troposphere, at a fraction of the height where it has a given density."
   uses rho_top: density "density at the full height"
-  param f = 1 "height, as a fraction of the full height"
+  param f: number = 1 "height, as a fraction of the full height"
   # Temperature falls linearly with height, and density goes as temperature to the power
   # g/(R*L_T) - 1 = 4.256.
   computed rho [kg/m^3] =physics::rho_sl*(1 - f*(1 - (rho_top/physics::rho_sl)^(1/4.256)))^4.256

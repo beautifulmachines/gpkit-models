@@ -10,9 +10,9 @@ model Airframe "A wing, a fuselage and a tail. Every part's simplest choice is a
   uses W_ac: force "aircraft weight"
   uses W_cent: force "weight carried at the wing's center"
   uses V_held: volume "volume the fuselage holds"
-  param Wing = wing::LumpedWing
-  param Fuselage = fuselage::LumpedFuselage
-  param Tail = tail::LumpedTail
+  param Wing: wing::Wing = wing::LumpedWing
+  param Fuselage: fuselage::Fuselage = fuselage::LumpedFuselage
+  param Tail: tail::Tail = tail::LumpedTail
   # The structure is sized at takeoff, with the fuel aboard.
   design = flight::DesignCondition(W = W_ac, W_cent = W_cent)
   wing = Wing(design = design)
@@ -22,13 +22,13 @@ model Airframe "A wing, a fuselage and a tail. Every part's simplest choice is a
 
 
 model LumpedAirframe extends Airframe "Every part a fraction of the aircraft's weight, with a typical drag: a point mass."
-  override param Tail = tail::LumpedTail
+  override param Tail: tail::LumpedTail = tail::LumpedTail
 
 
 model ConventionalAirframe extends Airframe "A wing, a fuselage and an aft tail on a boom, the tail sized against the wing."
-  override param Wing = wing::RectangularWing
-  override param Fuselage = fuselage::SpheroidFuselage
-  override param Tail = tail::BoomTail
+  override param Wing: wing::RectangularWing = wing::RectangularWing
+  override param Fuselage: fuselage::Fuselage = fuselage::SpheroidFuselage
+  override param Tail: tail::BoomTail = tail::BoomTail
   V_h = 0.45 "horizontal tail volume coefficient"
   V_v = 0.04 "vertical tail volume coefficient"
 

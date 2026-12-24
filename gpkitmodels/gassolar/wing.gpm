@@ -7,11 +7,11 @@ import "physics.gpm"
 model Wing "What lifts the aircraft."
   uses design "the condition the structure is sized for"
   W [lbf] "wing weight"
-  param Aero = aero::FixedLD
+  param Aero: aero::WingAero = aero::FixedLD
 
 
 model LumpedWing extends Wing "A wing whose weight is a fraction of the aircraft's, covering its structure for every load it must carry."
-  override param Aero = aero::FixedLD
+  override param Aero: aero::WingAero = aero::FixedLD
   # About gassolar's gas wing; optimistic for solar, whose wing is large to carry its cells.
   f_wing = 0.1 "wing, as a fraction of aircraft weight"
 
@@ -19,9 +19,9 @@ model LumpedWing extends Wing "A wing whose weight is a fraction of the aircraft
 
 
 model RectangularWing extends Wing "A rectangular wing: its planform, an airfoil, a skin, what fills it, and a spar."
-  override param Aero = aero::FiniteWingAero
-  param Spar = CapSpar
-  param Interior = FoamInterior
+  override param Aero: aero::WingAero = aero::FiniteWingAero
+  param Spar: WingSpar = CapSpar
+  param Interior: WingFill = FoamInterior
   S [m^2] "wing area"
   AR [-] "aspect ratio"
   e = 0.9 "span efficiency"
@@ -42,7 +42,7 @@ model RectangularWing extends Wing "A rectangular wing: its planform, an airfoil
 
 
 model Airfoil "The wing's cross-section shape."
-  param Aero = aero::JHO1Aero2D
+  param Aero: aero::JHO1Aero2D = aero::JHO1Aero2D
   tau = 0.115 "thickness-to-chord ratio"
 
 
