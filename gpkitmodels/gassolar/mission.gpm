@@ -30,7 +30,7 @@ model GasMission extends Mission "Climbing from sea level to the station, then l
 model GasClimb "Climbing from sea level to the station in steps, each flown in the air at its top, so the last is the station's. The station is in the troposphere, where temperature falls linearly with height."
   uses aircraft "the aircraft climbing"
   uses station "the station climbed to"
-  uses P_elec [W] "electrical load in the climb"
+  uses P_elec: power "electrical load in the climb"
   param N = 5
   W(N + 1) [lbf] "weight at the start of each step, and at the top"
   t(N) [hr] "time to climb each step"
@@ -38,7 +38,7 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   T_sl = 288.15 [K] "sea-level temperature"
   L_T = 6.5 [K/km] "fall in temperature with height"
-  computed h_top = T_sl/L_T*(1 - (station.rho/physics::rho_sl)^(1/4.256))
+  computed h_top [ft] =T_sl/L_T*(1 - (station.rho/physics::rho_sl)^(1/4.256))
   air(N) = station::TroposphereAir(rho_top = station.rho, f = linspace(1/N, 1, N))
   # Viscosity changes little over the climb, and the climb burns little of the fuel.
   steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = station.mu, V_wind = station.V_wind, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
@@ -49,16 +49,16 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
 
 model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weight and throttle, burning fuel along a Breguet curve."
   uses aircraft "the aircraft flying it"
-  uses rho [kg/m^3] "air density"
-  uses mu [kg/(m*s)] "dynamic viscosity of air"
-  uses V_wind [knot] "wind speed"
-  uses P_elec [W] "electrical load"
-  uses climb_rate [ft/min] "rate of climb"
-  uses W [lbf] "weight at the start of the leg"
-  uses W_end [lbf] "weight at the end of the leg"
-  uses t [day] "time flown"
+  uses rho: density "air density"
+  uses mu: viscosity "dynamic viscosity of air"
+  uses V_wind: speed "wind speed"
+  uses P_elec: power "electrical load"
+  uses climb_rate: speed "rate of climb"
+  uses W: force "weight at the start of the leg"
+  uses W_end: force "weight at the end of the leg"
+  uses t: time "time flown"
   P_engine [hp] "engine shaft power"
-  W_mean = (W*W_end)^0.5
+  W_mean [lbf] =(W*W_end)^0.5
   state = flight::FlightState(rho = rho, mu = mu, V_wind = V_wind)
   flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = W_mean)
   burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = P_engine, rho = rho)
@@ -72,7 +72,7 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
 
 model SolarMission extends Mission "Climbing to the station, then holding it day after day: the cells power the aircraft and charge the battery for the night."
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
-  P_elec = aircraft.systems.P_avionics + aircraft.payload.P
+  P_elec [W] = aircraft.systems.P_avionics + aircraft.payload.P
   state = flight::FlightState(rho = station.rho, mu = station.mu, V_wind = station.V_wind)
   # Its weight never changes.
   flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = aircraft.W)

@@ -27,7 +27,7 @@ model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube b
   AR_v = 4 "vertical tail aspect ratio"
   horizontal = TailSurface(S = S_h, AR = AR_h)
   vertical = TailSurface(S = S_v, AR = AR_v)
-  c_h = horizontal.c
+  c_h [ft] = horizontal.c
   boom = TailBoom(l = l)
   # Each surface at its greatest lift bends the boom.
   horizontal_case = BoomLoadCase(boom = boom, S = S_h, design = design)
@@ -37,8 +37,8 @@ model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube b
 
 
 model TailSurface "A tail surface: a foam core under a carbon skin."
-  uses S [ft^2] "area"
-  uses AR [-] "aspect ratio"
+  uses S: area "area"
+  uses AR: dimensionless "aspect ratio"
   W [lbf] "weight"
   tau = 0.08 "thickness-to-chord ratio"
   # Upper and lower surfaces, each one ply of carbon fabric at its minimum gauge, 0.3 mm at
@@ -46,14 +46,14 @@ model TailSurface "A tail surface: a foam core under a carbon skin."
   rho_A = 0.98 [kg/m^2] "skin mass per surface area"
   rho_core = 0.024 [g/cm^3] "foam core density"
   f_margin = 1.1 "weight margin"
-  c = (S/AR)^0.5
+  c [ft] = (S/AR)^0.5
 
   # A 4-digit airfoil's section area is about 0.68*tau*c^2, filled with foam along the span.
   weight: W >= f_margin*physics::g*(rho_A*S + rho_core*0.68*tau*c*S)
 
 
 model TailBoom "A thin-walled carbon tube from the wing to the tail."
-  uses l [ft] "length"
+  uses l: length "length"
   r [in] "radius"
   t [in] "wall thickness"
   W [lbf] "weight"
@@ -71,7 +71,7 @@ model TailBoom "A thin-walled carbon tube from the wing to the tail."
 
 model BoomLoadCase "A tail surface at its greatest lift at the never-exceed speed, bending the boom at its root."
   uses boom "the boom"
-  uses S [ft^2] "tail surface area"
+  uses S: area "tail surface area"
   uses design "the design condition"
   F [lbf] "design tail load"
   CL_max = 1.39 "tail surface's greatest lift coefficient"

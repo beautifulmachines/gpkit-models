@@ -216,10 +216,10 @@ mission.climb
  climb_rate[:] : [ 275    228    184    141    100   ] [ft/min] rate of climb in each step
           t[:] : [ 0.182  0.219  0.272  0.354  0.5   ] [h]      time to climb each step
 ...constants
-climb_rate_min : 100   [ft/min] (+0.3833)  slowest rate of climb allowed
-           L_T : 6.5   [K/km]   (-0.03775) fall in temperature with height
-          T_sl : 288.1 [K]      (+0.03775) sea-level temperature
-         h_top : 4.57  [km]     (0)
+climb_rate_min : 100       [ft/min] (+0.3833)  slowest rate of climb allowed
+           L_T : 6.5       [K/km]   (-0.03775) fall in temperature with height
+          T_sl : 288.1     [K]      (+0.03775) sea-level temperature
+         h_top : 1.499e+04 [ft]     (0)
 
 mission.climb.air[0]
 ...constants

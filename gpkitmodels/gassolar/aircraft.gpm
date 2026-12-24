@@ -22,7 +22,7 @@ model GasAircraft extends Aircraft "A gas-powered aircraft, with its engine and 
   systems = systems::Systems(W_ac = W)
   power = power::GasPower()
   airframe = Configuration(W_ac = W, W_cent = W_cent, V_held = payload.V + power.tank.V)
-  W_zf = payload.W + systems.W + airframe.W_body + power.W + airframe.wing.W
+  W_zf [lbf] = payload.W + systems.W + airframe.W_body + power.W + airframe.wing.W
 
   weights:
     W >= W_cent + airframe.wing.W

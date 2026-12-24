@@ -36,10 +36,10 @@ model SmallEngine extends Engine "A small engine, heavier per unit of power the 
 
 model ConstantBSFCBurn "The engine at a shaft power in air of a density, within the power it can give there, burning fuel at its best rate whatever the throttle."
   uses engine "the engine"
-  uses P [hp] "shaft power"
-  uses rho [kg/m^3] "air density"
+  uses P: power "shaft power"
+  uses rho: density "air density"
   BSFC [lb/(hp*hr)] "brake specific fuel consumption"
-  P_avail = engine.P_max*(rho/physics::rho_sl)^engine.k_lapse
+  P_avail [hp] =engine.P_max*(rho/physics::rho_sl)^engine.k_lapse
 
   max_power: P <= P_avail
   consumption: BSFC >= engine.BSFC_best

@@ -6,18 +6,18 @@ import "physics.gpm"
 
 
 model FlightState "Flying in air of a density, at an airspeed of its own that holds against the wind there."
-  uses rho [kg/m^3] "air density"
-  uses mu [kg/(m*s)] "dynamic viscosity of air"
-  uses V_wind [knot] "wind speed"
+  uses rho: density "air density"
+  uses mu: viscosity "dynamic viscosity of air"
+  uses V_wind: speed "wind speed"
   V [knot] "airspeed"
-  V_E = V*(rho/physics::rho_sl)^0.5
+  V_E [knot] = V*(rho/physics::rho_sl)^0.5
 
   holds: V >= V_wind
 
 
 model DesignCondition "The structure's design point: its never-exceed speed, at a weight."
-  uses W [lbf] "aircraft weight"
-  uses W_cent [lbf] "weight carried at the wing's center"
+  uses W: force "aircraft weight"
+  uses W_cent: force "weight carried at the wing's center"
   V_ne [knot] "never-exceed speed, equivalent airspeed"
   f_ne = 1.25 "never-exceed speed over the fastest speed flown"
   V_max = 200 [knot] "fastest the drag and gust relations hold, neglecting compressibility"
@@ -28,7 +28,7 @@ model DesignCondition "The structure's design point: its never-exceed speed, at 
 model LevelFlight "Steady, level flight: lift equals weight, and shaft power overcomes the drag of every part."
   uses airframe "the airframe"
   uses state "the flight condition"
-  uses W [lbf] "weight in flight"
+  uses W: force "weight in flight"
   P [hp] "shaft power"
   eta_prop = 0.8 "propeller efficiency"
   wing_aero = airframe.wing.Aero(wing = airframe.wing, state = state, L = W)

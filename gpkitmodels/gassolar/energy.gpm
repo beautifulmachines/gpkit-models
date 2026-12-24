@@ -9,17 +9,17 @@ model FuelTank "A fuel tank, whose weight is a fraction of the fuel it can hold.
   W [lbf] "weight, empty"
   f_tank = 0.1 "weight, as a fraction of the fuel it can hold"
   rho_fuel = 0.72 [kg/l] "gasoline density"
-  V = W_max/(rho_fuel*physics::g)
+  V [ft^3] = W_max/(rho_fuel*physics::g)
 
   weight: W >= f_tank*W_max
 
 
 model Breguet "Flying for a time at a shaft power, burning fuel, so the aircraft gets lighter."
-  uses W [lbf] "weight at the start"
-  uses W_end [lbf] "weight at the end, with the fuel burned"
-  uses P [hp] "shaft power at the mean weight"
-  uses BSFC [lb/(hp*hr)] "brake specific fuel consumption at the mean weight"
-  uses t [day] "time flown"
+  uses W: force "weight at the start"
+  uses W_end: force "weight at the end, with the fuel burned"
+  uses P: power "shaft power at the mean weight"
+  uses BSFC: mass/energy "brake specific fuel consumption at the mean weight"
+  uses t: time "time flown"
   W_fuel [lbf] "fuel burned"
   z [-] "Breguet endurance exponent, log of start over end weight"
 
@@ -34,7 +34,7 @@ model SolarCells "Solar cells, with an efficiency and a mass per area."
   S [m^2] "area"
   eta = 0.22 "efficiency"
   rho_A = 0.27 [kg/m^2] "mass per area"
-  W = rho_A*physics::g*S
+  W [lbf] = rho_A*physics::g*S
 
 
 model Battery "A battery, with a mass and a volume per unit of energy it can store."
@@ -43,19 +43,19 @@ model Battery "A battery, with a mass and a volume per unit of energy it can sto
   # 98% efficient charging and 98% discharging: 1/0.98^2 - 1.
   loss = 0.041 "energy lost charging and discharging, per unit delivered"
   rho = 1.5 [kg/l] "pack density"
-  W = E_max*physics::g/h
-  V = E_max/(h*rho)
+  W [lbf] = E_max*physics::g/h
+  V [l] = E_max/(h*rho)
 
 
 model SquareDay "A day's sun on the cells powers the aircraft and charges the battery, which carries it through the night, with sunlight steady through the daylight hours."
   uses power "the solar power system: its motor, cells and battery"
-  uses P [hp] "shaft power in loiter"
-  uses P_elec [W] "electrical load in loiter"
+  uses P: power "shaft power in loiter"
+  uses P_elec: power "electrical load in loiter"
   uses station "the station, with its sun"
   E [W*hr] "energy the battery delivers each day"
   # The cells and battery feed the motor and the electrical load.
-  P_e = P/power.motor.eta + P_elec
-  computed t_day = 24 [hr] - station.t_night
+  P_e [W] = P/power.motor.eta + P_elec
+  computed t_day [hr] = 24 [hr] - station.t_night
 
   day: power.cells.eta*station.E_sun*power.cells.S >= P_e*t_day + (1 + power.battery.loss)*E
   night: E >= P_e*station.t_night
@@ -63,7 +63,7 @@ model SquareDay "A day's sun on the cells powers the aircraft and charges the ba
 
 model SunCurve extends SquareDay "Sunlight that rises and falls through the day: the battery carries the night and the twilight."
   D [W*hr/m^2] "the day's shortfall per cell area, which the battery delivers"
-  p = P_e/(power.cells.eta*power.cells.S)
+  p [W/m^2] = P_e/(power.cells.eta*power.cells.S)
 
   # The day's sunlight covers a full day's draw, plus the battery's losses on what it delivers.
   override day: station.E_sun >= 24 [hr]*p + power.battery.loss*D
