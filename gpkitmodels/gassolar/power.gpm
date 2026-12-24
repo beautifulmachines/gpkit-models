@@ -10,7 +10,7 @@ model GasPower "An engine burning fuel from a tank, turning the propeller and a 
   eta_gen = 0.8 "generator efficiency"
   engine = Engine()
   tank = energy::FuelTank()
-  W = engine.W + tank.W
+  W [lbf] = engine.W + tank.W
 
   fuel: tank.W_max >= W_fuel
 
@@ -20,4 +20,4 @@ model SolarPower "A motor drawing on solar cells and a battery, which also feed 
   motor = propulsion::Motor()
   cells = energy::SolarCells()
   battery = energy::Battery()
-  W_span = cells.W + battery.W
+  W_span [lbf] =cells.W + battery.W

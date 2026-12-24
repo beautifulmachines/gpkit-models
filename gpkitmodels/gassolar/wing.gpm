@@ -27,12 +27,12 @@ model RectangularWing extends Wing "A rectangular wing: its planform, an airfoil
   e = 0.9 "span efficiency"
   f_fill = 0.5 "fraction of the inside that contents can fill, around the spar"
   f_margin = 1.2 "weight margin on the skin, core and spar"
-  b = (AR*S)^0.5
-  c = (S/AR)^0.5
-  h = airfoil.tau*c
+  b [m] = (AR*S)^0.5
+  c [m] = (S/AR)^0.5
+  h [m] = airfoil.tau*c
   # A 4-digit airfoil's section area is about 0.68*tau*c^2.
-  V = 0.68*airfoil.tau*c^2*b
-  V_inside = f_fill*V
+  V [m^3] = 0.68*airfoil.tau*c^2*b
+  V_inside [m^3] = f_fill*V
   airfoil = Airfoil()
   skin = Skin(S = S)
   interior = Interior(V = V)
@@ -47,7 +47,7 @@ model Airfoil "The wing's cross-section shape."
 
 
 model Skin "The wing's skin, with a mass per area."
-  uses S [m^2] "wing area"
+  uses S: area "wing area"
   W [lbf] "skin weight"
   # Upper and lower surfaces, each one ply of carbon fabric at its minimum gauge, 0.3 mm at
   # 1.6 g/cm^3.
@@ -57,7 +57,7 @@ model Skin "The wing's skin, with a mass per area."
 
 
 model WingFill "What fills the wing under its skin."
-  uses V [m^3] "volume inside"
+  uses V: volume "volume inside"
   W [lbf] "weight"
 
 
@@ -72,9 +72,9 @@ model FoamInterior extends WingFill "A wing filled with foam under its skin. Whe
 
 
 model WingSpar "What carries the wing's bending."
-  uses b [m] "span"
-  uses h [m] "spar depth"
-  uses S [m^2] "wing area"
+  uses b: length "span"
+  uses h: length "spar depth"
+  uses S: area "wing area"
   uses design "the condition the spar is sized for, with the weights it carries"
   W [lbf] "spar weight"
 
@@ -101,7 +101,7 @@ model CapSpar extends WingSpar "A spar of carbon caps, strong and stiff enough a
 
 
 model SparCaps "Carbon spar caps that taper with the bending moment of a uniform lift."
-  uses b [m] "span"
+  uses b: length "span"
   A [m^2] "cap area at the root, both caps"
   W [lbf] "cap weight"
   sigma = 500 [MPa] "allowable stress, carbon fiber"
@@ -114,10 +114,10 @@ model SparCaps "Carbon spar caps that taper with the bending moment of a uniform
 
 model SparLoadCase "Uniform lift at a load factor on a rectangular planform: the caps are strong and stiff enough at ultimate load."
   uses caps "the spar caps"
-  uses b [m] "span"
-  uses h [m] "spar depth"
-  uses W_cent [lbf] "weight carried at the wing's center"
-  uses N [-] "limit load factor"
+  uses b: length "span"
+  uses h: length "spar depth"
+  uses W_cent: force "weight carried at the wing's center"
+  uses N: dimensionless "limit load factor"
   SF = 1.5 "safety factor from limit to ultimate load"
   f_tip = 0.2 "allowable tip deflection, as a fraction of semi-span"
 
@@ -131,7 +131,7 @@ model SparLoadCase "Uniform lift at a load factor on a rectangular planform: the
 
 
 model Gust "The load factor from a sharp-edged vertical gust at the never-exceed speed."
-  uses S [m^2] "wing area"
+  uses S: area "wing area"
   uses design "the design condition, whose speed and wing loading set the gust's acceleration"
   N [-] "limit load factor"
   U_gust = 5 [m/s] "design vertical gust velocity, equivalent airspeed"

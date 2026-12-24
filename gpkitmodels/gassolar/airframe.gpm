@@ -7,9 +7,9 @@ import "wing.gpm"
 
 
 model Airframe "A wing, a fuselage and a tail. Every part's simplest choice is a fraction of the aircraft's weight, and together those make a point mass."
-  uses W_ac [lbf] "aircraft weight"
-  uses W_cent [lbf] "weight carried at the wing's center"
-  uses V_held [ft^3] "volume the fuselage holds"
+  uses W_ac: force "aircraft weight"
+  uses W_cent: force "weight carried at the wing's center"
+  uses V_held: volume "volume the fuselage holds"
   param Wing = wing::LumpedWing
   param Fuselage = fuselage::LumpedFuselage
   param Tail = tail::LumpedTail
@@ -18,7 +18,7 @@ model Airframe "A wing, a fuselage and a tail. Every part's simplest choice is a
   wing = Wing(design = design)
   fuselage = Fuselage(design = design, V_held = V_held)
   tail = Tail(design = design)
-  W_body = fuselage.W + tail.W
+  W_body [lbf] = fuselage.W + tail.W
 
 
 model LumpedAirframe extends Airframe "Every part a fraction of the aircraft's weight, with a typical drag: a point mass."
