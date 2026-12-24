@@ -13,7 +13,7 @@ model Mission "How an aircraft reaches a station and holds it."
 
 
 model GasMission extends Mission "Climbing from sea level to the station, then loitering on fuel for the required time, in legs."
-  param N = 5
+  param N: integer = 5
   t = 7 [day] "required endurance"
   climb_rate_loiter = 0 [ft/min] "rate of climb while loitering"
   W(N + 1) [lbf] "weight at the start of each leg, and at the end"
@@ -31,7 +31,7 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
   uses aircraft "the aircraft climbing"
   uses station "the station climbed to"
   uses P_elec: power "electrical load in the climb"
-  param N = 5
+  param N: integer = 5
   W(N + 1) [lbf] "weight at the start of each step, and at the top"
   t(N) [hr] "time to climb each step"
   climb_rate(N) [ft/min] "rate of climb in each step"

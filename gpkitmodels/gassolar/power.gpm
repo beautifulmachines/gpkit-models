@@ -5,7 +5,7 @@ import "propulsion.gpm"
 
 
 model GasPower "An engine burning fuel from a tank, turning the propeller and a generator for the electrical load."
-  param Engine = propulsion::SmallEngine
+  param Engine: propulsion::Engine = propulsion::SmallEngine
   W_fuel [lbf] "fuel it carries at takeoff"
   eta_gen = 0.8 "generator efficiency"
   engine = Engine()
@@ -16,7 +16,7 @@ model GasPower "An engine burning fuel from a tank, turning the propeller and a 
 
 
 model SolarPower "A motor drawing on solar cells and a battery, which also feed the electrical load."
-  param Balance = energy::SunCurve
+  param Balance: energy::SquareDay = energy::SunCurve
   motor = propulsion::Motor()
   cells = energy::SolarCells()
   battery = energy::Battery()
