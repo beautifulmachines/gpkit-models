@@ -1,22 +1,27 @@
 # Aerodynamics at a flight condition: of the wing and its airfoil, the fuselage, and the tail.
 
+import "flight.gpm"
+import "fuselage.gpm"
+import "tail.gpm"
+import "wing.gpm"
+
 
 model WingAero "A wing's drag at the lift it must give."
-  uses wing "the wing"
-  uses state "the flight condition"
+  uses wing: wing::Wing "the wing"
+  uses state: flight::FlightState "the flight condition"
   uses L: force "lift"
   D [lbf] "drag"
 
 
 model FuselageAero "A fuselage's drag."
-  uses fuselage "the fuselage"
-  uses state "the flight condition"
+  uses fuselage: fuselage::Fuselage "the fuselage"
+  uses state: flight::FlightState "the flight condition"
   D [lbf] "drag"
 
 
 model TailAero "A tail's drag."
-  uses tail "the tail"
-  uses state "the flight condition"
+  uses tail: tail::Tail "the tail"
+  uses state: flight::FlightState "the flight condition"
   D [lbf] "drag"
 
 
@@ -34,6 +39,7 @@ model FixedFuselageDragArea extends FuselageAero "Drag at a fixed drag area."
 
 
 model FiniteWingAero extends WingAero "Lift and drag: the airfoil's profile drag, and induced drag."
+  override uses wing: wing::RectangularWing "the wing"
   C_L [-] "lift coefficient"
   C_D [-] "drag coefficient"
   Re = state.rho*state.V*wing.c/state.mu
@@ -46,7 +52,7 @@ model FiniteWingAero extends WingAero "Lift and drag: the airfoil's profile drag
 
 
 model JHO1Aero2D "The JHO1 airfoil's section aerodynamics: profile drag at low Reynolds number, from XFOIL polars."
-  uses airfoil "the airfoil"
+  uses airfoil: wing::Airfoil "the airfoil"
   uses C_L: dimensionless "lift coefficient"
   uses Re: dimensionless "Reynolds number"
   c_d [-] "profile drag coefficient"
@@ -64,6 +70,7 @@ model JHO1Aero2D "The JHO1 airfoil's section aerodynamics: profile drag at low R
 
 
 model TurbulentFuselageAero extends FuselageAero "A streamlined body's drag: turbulent skin friction on its wetted area, raised by a form factor for its thickness."
+  override uses fuselage: fuselage::SpheroidFuselage "the fuselage"
   C_f [-] "skin friction coefficient"
   Re = state.rho*state.V*fuselage.l/state.mu
 
@@ -76,6 +83,7 @@ model TurbulentFuselageAero extends FuselageAero "A streamlined body's drag: tur
 
 
 model BoomTailAero extends TailAero "A boom tail's drag: turbulent skin friction on its surfaces and its boom."
+  override uses tail: tail::BoomTail "the tail"
   C_f [-] "skin friction coefficient of the surfaces, at their chord"
   C_fb [-] "skin friction coefficient of the boom, at its length"
   Re = state.rho*state.V*tail.c_h/state.mu

@@ -1,11 +1,12 @@
 # The fuselage: a streamlined shell that holds what the aircraft carries at its center.
 
 import "aero.gpm"
+import "flight.gpm"
 import "physics.gpm"
 
 
 model Fuselage "What holds the payload and whatever else sits at the center."
-  uses design "the condition the structure is sized for"
+  uses design: flight::DesignCondition "the condition the structure is sized for"
   uses V_held: volume "volume of what it holds"
   W [lbf] "weight"
   param Aero: aero::FuselageAero = aero::FixedFuselageDragArea

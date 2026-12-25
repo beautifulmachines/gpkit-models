@@ -1,6 +1,7 @@
 # The mission: climbing to a station with the payload off, then holding it. A gas aircraft lightens
 # as it burns, so its mission is a path through weight. A solar aircraft repeats one day.
 
+import "aircraft.gpm"
 import "energy.gpm"
 import "flight.gpm"
 import "physics.gpm"
@@ -8,11 +9,12 @@ import "station.gpm"
 
 
 model Mission "How an aircraft reaches a station and holds it."
-  uses aircraft "the aircraft flying it"
-  uses station "the station held"
+  uses aircraft: aircraft::Aircraft "the aircraft flying it"
+  uses station: station::StationConditions "the station held"
 
 
 model GasMission extends Mission "Climbing from sea level to the station, then loitering on fuel for the required time, in legs."
+  override uses aircraft: aircraft::GasAircraft "the aircraft flying it"
   param N: integer = 5
   t = 7 [day] "required endurance"
   climb_rate_loiter = 0 [ft/min] "rate of climb while loitering"
@@ -28,8 +30,8 @@ model GasMission extends Mission "Climbing from sea level to the station, then l
 
 
 model GasClimb "Climbing from sea level to the station in steps, each flown in the air at its top, so the last is the station's. The station is in the troposphere, where temperature falls linearly with height."
-  uses aircraft "the aircraft climbing"
-  uses station "the station climbed to"
+  uses aircraft: aircraft::GasAircraft "the aircraft climbing"
+  uses station: station::StationConditions "the station climbed to"
   uses P_elec: power "electrical load in the climb"
   param N: integer = 5
   W(N + 1) [lbf] "weight at the start of each step, and at the top"
@@ -48,7 +50,7 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
 
 
 model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weight and throttle, burning fuel along a Breguet curve."
-  uses aircraft "the aircraft flying it"
+  uses aircraft: aircraft::GasAircraft "the aircraft flying it"
   uses rho: density "air density"
   uses mu: viscosity "dynamic viscosity of air"
   uses V_wind: speed "wind speed"
@@ -71,6 +73,7 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
 
 
 model SolarMission extends Mission "Climbing to the station, then holding it day after day: the cells power the aircraft and charge the battery for the night."
+  override uses aircraft: aircraft::SolarAircraft "the aircraft flying it"
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   P_elec [W] = aircraft.systems.P_avionics + aircraft.payload.P
   state = flight::FlightState(rho = station.rho, mu = station.mu, V_wind = station.V_wind)
