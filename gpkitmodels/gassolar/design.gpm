@@ -14,14 +14,14 @@ model Design "The lightest aircraft that holds a station."
 
 
 model Gas extends Design "A gas-powered aircraft that loiters for a required time at 15,000 ft, with its fuel in the fuselage."
-  override param Aircraft: aircraft::Aircraft = aircraft::GasAircraft
+  override param Aircraft: aircraft::GasAircraft = aircraft::GasAircraft
   override param Station: station::StationConditions = station::TroposphereStation
   # Low enough for the payload to see the ground.
   station.rho = 0.771 [kg/m^3]
 
 
 model Solar extends Design "A solar-electric aircraft that stores a day's surplus to fly through the night, flying above the jet stream at the height that suits it best."
-  override param Aircraft: aircraft::Aircraft = aircraft::SolarAircraft
+  override param Aircraft: aircraft::SolarAircraft = aircraft::SolarAircraft
   override param Station: station::StationConditions = station::StratosphereStation
 
 

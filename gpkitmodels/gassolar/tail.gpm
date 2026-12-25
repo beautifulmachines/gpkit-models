@@ -1,11 +1,12 @@
 # The tail: what keeps the aircraft stable and trimmed, carried on a boom behind the wing.
 
 import "aero.gpm"
+import "flight.gpm"
 import "physics.gpm"
 
 
 model Tail "What keeps the aircraft stable and trimmed."
-  uses design "the condition the structure is sized for"
+  uses design: flight::DesignCondition "the condition the structure is sized for"
   W [lbf] "weight"
   param Aero: aero::TailAero = aero::FixedTailDragArea
 
@@ -70,9 +71,9 @@ model TailBoom "A thin-walled carbon tube from the wing to the tail."
 
 
 model BoomLoadCase "A tail surface at its greatest lift at the never-exceed speed, bending the boom at its root."
-  uses boom "the boom"
+  uses boom: TailBoom "the boom"
   uses S: area "tail surface area"
-  uses design "the design condition"
+  uses design: flight::DesignCondition "the design condition"
   F [lbf] "design tail load"
   CL_max = 1.39 "tail surface's greatest lift coefficient"
   f_safety = 1.5 "factor of safety"

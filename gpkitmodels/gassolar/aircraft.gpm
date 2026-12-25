@@ -31,6 +31,7 @@ model GasAircraft extends Aircraft "A gas-powered aircraft, with its engine and 
 
 model SolarAircraft extends Aircraft "A solar-electric aircraft, with its battery inside the wing and cells on it."
   override param Mission: mission::Mission = mission::SolarMission
+  override param Configuration: airframe::ConventionalAirframe = airframe::ConventionalAirframe
   W_cent [lbf] "weight carried at the wing's center"
   payload = payload::Payload()
   systems = systems::Systems(W_ac = W)

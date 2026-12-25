@@ -2,6 +2,7 @@
 # sized for. Station keeping is in true airspeed, against a true wind; structural limits are in
 # equivalent airspeed, which sets dynamic pressure at any altitude.
 
+import "airframe.gpm"
 import "physics.gpm"
 
 
@@ -26,8 +27,8 @@ model DesignCondition "The structure's design point: its never-exceed speed, at 
 
 
 model LevelFlight "Steady, level flight: lift equals weight, and shaft power overcomes the drag of every part."
-  uses airframe "the airframe"
-  uses state "the flight condition"
+  uses airframe: airframe::Airframe "the airframe"
+  uses state: FlightState "the flight condition"
   uses W: force "weight in flight"
   P [hp] "shaft power"
   eta_prop = 0.8 "propeller efficiency"

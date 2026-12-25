@@ -4,7 +4,6 @@ from itertools import product
 from pathlib import Path
 
 import pytest
-from gpkit.exceptions import UnboundedGP
 from gpkit.gpm import GPMError, load
 
 GASSOLAR = Path(__file__).parents[1] / "gpkitmodels" / "gassolar"
@@ -51,19 +50,20 @@ def test_solar_is_a_choice_of_aircraft():
     ),
 )
 def test_part_choices(model, configuration, wing, fuselage, tail):
-    """A combination solves if its configuration sizes the tail, and if the wing has
-    a planform wherever solar or a conventional tail needs one."""
+    """A conventional airframe needs a wing with a planform and a boom tail to size
+    against it. A lumped one needs a lumped tail, and has nowhere for solar's cells."""
     settings = {
         "aircraft.Configuration": f"airframe::{configuration}",
         "aircraft.airframe.Wing": f"wing::{wing}",
         "aircraft.airframe.Fuselage": f"fuselage::{fuselage}",
         "aircraft.airframe.Tail": f"tail::{tail}",
     }
-    conventional = configuration == "ConventionalAirframe"
-    sized = tail == ("BoomTail" if conventional else "LumpedTail")
-    needs_planform = conventional or model == "design::Solar"
-    if sized and not (needs_planform and wing == "LumpedWing"):
+    if configuration == "ConventionalAirframe":
+        fits = wing == "RectangularWing" and tail == "BoomTail"
+    else:
+        fits = model == "design::Gas" and tail == "LumpedTail"
+    if fits:
         assert weight("levels.gpm", model, settings) > 0
     else:
-        with pytest.raises((GPMError, UnboundedGP)):
+        with pytest.raises(GPMError, match="has type .* isn't one"):
             weight("levels.gpm", model, settings)

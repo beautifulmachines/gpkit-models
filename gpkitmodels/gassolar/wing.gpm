@@ -1,11 +1,12 @@
 # The wing: its planform and parts, and the load cases its spar is sized for.
 
 import "aero.gpm"
+import "flight.gpm"
 import "physics.gpm"
 
 
 model Wing "What lifts the aircraft."
-  uses design "the condition the structure is sized for"
+  uses design: flight::DesignCondition "the condition the structure is sized for"
   W [lbf] "wing weight"
   param Aero: aero::WingAero = aero::FixedLD
 
@@ -75,7 +76,7 @@ model WingSpar "What carries the wing's bending."
   uses b: length "span"
   uses h: length "spar depth"
   uses S: area "wing area"
-  uses design "the condition the spar is sized for, with the weights it carries"
+  uses design: flight::DesignCondition "the condition the spar is sized for, with the weights it carries"
   W [lbf] "spar weight"
 
 
@@ -113,7 +114,7 @@ model SparCaps "Carbon spar caps that taper with the bending moment of a uniform
 
 
 model SparLoadCase "Uniform lift at a load factor on a rectangular planform: the caps are strong and stiff enough at ultimate load."
-  uses caps "the spar caps"
+  uses caps: SparCaps "the spar caps"
   uses b: length "span"
   uses h: length "spar depth"
   uses W_cent: force "weight carried at the wing's center"
@@ -132,7 +133,7 @@ model SparLoadCase "Uniform lift at a load factor on a rectangular planform: the
 
 model Gust "The load factor from a sharp-edged vertical gust at the never-exceed speed."
   uses S: area "wing area"
-  uses design "the design condition, whose speed and wing loading set the gust's acceleration"
+  uses design: flight::DesignCondition "the design condition, whose speed and wing loading set the gust's acceleration"
   N [-] "limit load factor"
   U_gust = 5 [m/s] "design vertical gust velocity, equivalent airspeed"
   a = 2*pi "lift curve slope per radian, thin-airfoil value, an upper bound"
