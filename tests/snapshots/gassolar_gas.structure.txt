@@ -306,23 +306,30 @@
   fixed L_T
   fixed T_sl
   fixed P_elec  [aircraft.systems.P_avionics]
+  fixed rho  [station]
+  fixed rho_sl
   cons  climb_rate[:]⋅t[:] ≥ h_top/5
   cons  climb_rate[:] ≥ climb_rate_min
 [mission.climb.air[0]]
   fixed rho
   fixed rho_top  [station.rho]
+  fixed rho_sl
 [mission.climb.air[1]]
   fixed rho
   fixed rho_top  [station.rho]
+  fixed rho_sl
 [mission.climb.air[2]]
   fixed rho
   fixed rho_top  [station.rho]
+  fixed rho_sl
 [mission.climb.air[3]]
   fixed rho
   fixed rho_top  [station.rho]
+  fixed rho_sl
 [mission.climb.air[4]]
   fixed rho
   fixed rho_top  [station.rho]
+  fixed rho_sl
 [mission.climb.steps[0]]
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[0]]
