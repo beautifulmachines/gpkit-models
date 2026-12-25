@@ -6,40 +6,50 @@ import "tail.gpm"
 import "wing.gpm"
 
 
-model WingAero "A wing's drag at the lift it must give."
+interface WingAero "A wing's drag at the lift it must give."
+  uses wing: wing::Wing "the wing"
+  uses state: flight::FlightState "the flight condition"
+  uses L: force "lift"
+  D: force "drag"
+
+
+interface FuselageAero "A fuselage's drag."
+  uses fuselage: fuselage::Fuselage "the fuselage"
+  uses state: flight::FlightState "the flight condition"
+  D: force "drag"
+
+
+interface TailAero "A tail's drag."
+  uses tail: tail::Tail "the tail"
+  uses state: flight::FlightState "the flight condition"
+  D: force "drag"
+
+
+model FixedLD implements WingAero "Drag at a fixed lift-to-drag ratio of the wing alone."
   uses wing: wing::Wing "the wing"
   uses state: flight::FlightState "the flight condition"
   uses L: force "lift"
   D [lbf] "drag"
-
-
-model FuselageAero "A fuselage's drag."
-  uses fuselage: fuselage::Fuselage "the fuselage"
-  uses state: flight::FlightState "the flight condition"
-  D [lbf] "drag"
-
-
-model TailAero "A tail's drag."
-  uses tail: tail::Tail "the tail"
-  uses state: flight::FlightState "the flight condition"
-  D [lbf] "drag"
-
-
-model FixedLD extends WingAero "Drag at a fixed lift-to-drag ratio of the wing alone."
   # A best guess for a slender, long-endurance wing: the detailed wing reaches about 40.
   L_D = 40 "lift-to-drag ratio"
 
   drag: D >= L/L_D
 
 
-model FixedFuselageDragArea extends FuselageAero "Drag at a fixed drag area."
+model FixedFuselageDragArea implements FuselageAero "Drag at a fixed drag area."
+  uses fuselage: fuselage::Fuselage "the fuselage"
+  uses state: flight::FlightState "the flight condition"
+  D [lbf] "drag"
   CDA_0 = 0.1 [ft^2] "drag area of the fuselage"
 
   drag: D >= 0.5*state.rho*state.V^2*CDA_0
 
 
-model FiniteWingAero extends WingAero "Lift and drag: the airfoil's profile drag, and induced drag."
-  override uses wing: wing::RectangularWing "the wing"
+model FiniteWingAero implements WingAero "Lift and drag: the airfoil's profile drag, and induced drag."
+  uses wing: wing::RectangularWing "the wing"
+  uses state: flight::FlightState "the flight condition"
+  uses L: force "lift"
+  D [lbf] "drag"
   C_L [-] "lift coefficient"
   C_D [-] "drag coefficient"
   Re = state.rho*state.V*wing.c/state.mu
@@ -69,8 +79,10 @@ model JHO1Aero2D "The JHO1 airfoil's section aerodynamics: profile drag at low R
     Re <= 7e5
 
 
-model TurbulentFuselageAero extends FuselageAero "A streamlined body's drag: turbulent skin friction on its wetted area, raised by a form factor for its thickness."
-  override uses fuselage: fuselage::SpheroidFuselage "the fuselage"
+model TurbulentFuselageAero implements FuselageAero "A streamlined body's drag: turbulent skin friction on its wetted area, raised by a form factor for its thickness."
+  uses fuselage: fuselage::SpheroidFuselage "the fuselage"
+  uses state: flight::FlightState "the flight condition"
+  D [lbf] "drag"
   C_f [-] "skin friction coefficient"
   Re = state.rho*state.V*fuselage.l/state.mu
 
@@ -82,8 +94,10 @@ model TurbulentFuselageAero extends FuselageAero "A streamlined body's drag: tur
   drag: D >= 0.5*state.rho*state.V^2*C_f*fuselage.S*(1 + 60/fuselage.f^3 + fuselage.f/400)
 
 
-model BoomTailAero extends TailAero "A boom tail's drag: turbulent skin friction on its surfaces and its boom."
-  override uses tail: tail::BoomTail "the tail"
+model BoomTailAero implements TailAero "A boom tail's drag: turbulent skin friction on its surfaces and its boom."
+  uses tail: tail::BoomTail "the tail"
+  uses state: flight::FlightState "the flight condition"
+  D [lbf] "drag"
   C_f [-] "skin friction coefficient of the surfaces, at their chord"
   C_fb [-] "skin friction coefficient of the boom, at its length"
   Re = state.rho*state.V*tail.c_h/state.mu
@@ -95,7 +109,10 @@ model BoomTailAero extends TailAero "A boom tail's drag: turbulent skin friction
   drag: D >= 0.5*state.rho*state.V^2*(2.05*C_f*(tail.S_h + tail.S_v) + C_fb*2*pi*tail.boom.r*tail.l)
 
 
-model FixedTailDragArea extends TailAero "Drag at a fixed drag area."
+model FixedTailDragArea implements TailAero "Drag at a fixed drag area."
+  uses tail: tail::Tail "the tail"
+  uses state: flight::FlightState "the flight condition"
+  D [lbf] "drag"
   CDA_0 = 0.1 [ft^2] "drag area of the tail and boom"
 
   drag: D >= 0.5*state.rho*state.V^2*CDA_0

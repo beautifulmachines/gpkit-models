@@ -8,13 +8,14 @@ import "physics.gpm"
 import "station.gpm"
 
 
-model Mission "How an aircraft reaches a station and holds it."
+interface Mission "How an aircraft reaches a station and holds it."
   uses aircraft: aircraft::Aircraft "the aircraft flying it"
   uses station: station::StationConditions "the station held"
 
 
-model GasMission extends Mission "Climbing from sea level to the station, then loitering on fuel for the required time, in legs."
-  override uses aircraft: aircraft::GasAircraft "the aircraft flying it"
+model GasMission implements Mission "Climbing from sea level to the station, then loitering on fuel for the required time, in legs."
+  uses aircraft: aircraft::GasAircraft "the aircraft flying it"
+  uses station: station::StationConditions "the station held"
   param N: integer = 5
   t = 7 [day] "required endurance"
   climb_rate_loiter = 0 [ft/min] "rate of climb while loitering"
@@ -72,8 +73,9 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
   engine_power: P_engine >= flight.P + W_mean*climb_rate/flight.eta_prop + P_elec/aircraft.power.eta_gen
 
 
-model SolarMission extends Mission "Climbing to the station, then holding it day after day: the cells power the aircraft and charge the battery for the night."
-  override uses aircraft: aircraft::SolarAircraft "the aircraft flying it"
+model SolarMission implements Mission "Climbing to the station, then holding it day after day: the cells power the aircraft and charge the battery for the night."
+  uses aircraft: aircraft::SolarAircraft "the aircraft flying it"
+  uses station: station::StationConditions "the station held"
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   P_elec [W] = aircraft.systems.P_avionics + aircraft.payload.P
   state = flight::FlightState(rho = station.rho, mu = station.mu, V_wind = station.V_wind)

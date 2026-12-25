@@ -34,8 +34,9 @@ levels in [`gpkitmodels/gassolar/`](../gpkitmodels/gassolar/) are the worked cas
 - A design quantity with no model yet gets a default (`AR = 20`) beside its description; the
   level that models it frees it with `override AR [-]`.
 - A component is its geometry and parts; how it behaves in a condition is a model param of it
-  (`Airfoil` with `param Aero`). Where implementations swap, a declaration-only model names the
-  role (`Spar`) and each implementation extends it, named for what it assumes (`LumpedSpar`).
+  (`Airfoil` with `param Aero`). Where peers swap, an interface names the role (`TailAero`) and
+  each peer implements it, named for what it assumes (`FixedTailDragArea`). A model that refines
+  another extends it.
 - Load cases are conditions, not component properties: the component owns its sizing result
   (spar cap area), and each case bounds it.
 - When a level splits one number into physics (a structure fraction into wing mass plus the rest),
