@@ -14,6 +14,7 @@ model Fuselage "What holds the payload and whatever else sits at the center."
 
 model LumpedFuselage extends Fuselage "A fuselage whose weight is a fraction of the aircraft's, with a fixed drag area."
   override param Aero: aero::FuselageAero = aero::FixedFuselageDragArea
+  CDA_0 = 0.1 [ft^2] "drag area"
   f_fuselage = 0.03 "fuselage, as a fraction of aircraft weight"
 
   weight: W >= f_fuselage*design.W

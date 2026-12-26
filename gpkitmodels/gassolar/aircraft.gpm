@@ -37,8 +37,9 @@ model SolarAircraft extends Aircraft "A solar-electric aircraft, with its batter
   systems = systems::Systems(W_ac = W)
   power = power::SolarPower()
   airframe = Configuration(W_ac = W, W_cent = W_cent, V_held = payload.V)
-  # A large, thick wing filled with foam would be heavy enough to grow on itself.
-  airframe.wing.Interior = wing::HollowInterior
+  # The wing is hollow around its battery: a large, thick wing filled with foam would be heavy
+  # enough to grow on itself.
+  airframe.wing.rho_fill = 0 [g/cm^3]
 
   weights:
     W >= W_cent + airframe.wing.W + power.W_span

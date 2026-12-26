@@ -96,15 +96,17 @@
   free  h_root
   free  V
   free  V_inside
+  free  W_fill
   free  skin.W
   free  spar.W
   fixed e
   fixed f_fill
   fixed f_margin
   fixed N
+  fixed rho_fill
+  fixed g
   fixed tau
-  fixed interior.W
-  cons  W ≥ f_margin⋅(skin.W + interior.W + 2⋅spar.W)
+  cons  W ≥ f_margin⋅(skin.W + W_fill + 2⋅spar.W)
 [aircraft.airframe.wing.airfoil]
   fixed tau
 [aircraft.airframe.wing.skin]
@@ -113,9 +115,6 @@
   fixed rho_A
   fixed g
   cons  W ≥ rho_A⋅g⋅S
-[aircraft.airframe.wing.interior]
-  free  V
-  fixed W
 [aircraft.airframe.wing.spar]
   free  A
   free  W

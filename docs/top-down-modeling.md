@@ -33,6 +33,14 @@ levels in [`gpkitmodels/gassolar/`](../gpkitmodels/gassolar/) are the worked cas
   lowest model that sees both sides.
 - A design quantity with no model yet gets a default (`AR = 20`) beside its description; the
   level that models it frees it with `override AR [-]`.
+- Set a value to zero only when zero is the physical answer and it drops one term from a sum: the
+  shear at a beam's free tip, the density of a hollow wing's fill, the climb rate in level flight.
+  A zero that leaves a whole constraint with nothing to say is a mistake: a spar with no load has
+  no size, and a battery can't fit in no volume. Zero never means "not modeled yet"; use a best
+  guess.
+- If a quantity can be zero, name it with `=` (`W_fill [lbf] = rho_fill*g*V`), not as a free
+  variable with a constraint. A free variable is always positive, so it can't reach zero; an
+  expression drops out of the sums that read it.
 - A component is its geometry and parts; how it behaves in a condition is a model param of it
   (`Airfoil` with `param Aero`). Where peers swap, an interface names the role (`TailAero`) and
   each peer implements it, named for what it assumes (`FixedTailDragArea`). A model that refines

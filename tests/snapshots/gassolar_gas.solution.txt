@@ -98,7 +98,7 @@ rho_core : 0.024  [g/cm³] (+0.0009184) foam core density
      tau : 0.08           (+0.0009184) thickness-to-chord ratio
 
 aircraft.airframe.tail.horizontal_case
-       F : 50.44 [lbf]      design tail load
+       F : 50.32 [lbf]      design tail load
 ...constants
   CL_max : 1.39        (~0) tail surface's greatest lift coefficient
 f_safety : 1.5         (~0) factor of safety
@@ -120,21 +120,22 @@ f_safety : 1.5         (+0.05274) factor of safety
    kappa : 0.1         (-0.05274) greatest tip deflection, over length
 
 aircraft.airframe.wing
-      AR : 24.54                 aspect ratio
-       S : 2.34  [m²]            wing area
-       W : 28.17 [lbf]           wing weight
+      AR : 24.54                   aspect ratio
+       S : 2.34  [m²]              wing area
+       W : 28.17 [lbf]             wing weight
 ...constants
-       e : 0.9         (-1.125)  span efficiency
-f_margin : 1.2         (+0.6336) weight margin on the skin, core and spar
-       N : 5           (+0.376)  limit load factor of the maneuver
-  f_fill : 0.5         (0)       fraction of the inside that contents can fill, around the spar
+       e : 0.9           (-1.125)  span efficiency
+f_margin : 1.2           (+0.6336) weight margin on the skin, fill and spar
+       N : 5             (+0.376)  limit load factor of the maneuver
+rho_fill : 0.036 [g/cm³] (+0.1211) density of what fills the wing under its skin: foam, or zero if hollow
+  f_fill : 0.5           (0)       fraction of the inside that contents can fill, around the spar
 
 aircraft.airframe.wing.airfoil
 ...constants
 tau : 0.115  (-0.6308) thickness-to-chord ratio
 
 aircraft.airframe.wing.gust
-     N : 3.551            limit load factor
+     N : 3.548            limit load factor
 ...constants
 U_gust : 5     [m/s] (~0) design vertical gust velocity, equivalent airspeed
      a : 6.283       (~0) lift curve slope per radian, thin-airfoil value, an upper bound
@@ -143,11 +144,6 @@ aircraft.airframe.wing.gust_case
 ...constants
    SF : 1.5    (~0) safety factor from limit to ultimate load
 f_tip : 0.133  (~0) allowable tip deflection at limit load, as a fraction of the spar's length
-
-aircraft.airframe.wing.interior
-  W : 4.488 [lbf]             weight
-...constants
-rho : 0.036 [g/cm³] (+0.1211) foam density
 
 aircraft.airframe.wing.maneuver
 ...constants
@@ -622,23 +618,23 @@ t_night : 12.64    [h]       (0)       night, with the sun below the horizon
 
 Most Sensitive Constraints
 --------------------------
-+2.575   : W[1] ≥ W[2] + W_fuel
++2.613   : W[1] ≥ W[2] + W_fuel
++2.569   : W[2] ≥ W[3] + W_fuel
 +2.548   : V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.3 + c_2⋅(rho/rho_sl)^0
-+2.536   : W[2] ≥ W[3] + W_fuel
-+2.493   : W[0] ≤ W[5]
-+2.459   : W[0] ≥ W[1] + W_fuel
-+2.376   : W[3] ≥ W[4] + W_fuel
-+2.112   : W[4] ≥ W[5] + W_fuel
-+2.047   : W[5] ≥ m⋅g + W + W + W + W + W + W
-+1.799   : W[4] ≥ W[5] + W_fuel
++2.538   : W[0] ≤ W[5]
++2.503   : W[0] ≥ W[1] + W_fuel
++2.404   : W[3] ≥ W[4] + W_fuel
++2.136   : W[4] ≥ W[5] + W_fuel
++2.066   : W[5] ≥ m⋅g + W + W + W + W + W + W
++1.843   : W[4] ≥ W[5] + W_fuel
 +1.178   : P_engine ≥ P + (W[4]⋅W[5])^0.5⋅climb_rate[4]/eta_prop + P_avionics/eta_gen
 +1.161   : P_engine/(P_max⋅(rho/rho_sl)^1.17) ≤ 0.97
-+1.102   : W_fuel ≥ W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel
-+1.1     : W[3] ≥ W[4] + W_fuel
-+1.086   : W[2] ≥ W[3] + W_fuel
-+1.077   : W[1] ≥ W[2] + W_fuel
-+1.069   : W[0] ≥ W[1] + W_fuel
-+1.068   : W[0] ≤ W
++1.145   : W[3] ≥ W[4] + W_fuel
++1.131   : W[2] ≥ W[3] + W_fuel
++1.122   : W[1] ≥ W[2] + W_fuel
++1.115   : W[0] ≥ W[1] + W_fuel
++1.113   : W[0] ≤ W
++1.075   : W_fuel ≥ W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel
 +0.9924  : (W[4]⋅W[5])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.7503  : P ≥ (D + D + D)⋅V/eta_prop
 +0.7356  : S ≥ π²/2⋅R⋅l
@@ -654,7 +650,7 @@ Most Sensitive Constraints
 +0.6422  : z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[1]⋅W[2])^0.5
 +0.6413  : BSFC ≥ BSFC_best⋅(0.3⋅(P_engine/(P_max⋅(rho/rho_sl)^1.17))^2.6 + 0.75⋅(P_engine/(P_max⋅(rho/rho_sl)^1.17))^-0.43)
 +0.6413  : z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[0]⋅W[1])^0.5
-+0.6336  : W ≥ f_margin⋅(W + W + 2⋅W)
++0.6336  : W ≥ f_margin⋅(W + rho_fill⋅g⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5 + 2⋅W)
 +0.5962  : W_fuel ≥ W[1]⋅(z + z²/2 + z³/6 + z⁴/24)
 +0.5955  : W_fuel ≥ W[2]⋅(z + z²/2 + z³/6 + z⁴/24)
 +0.5932  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
@@ -663,9 +659,9 @@ Most Sensitive Constraints
 +0.5882  : W_fuel ≥ W[4]⋅(z + z²/2 + z³/6 + z⁴/24)
 +0.5812  : W_fuel ≥ W[5]⋅(z + z²/2 + z³/6 + z⁴/24)
 +0.5726  : (W[0]⋅W[1])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+0.557   : W_cent ≥ m⋅g + W + W + W + W + W + W_fuel
 +0.5542  : V ≥ V_wind
 +0.533   : P_engine ≥ P + (W[0]⋅W[1])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
++0.5175  : W_cent ≥ m⋅g + W + W + W + W + W + W_fuel
 +0.4829  : P ≥ (D + D + D)⋅V/eta_prop
 +0.4767  : P_engine ≥ P + (W[1]⋅W[2])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
 +0.458   : f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + W_max/(rho_fuel⋅g)
@@ -700,13 +696,12 @@ Most Sensitive Constraints
 +0.2263  : (W[3]⋅W[4])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.212   : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.212   : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
-+0.2069  : W ≥ W_cent + W
 +0.1963  : S_v⋅l ≥ V_v⋅S⋅(AR⋅S)^0.5
 +0.1804  : f = l/(2⋅R)
 +0.171   : V ≥ V_wind
++0.1617  : W ≥ W_cent + W
 +0.142   : (W[4]⋅W[5])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.1365  : W ≥ rho_A⋅g⋅S
-+0.1211  : W ≥ rho⋅g⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5
 +0.109   : V ≥ V_wind
 +0.1055  : V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
 +0.09826 : C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2

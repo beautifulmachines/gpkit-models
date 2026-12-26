@@ -37,7 +37,7 @@
        ┃┣╸W_cent ≥ m⋅g + systems.W + fuselage.W + tail.W + motor.W
        ┃┣╸V_wind/(10⋅[m/s]) ≥ c_1⋅(station.rho/rho_sl)^-1.44 + c_2⋅(station.…
        ┃┣╸state.V ≥ V_wind
-       ┃┣╸wing.W ≥ wing.f_margin⋅(skin.W + interior.W + 2⋅spar.W)
+       ┃┣╸wing.W ≥ wing.f_margin⋅(skin.W + rho_fill⋅g⋅0.68⋅airfoil.tau⋅((win…
        ┃┣╸skin.W ≥ skin.rho_A⋅g⋅wing.S
        ┃┓
        ┃┣╸[27 terms]
@@ -131,14 +131,15 @@ f_safety : 1.5         (+0.0397) factor of safety
    kappa : 0.1         (-0.0397) greatest tip deflection, over length
 
 aircraft.airframe.wing
-      AR : 28.7                  aspect ratio
-       S : 6.544 [m²]            wing area
-       W : 22.2  [lbf]           wing weight
+      AR : 28.7                    aspect ratio
+       S : 6.544 [m²]              wing area
+       W : 22.2  [lbf]             wing weight
 ...constants
-f_margin : 1.2         (+0.6524) weight margin on the skin, core and spar
-       e : 0.9         (-0.6366) span efficiency
-       N : 5           (+0.1536) limit load factor of the maneuver
-  f_fill : 0.5         (~0)      fraction of the inside that contents can fill, around the spar
+f_margin : 1.2           (+0.6524) weight margin on the skin, fill and spar
+       e : 0.9           (-0.6366) span efficiency
+       N : 5             (+0.1536) limit load factor of the maneuver
+  f_fill : 0.5           (~0)      fraction of the inside that contents can fill, around the spar
+rho_fill : 0     [g/cm³] (0)       density of what fills the wing under its skin: foam, or zero if hollow
 
 aircraft.airframe.wing.airfoil
 ...constants
@@ -154,10 +155,6 @@ aircraft.airframe.wing.gust_case
 ...constants
    SF : 1.5    (~0) safety factor from limit to ultimate load
 f_tip : 0.133  (~0) allowable tip deflection at limit load, as a fraction of the spar's length
-
-aircraft.airframe.wing.interior
-...constants
-W : 0 [lbf] (0) weight
 
 aircraft.airframe.wing.maneuver
 ...constants
@@ -273,7 +270,7 @@ Most Sensitive Constraints
 +0.8855  : W_cent ≥ m⋅g + W + W + W + W
 +0.7777  : V ≥ V_wind
 +0.7777  : V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.44 + c_2⋅(rho/rho_sl)^0.991
-+0.6524  : W ≥ f_margin⋅(W + W + 2⋅W)
++0.6524  : W ≥ f_margin⋅(W + rho_fill⋅g⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5 + 2⋅W)
 +0.4988  : W ≥ rho_A⋅g⋅S
 +0.3706  : E_sun ≥ 24⋅[h]⋅(P/eta + P_avionics + P)/(eta⋅S) + loss⋅D
 +0.3518  : S ≤ S
