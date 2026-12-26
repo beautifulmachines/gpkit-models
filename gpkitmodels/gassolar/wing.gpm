@@ -5,22 +5,26 @@ import "flight.gpm"
 import "physics.gpm"
 
 
-model Wing "What lifts the aircraft."
+interface Wing "What lifts the aircraft."
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  W: force "wing weight"
+  param Aero: aero::WingAero
+
+
+model LumpedWing implements Wing "A wing whose weight is a fraction of the aircraft's, covering its structure for every load it must carry."
   uses design: flight::DesignCondition "the condition the structure is sized for"
   W [lbf] "wing weight"
   param Aero: aero::WingAero = aero::FixedLD
-
-
-model LumpedWing extends Wing "A wing whose weight is a fraction of the aircraft's, covering its structure for every load it must carry."
-  override param Aero: aero::WingAero = aero::FixedLD
   # About gassolar's gas wing; optimistic for solar, whose wing is large to carry its cells.
   f_wing = 0.1 "wing, as a fraction of aircraft weight"
 
   weight: W >= f_wing*design.W
 
 
-model RectangularWing extends Wing "A rectangular wing: its planform, an airfoil, a skin, what fills it, and a spar."
-  override param Aero: aero::WingAero = aero::FiniteWingAero
+model RectangularWing implements Wing "A rectangular wing: its planform, an airfoil, a skin, what fills it, and a spar."
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  W [lbf] "wing weight"
+  param Aero: aero::WingAero = aero::FiniteWingAero
   S [m^2] "wing area"
   AR [-] "aspect ratio"
   N = 5 "limit load factor of the maneuver"
