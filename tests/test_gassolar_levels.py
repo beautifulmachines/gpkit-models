@@ -19,11 +19,11 @@ def weight(file, model, settings=None):
     "model, expected",
     [
         ("GasPointMass", 252.084),
-        ("GasAirframe", 190.107),
-        ("design::Gas", 225.061),
-        ("SolarAirframe", 85.159),
-        ("design::Solar", 93.597),
-        ("design::Solar25", 210.803),
+        ("GasAirframe", 190.247),
+        ("design::Gas", 225.273),
+        ("SolarAirframe", 85.189),
+        ("design::Solar", 93.633),
+        ("design::Solar25", 211.009),
     ],
 )
 def test_level(model, expected):
@@ -36,7 +36,7 @@ def test_solar_is_a_choice_of_aircraft():
         "Aircraft": "aircraft::SolarAircraft",
         "Station": "station::StratosphereStation",
     }
-    assert weight("design.gpm", "Design", settings) == pytest.approx(93.597, rel=1e-4)
+    assert weight("design.gpm", "Design", settings) == pytest.approx(93.633, rel=1e-4)
 
 
 @pytest.mark.parametrize("model", ["design::Gas", "design::Solar"])

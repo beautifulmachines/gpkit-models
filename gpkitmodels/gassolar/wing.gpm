@@ -1,4 +1,4 @@
-# The wing: its planform and parts, and the load cases its spar is sized for.
+# The wing: its planform and parts, and the load cases it is sized for.
 
 import "aero.gpm"
 import "flight.gpm"
@@ -21,25 +21,29 @@ model LumpedWing extends Wing "A wing whose weight is a fraction of the aircraft
 
 model RectangularWing extends Wing "A rectangular wing: its planform, an airfoil, a skin, what fills it, and a spar."
   override param Aero: aero::WingAero = aero::FiniteWingAero
-  param Spar: WingSpar = CapSpar
   param Interior: WingFill = FoamInterior
   S [m^2] "wing area"
   AR [-] "aspect ratio"
+  N = 5 "limit load factor of the maneuver"
   e = 0.9 "span efficiency"
   f_fill = 0.5 "fraction of the inside that contents can fill, around the spar"
   f_margin = 1.2 "weight margin on the skin, core and spar"
   b [m] = (AR*S)^0.5
   c [m] = (S/AR)^0.5
-  h [m] = airfoil.tau*c
+  h_root [m] = airfoil.tau*c
   # A 4-digit airfoil's section area is about 0.68*tau*c^2.
   V [m^3] = 0.68*airfoil.tau*c^2*b
   V_inside [m^3] = f_fill*V
   airfoil = Airfoil()
   skin = Skin(S = S)
   interior = Interior(V = V)
-  spar = Spar(b = b, h = h, S = S, design = design)
+  # One side of the wing: the spar runs through the fuselage, so its root is the centerline.
+  spar = CapSpar(L = b/2, h_root = h_root)
+  maneuver = BendingCase(spar = spar, W_cent = design.W_cent, N = N)
+  gust = Gust(V = design.V_ne, W_S = design.W/S)
+  gust_case = BendingCase(spar = spar, W_cent = design.W_cent, N = gust.N)
 
-  weight: W >= f_margin*(skin.W + interior.W + spar.W)
+  weight: W >= f_margin*(skin.W + interior.W + 2*spar.W)
 
 
 model Airfoil "The wing's cross-section shape."
@@ -72,70 +76,43 @@ model FoamInterior extends WingFill "A wing filled with foam under its skin. Whe
   weight: W >= rho*physics::g*V
 
 
-model WingSpar "What carries the wing's bending."
-  uses b: length "span"
-  uses h: length "spar depth"
-  uses S: area "wing area"
-  uses design: flight::DesignCondition "the condition the spar is sized for, with the weights it carries"
-  W [lbf] "spar weight"
-
-
-model LumpedSpar extends WingSpar "A spar strong enough for a maneuver, its weight in one relation: heavier with load and with span squared."
-  N = 2.5 "limit load factor"
-  SF = 1.5 "safety factor from limit to ultimate load"
-  sigma = 500 [MPa] "allowable stress, carbon fiber"
-  rho = 1600 [kg/m^3] "density, carbon fiber"
-
-  # Uniform lift less the weight spread with it leaves the center weight, whose root moment
-  # N*W_cent*b/8 two caps carry as a couple, tapering with the moment to a third of the root's mass.
-  weight: W >= rho*physics::g*SF*N*design.W_cent*b^2/(12*sigma*h)
-
-
-model CapSpar extends WingSpar "A spar of carbon caps, strong and stiff enough at ultimate load, in a maneuver and in a gust at the never-exceed speed."
-  N = 5 "limit load factor of the maneuver"
-  caps = SparCaps(b = b)
-  gust = Gust(S = S, design = design)
-  maneuver_case = SparLoadCase(caps = caps, b = b, h = h, W_cent = design.W_cent, N = N)
-  gust_case = SparLoadCase(caps = caps, b = b, h = h, W_cent = design.W_cent, N = gust.N)
-
-  weight: W >= caps.W
-
-
-model SparCaps "Carbon spar caps that taper with the bending moment of a uniform lift."
-  uses b: length "span"
+model CapSpar "One side of a spar: two carbon caps, tapering with the bending moment of a uniform lift from the root to the wing tip."
+  uses L: length "length of this side, root to tip"
+  uses h_root: length "depth at the root"
   A [m^2] "cap area at the root, both caps"
-  W [lbf] "cap weight"
+  W [lbf] "weight of this side"
   sigma = 500 [MPa] "allowable stress, carbon fiber"
   E = 120 [GPa] "modulus, carbon fiber"
-  rho = 1600 [kg/m^3] "density"
+  rho = 1600 [kg/m^3] "density, carbon fiber"
+  # The two caps, each of area A/2, carry the moment as a couple.
+  M_max [N*m] = sigma*A*h_root/2 "root bending moment at the allowable stress"
+  EI [N*m^2] = E*A*h_root^2/4 "bending stiffness at the root"
 
-  # The caps taper with the bending moment, so their mass is a third of the root's times the span.
-  weight: W >= rho*physics::g*A*b/3
+  # The caps taper with the bending moment, so their mass is a third of the root's times the length.
+  weight: W >= rho*physics::g*A*L/3
 
 
-model SparLoadCase "Uniform lift at a load factor on a rectangular planform: the caps are strong and stiff enough at ultimate load."
-  uses caps: SparCaps "the spar caps"
-  uses b: length "span"
-  uses h: length "spar depth"
+model BendingCase "Uniform lift at a load factor, bending a spar that is strong enough at ultimate load and stiff enough at limit load."
+  uses spar: CapSpar "one side of the wing's spar"
   uses W_cent: force "weight carried at the wing's center"
   uses N: dimensionless "limit load factor"
   SF = 1.5 "safety factor from limit to ultimate load"
-  f_tip = 0.2 "allowable tip deflection, as a fraction of semi-span"
+  f_tip = 0.133 "allowable tip deflection at limit load, as a fraction of the spar's length"
+  # Weight spread along the span like the lift relieves it, so the net load is uniform and carries
+  # only the center weight: half of it on each side, acting halfway to the tip.
+  M_root [N*m] = N*W_cent*spar.L/4 "root bending moment at limit load"
 
-  # Weight spread along the span like the lift relieves it, so the net load is uniform and
-  # carries only the center weight: the root moment N*W_cent*b/8 is carried as a couple
-  # between the two caps, each of area A/2.
-  strength: caps.A >= SF*N*W_cent*b/(4*caps.sigma*h)
+  strength: spar.M_max >= SF*M_root
   # The caps taper with the bending moment, so curvature is the same along the span and the tip
-  # deflection is M*L^2/(2*E*I) at the root.
-  stiffness: caps.A >= SF*N*W_cent*b^2/(8*caps.E*h^2*f_tip)
+  # deflection is M_root*L^2/(2*EI).
+  stiffness: spar.EI >= M_root*spar.L/(2*f_tip)
 
 
-model Gust "The load factor from a sharp-edged vertical gust at the never-exceed speed."
-  uses S: area "wing area"
-  uses design: flight::DesignCondition "the design condition, whose speed and wing loading set the gust's acceleration"
+model Gust "The load factor from a sharp-edged vertical gust."
+  uses V: speed "equivalent airspeed the gust is met at"
+  uses W_S: pressure "wing loading"
   N [-] "limit load factor"
   U_gust = 5 [m/s] "design vertical gust velocity, equivalent airspeed"
   a = 2*pi "lift curve slope per radian, thin-airfoil value, an upper bound"
 
-  gust: N >= 1 + 0.5*physics::rho_sl*design.V_ne*a*U_gust*S/design.W
+  gust: N >= 1 + 0.5*physics::rho_sl*V*a*U_gust/W_S

@@ -178,7 +178,7 @@
   free  W
   free  b
   free  c
-  free  h
+  free  h_root
   free  V
   free  V_inside
   free  interior.W
@@ -187,8 +187,9 @@
   fixed e
   fixed f_fill
   fixed f_margin
+  fixed N
   fixed tau
-  cons  W ≥ f_margin⋅(skin.W + interior.W + spar.W)
+  cons  W ≥ f_margin⋅(skin.W + interior.W + 2⋅spar.W)
 [aircraft.airframe.wing.airfoil]
   fixed tau
 [aircraft.airframe.wing.skin]
@@ -204,55 +205,53 @@
   fixed g
   cons  W ≥ rho⋅g⋅V
 [aircraft.airframe.wing.spar]
-  free  W
-  free  b
-  free  h
-  free  S  [aircraft.airframe.wing.S]
-  free  caps.W
-  fixed N
-  cons  W ≥ caps.W
-[aircraft.airframe.wing.spar.caps]
   free  A
   free  W
-  free  b
+  free  EI
+  free  h_root
+  free  L
+  free  M_max
   fixed E
   fixed rho
   fixed sigma
   fixed g
-  cons  W ≥ rho⋅g⋅A⋅b/3
-[aircraft.airframe.wing.spar.gust]
+  cons  W ≥ rho⋅g⋅A⋅L/3
+[aircraft.airframe.wing.maneuver]
+  free  M_root
+  free  W_cent  [aircraft.W_cent]
+  free  A  [aircraft.airframe.wing.spar]
+  free  AR  [aircraft.airframe.wing]
+  free  S  [aircraft.airframe.wing]
+  fixed f_tip
+  fixed SF
+  fixed N  [aircraft.airframe.wing.N]
+  fixed E  [aircraft.airframe.wing.spar]
+  fixed sigma  [aircraft.airframe.wing.spar]
+  fixed tau  [aircraft.airframe.wing.airfoil]
+  cons  sigma⋅A⋅tau⋅(S/AR)^0.5/2 ≥ SF⋅M_root
+  cons  E⋅A⋅(tau⋅(S/AR)^0.5)²/4 ≥ M_root⋅(AR⋅S)^0.5/2/(2⋅f_tip)
+[aircraft.airframe.wing.gust]
   free  N
-  free  S  [aircraft.airframe.wing.S]
-  free  V_ne  [aircraft.airframe.design]
-  free  W  [aircraft]
+  free  V  [aircraft.airframe.design.V_ne]
+  free  W_S
   fixed a
   fixed U_gust
   fixed rho_sl
-  cons  N ≥ 1 + 0.5⋅rho_sl⋅V_ne⋅a⋅U_gust⋅S/W
-[aircraft.airframe.wing.spar.maneuver_case]
-  free  b
-  free  h
+  cons  N ≥ 1 + 0.5⋅rho_sl⋅V⋅a⋅U_gust/W_S
+[aircraft.airframe.wing.gust_case]
+  free  M_root
+  free  N  [aircraft.airframe.wing.gust.N]
   free  W_cent  [aircraft.W_cent]
-  free  A  [aircraft.airframe.wing.spar.caps]
+  free  A  [aircraft.airframe.wing.spar]
+  free  AR  [aircraft.airframe.wing]
+  free  S  [aircraft.airframe.wing]
   fixed f_tip
   fixed SF
-  fixed N  [aircraft.airframe.wing.spar.N]
-  fixed E  [aircraft.airframe.wing.spar.caps]
-  fixed sigma  [aircraft.airframe.wing.spar.caps]
-  cons  A ≥ SF⋅N⋅W_cent⋅b/(4⋅sigma⋅h)
-  cons  A ≥ SF⋅N⋅W_cent⋅b²/(8⋅E⋅h²⋅f_tip)
-[aircraft.airframe.wing.spar.gust_case]
-  free  b
-  free  h
-  free  N  [aircraft.airframe.wing.spar.gust.N]
-  free  W_cent  [aircraft.W_cent]
-  free  A  [aircraft.airframe.wing.spar.caps]
-  fixed f_tip
-  fixed SF
-  fixed E  [aircraft.airframe.wing.spar.caps]
-  fixed sigma  [aircraft.airframe.wing.spar.caps]
-  cons  A ≥ SF⋅N⋅W_cent⋅b/(4⋅sigma⋅h)
-  cons  A ≥ SF⋅N⋅W_cent⋅b²/(8⋅E⋅h²⋅f_tip)
+  fixed E  [aircraft.airframe.wing.spar]
+  fixed sigma  [aircraft.airframe.wing.spar]
+  fixed tau  [aircraft.airframe.wing.airfoil]
+  cons  sigma⋅A⋅tau⋅(S/AR)^0.5/2 ≥ SF⋅M_root
+  cons  E⋅A⋅(tau⋅(S/AR)^0.5)²/4 ≥ M_root⋅(AR⋅S)^0.5/2/(2⋅f_tip)
 [station]
   free  V_wind
   fixed c_1
