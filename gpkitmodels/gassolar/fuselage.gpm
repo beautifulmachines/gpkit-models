@@ -5,22 +5,29 @@ import "flight.gpm"
 import "physics.gpm"
 
 
-model Fuselage "What holds the payload and whatever else sits at the center."
+interface Fuselage "What holds the payload and whatever else sits at the center."
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  uses V_held: volume "volume of what it holds"
+  W: force "weight"
+  param Aero: aero::FuselageAero
+
+
+model LumpedFuselage implements Fuselage "A fuselage whose weight is a fraction of the aircraft's, with a fixed drag area."
   uses design: flight::DesignCondition "the condition the structure is sized for"
   uses V_held: volume "volume of what it holds"
   W [lbf] "weight"
   param Aero: aero::FuselageAero = aero::FixedFuselageDragArea
-
-
-model LumpedFuselage extends Fuselage "A fuselage whose weight is a fraction of the aircraft's, with a fixed drag area."
-  override param Aero: aero::FuselageAero = aero::FixedFuselageDragArea
+  CDA_0 = 0.1 [ft^2] "drag area"
   f_fuselage = 0.03 "fuselage, as a fraction of aircraft weight"
 
   weight: W >= f_fuselage*design.W
 
 
-model SpheroidFuselage extends Fuselage "A streamlined shell, a prolate spheroid, holding what the aircraft carries at its center."
-  override param Aero: aero::FuselageAero = aero::TurbulentFuselageAero
+model SpheroidFuselage implements Fuselage "A streamlined shell, a prolate spheroid, holding what the aircraft carries at its center."
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  uses V_held: volume "volume of what it holds"
+  W [lbf] "weight"
+  param Aero: aero::FuselageAero = aero::TurbulentFuselageAero
   l [m] "length"
   R [m] "radius"
   f [-] "fineness ratio, length over diameter"

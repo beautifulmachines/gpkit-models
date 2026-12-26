@@ -5,22 +5,27 @@ import "flight.gpm"
 import "physics.gpm"
 
 
-model Tail "What keeps the aircraft stable and trimmed."
+interface Tail "What keeps the aircraft stable and trimmed."
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  W: force "weight"
+  param Aero: aero::TailAero
+
+
+model LumpedTail implements Tail "The tail and its boom, with a weight that is a fraction of the aircraft's and a fixed drag area."
   uses design: flight::DesignCondition "the condition the structure is sized for"
   W [lbf] "weight"
   param Aero: aero::TailAero = aero::FixedTailDragArea
-
-
-model LumpedTail extends Tail "The tail and its boom, with a weight that is a fraction of the aircraft's and a fixed drag area."
-  override param Aero: aero::TailAero = aero::FixedTailDragArea
+  CDA_0 = 0.1 [ft^2] "drag area of the tail and boom"
   # About the boom tail's share of aircraft weight, for gas and solar alike.
   f_tail = 0.03 "tail and boom, as a fraction of aircraft weight"
 
   weight: W >= f_tail*design.W
 
 
-model BoomTail extends Tail "A horizontal and a vertical tail on a carbon tube boom."
-  override param Aero: aero::TailAero = aero::BoomTailAero
+model BoomTail implements Tail "A horizontal and a vertical tail on a carbon tube boom."
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  W [lbf] "weight"
+  param Aero: aero::TailAero = aero::BoomTailAero
   l [ft] "boom length, the tail's moment arm"
   S_h [ft^2] "horizontal tail area"
   S_v [ft^2] "vertical tail area"
