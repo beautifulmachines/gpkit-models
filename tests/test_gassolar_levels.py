@@ -7,6 +7,7 @@ import pytest
 from gpkit.gpm import GPMError, load
 
 GASSOLAR = Path(__file__).parents[1] / "gpkitmodels" / "gassolar"
+LIB = "gpkitmodels/gassolar/"  # how a setting names one of its files
 
 
 def weight(file, model, settings=None):
@@ -20,10 +21,10 @@ def weight(file, model, settings=None):
     [
         ("GasPointMass", 252.084),
         ("GasAirframe", 190.247),
-        ("design::Gas", 225.273),
+        (f"{LIB}design::Gas", 225.273),
         ("SolarAirframe", 85.189),
-        ("design::Solar", 93.633),
-        ("design::Solar25", 211.009),
+        (f"{LIB}design::Solar", 93.633),
+        (f"{LIB}design::Solar25", 211.009),
     ],
 )
 def test_level(model, expected):
@@ -33,13 +34,13 @@ def test_level(model, expected):
 def test_solar_is_a_choice_of_aircraft():
     "Gas and solar are two choices on one problem, Design."
     settings = {
-        "Aircraft": "aircraft::SolarAircraft",
-        "Station": "station::StratosphereStation",
+        "Aircraft": f"{LIB}aircraft::SolarAircraft",
+        "Station": f"{LIB}station::StratosphereStation",
     }
     assert weight("design.gpm", "Design", settings) == pytest.approx(93.633, rel=1e-4)
 
 
-@pytest.mark.parametrize("model", ["design::Gas", "design::Solar"])
+@pytest.mark.parametrize("model", [f"{LIB}design::Gas", f"{LIB}design::Solar"])
 @pytest.mark.parametrize("configuration", ["LumpedAirframe", "ConventionalAirframe"])
 @pytest.mark.parametrize(
     "wing, fuselage, tail",
@@ -53,15 +54,15 @@ def test_part_choices(model, configuration, wing, fuselage, tail):
     """A conventional airframe needs a wing with a planform and a boom tail to size
     against it. A lumped one needs a lumped tail, and has nowhere for solar's cells."""
     settings = {
-        "aircraft.Configuration": f"airframe::{configuration}",
-        "aircraft.airframe.Wing": f"wing::{wing}",
-        "aircraft.airframe.Fuselage": f"fuselage::{fuselage}",
-        "aircraft.airframe.Tail": f"tail::{tail}",
+        "aircraft.Configuration": f"{LIB}airframe::{configuration}",
+        "aircraft.airframe.Wing": f"{LIB}wing::{wing}",
+        "aircraft.airframe.Fuselage": f"{LIB}fuselage::{fuselage}",
+        "aircraft.airframe.Tail": f"{LIB}tail::{tail}",
     }
     if configuration == "ConventionalAirframe":
         fits = wing == "RectangularWing" and tail == "BoomTail"
     else:
-        fits = model == "design::Gas" and tail == "LumpedTail"
+        fits = model == f"{LIB}design::Gas" and tail == "LumpedTail"
     if fits:
         assert weight("levels.gpm", model, settings) > 0
     else:

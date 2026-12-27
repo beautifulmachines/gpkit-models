@@ -1,0 +1,2 @@
+# A library of sizing models. This file makes the folder a GPM library, so another project can
+# write: from gpkitmodels/gassolar import wing
