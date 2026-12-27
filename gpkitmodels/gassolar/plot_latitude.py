@@ -14,12 +14,13 @@ from gpkit.gpm import load
 from sun import sun
 
 HERE = Path(__file__).parent
+LIB = "gpkitmodels/gassolar/"  # how load names one of its files
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
 BANDS = {"Gas": "troposphere", "Solar": "stratosphere"}
 # Each level's model, by architecture, and its line style.
 LEVELS = {
     "Point mass": ({"Gas": "GasPointMass"}, ":"),
-    "Full detail": ({"Gas": "design::Gas", "Solar": "design::Solar"}, "-"),
+    "Full detail": ({"Gas": f"{LIB}design::Gas", "Solar": f"{LIB}design::Solar"}, "-"),
 }
 YMAX = 250
 latitudes = np.arange(0, 41, 2)

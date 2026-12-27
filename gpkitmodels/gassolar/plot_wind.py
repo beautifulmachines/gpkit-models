@@ -12,6 +12,7 @@ from gpkit.exceptions import Infeasible
 from gpkit.gpm import load
 
 HERE = Path(__file__).parent
+LIB = "gpkitmodels/gassolar/"  # how load names one of its files
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
 AIR = {
     "Gas": {},
@@ -24,7 +25,7 @@ AIR = {
 LEVELS = {
     "Point mass": ({"Gas": "GasPointMass"}, ":"),
     "Airframe": ({"Gas": "GasAirframe", "Solar": "SolarAirframe"}, "--"),
-    "Full detail": ({"Gas": "design::Gas", "Solar": "design::Solar"}, "-"),
+    "Full detail": ({"Gas": f"{LIB}design::Gas", "Solar": f"{LIB}design::Solar"}, "-"),
 }
 YMAX = 130
 winds = np.linspace(8, 52, 45)
@@ -35,7 +36,7 @@ for label, (models, style) in LEVELS.items():
         weights = []
         for vw in winds:
             settings = {
-                "Station": "station::StationConditions",
+                "Station": f"{LIB}station::StationConditions",
                 "station.V_wind": f"{vw} [knot]",
                 **AIR[name],
             }
