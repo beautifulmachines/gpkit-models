@@ -11,7 +11,6 @@ import numpy as np
 from fit_wind import fit
 from gpkit.exceptions import Infeasible
 from gpkit.gpm import load
-from sun import sun
 
 HERE = Path(__file__).parent
 LIB = "gpkitmodels/gassolar/"  # how load names one of its files
@@ -27,19 +26,18 @@ latitudes = np.arange(0, 41, 2)
 
 
 def station(name, lat):
-    "Settings for the station at a latitude: its sun and its wind fit."
-    e_sun, t_night, k = sun(lat)
+    "Settings for the station at a latitude, with a wind fit that covers it."
     c_1, p_1, c_2, p_2, rho, _, _ = fit(BANDS[name], lat)
     return {
-        "station.E_sun": f"{e_sun / 1000} [kW*hr/m^2]",
-        "station.t_night": f"{t_night} [hr]",
-        "station.k": f"{k} [W/(m^2*hr)]",
-        "station.c_1": str(c_1),
-        "station.p_1": str(p_1),
-        "station.c_2": str(c_2),
-        "station.p_2": str(p_2),
-        "station.rho_min": f"{rho.min()} [kg/m^3]",
-        "station.rho_max": f"{rho.max()} [kg/m^3]",
+        "mission.latitude": f"{lat} [deg]",
+        # Never zero, since the station divides by it.
+        "mission.station.latitude_max": f"{max(lat, 1)} [deg]",
+        "mission.station.c_1": str(c_1),
+        "mission.station.p_1": str(p_1),
+        "mission.station.c_2": str(c_2),
+        "mission.station.p_2": str(p_2),
+        "mission.station.rho_min": f"{rho.min()} [kg/m^3]",
+        "mission.station.rho_max": f"{rho.max()} [kg/m^3]",
     }
 
 

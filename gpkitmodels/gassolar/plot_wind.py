@@ -14,13 +14,7 @@ from gpkit.gpm import load
 HERE = Path(__file__).parent
 LIB = "gpkitmodels/gassolar/"  # how load names one of its files
 COLORS = {"Gas": "#f47230", "Solar": "#257de0"}
-AIR = {
-    "Gas": {},
-    "Solar": {
-        "station.rho": "0.2 [kg/m^3]",
-        "station.mu": "1.42e-5 [kg/(m*s)]",
-    },
-}
+AIR = {"Gas": {}, "Solar": {"mission.station.rho": "0.2 [kg/m^3]"}}
 # Each level's model, by architecture, and its line style.
 LEVELS = {
     "Point mass": ({"Gas": "GasPointMass"}, ":"),
@@ -35,11 +29,9 @@ for label, (models, style) in LEVELS.items():
     for name, model in models.items():
         weights = []
         for vw in winds:
-            settings = {
-                "Station": f"{LIB}station::StationConditions",
-                "station.V_wind": f"{vw} [knot]",
-                **AIR[name],
-            }
+            settings = {"mission.station.V_wind": f"{vw} [knot]", **AIR[name]}
+            # The wind is given, so the fit to density gives none.
+            settings |= {"mission.station.c_1": "1e-9", "mission.station.c_2": "0"}
             m = load(HERE / "levels.gpm", model, settings=settings)
             try:
                 weights.append(m.solve(verbosity=0).cost.to("lbf").magnitude)

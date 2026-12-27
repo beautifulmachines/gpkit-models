@@ -40,8 +40,8 @@ Unexpectedly Tight Constraints:
 Solution
 --------
 ...constants
-     g : 9.81  [m/s²]  (+4.036) gravitational acceleration
-rho_sl : 1.225 [kg/m³] (+3.726) sea-level air density, the reference for equivalent airspeed
+     g : 9.81  [m/s²]  (+4.036)  gravitational acceleration
+rho_sl : 1.225 [kg/m³] (+0.4136) sea-level air density, the reference for equivalent airspeed
 
 aircraft
      W : 225.3 [lbf]  takeoff weight
@@ -200,8 +200,9 @@ W_avionics : 4     [lbf] (+0.09758) avionics weight
 mission
              W[:] : [ 223   192   165   140   117   94.9 ] [lbf] weight at the start of each leg, and at the end
 ...constants
-                t : 7 [d]      (+3.213) required endurance
-climb_rate_loiter : 0 [ft/min] (0)      rate of climb while loitering
+                t : 7  [d]      (+3.213) required endurance
+climb_rate_loiter : 0  [ft/min] (0)      rate of climb while loitering
+         latitude : 38 [deg]    (0)      north latitude of the station
 
 mission.climb
           W[:] : [ 225    225    224    224    223    223   ] [lbf]    weight at the start of each step, and at the top
@@ -603,24 +604,22 @@ C_Lmax : 1.3       (~0) maximum lift coefficient
 mission.legs[4].state
 V : 62.46 [kn]  airspeed
 
-station
- V_wind : 62.46    [kn]                wind speed to hold station against
+mission.station
+      V_wind : 62.46    [kn]               wind speed to hold station against
 ...constants
-    rho : 0.771    [kg/m³]   (-4.092)  air density at altitude
-    c_1 : 1.76               (+2.548)
-     mu : 1.64e-05 [kg/m/s]  (+0.4961) dynamic viscosity of air at altitude
-  E_sun : 8.44     [h⋅kW/m²] (0)       the day's sunlight per area
-    c_2 : 0                  (0)
-      k : 331      [W/h/m²]  (0)       how fast sunlight rises after sunrise and falls before sunset
-rho_max : 1.06     [kg/m³]   (0)       greatest density the fit covers
-rho_min : 0.577    [kg/m³]   (0)       least density the fit covers
-t_night : 12.64    [h]       (0)       night, with the sun below the horizon
+         rho : 0.771    [kg/m³]  (-4.092)  air density at altitude
+         c_1 : 1.76              (+2.548)
+          mu : 1.64e-05 [kg/m/s] (+0.4961) dynamic viscosity of air at altitude
+         c_2 : 0                 (0)
+latitude_max : 38       [deg]    (0)       highest latitude the wind covers
+     rho_max : 1.06     [kg/m³]  (0)       greatest density the fit covers
+     rho_min : 0.577    [kg/m³]  (0)       least density the fit covers
 
 Most Sensitive Constraints
 --------------------------
 +2.613   : W[1] ≥ W[2] + W_fuel
 +2.569   : W[2] ≥ W[3] + W_fuel
-+2.548   : V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.3 + c_2⋅(rho/rho_sl)^0
++2.548   : V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/(1.225⋅[kg/m³]))^-1.3 + c_2⋅(rho/(1.225⋅[kg/m³]))^0
 +2.538   : W[0] ≤ W[5]
 +2.503   : W[0] ≥ W[1] + W_fuel
 +2.404   : W[3] ≥ W[4] + W_fuel

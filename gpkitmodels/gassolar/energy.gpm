@@ -3,7 +3,7 @@
 
 import "physics.gpm"
 import "power.gpm"
-import "station.gpm"
+import "sun.gpm"
 
 
 model FuelTank "A fuel tank, whose weight is a fraction of the fuel it can hold."
@@ -53,14 +53,14 @@ model SquareDay "A day's sun on the cells powers the aircraft and charges the ba
   uses power: power::SolarPower "the solar power system: its motor, cells and battery"
   uses P: power "shaft power in loiter"
   uses P_elec: power "electrical load in loiter"
-  uses station: station::StationConditions "the station, with its sun"
+  uses sun: sun::WinterSun "the day's sun"
   E [W*hr] "energy the battery delivers each day"
   # The cells and battery feed the motor and the electrical load.
   P_e [W] = P/power.motor.eta + P_elec
-  computed t_day [hr] = 24 [hr] - station.t_night
+  computed t_day [hr] = 24 [hr] - sun.t_night
 
-  day: power.cells.eta*station.E_sun*power.cells.S >= P_e*t_day + (1 + power.battery.loss)*E
-  night: E >= P_e*station.t_night
+  day: power.cells.eta*sun.E_sun*power.cells.S >= P_e*t_day + (1 + power.battery.loss)*E
+  night: E >= P_e*sun.t_night
 
 
 model SunCurve extends SquareDay "Sunlight that rises and falls through the day: the battery carries the night and the twilight."
@@ -68,8 +68,8 @@ model SunCurve extends SquareDay "Sunlight that rises and falls through the day:
   p [W/m^2] = P_e/(power.cells.eta*power.cells.S)
 
   # The day's sunlight covers a full day's draw, plus the battery's losses on what it delivers.
-  override day: station.E_sun >= 24 [hr]*p + power.battery.loss*D
+  override day: sun.E_sun >= 24 [hr]*p + power.battery.loss*D
   # Near sunrise and sunset sunlight is close to linear in time, so each twilight shortfall is a
   # triangle: p^2/(2*k) at dawn and again at dusk.
-  override night: D >= p*station.t_night + p^2/station.k
+  override night: D >= p*sun.t_night + p^2/sun.k
   delivered: E >= power.cells.eta*power.cells.S*D

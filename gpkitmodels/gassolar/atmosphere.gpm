@@ -1,0 +1,11 @@
+# The standard atmosphere, for any aircraft that flies in it.
+
+import "physics.gpm"
+
+
+model TroposphereAir "Air in the standard troposphere, at a fraction of the height where it has a given density."
+  uses rho_top: density "density at the full height"
+  param f: number = 1 "height, as a fraction of the full height"
+  # Temperature falls linearly with height, and density goes as temperature to the power
+  # g/(R*L_T) - 1 = 4.256.
+  computed rho [kg/m^3] =physics::rho_sl*(1 - f*(1 - (rho_top/physics::rho_sl)^(1/4.256)))^4.256

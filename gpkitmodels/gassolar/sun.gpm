@@ -1,0 +1,17 @@
+# The day's sun, for aircraft that live on it.
+
+
+model WinterSun "The sun on the December solstice at a north latitude, above the atmosphere."
+  uses latitude: dimensionless "north latitude"
+  # Both are for the solstice. On day n of the year, tilt is about 23.44 [deg]*cos(2*pi*(n + 10)/365),
+  # negative in summer, and P_0 is 1361 [W/m^2]/(1 + 0.017*sin(2*pi*(n - 93)/365))^2.
+  P_0 = 1407 [W/m^2] "sunlight on a surface facing the sun"
+  tilt = 23.44 [deg] "how far south of the equator the sun stands"
+  # Sunlight on level ground is P_0*(c*cos(h) - s) at an hour angle h from noon, where
+  # s = sin(latitude)*sin(tilt). It is zero at sunrise and sunset, where h = w and cos(w) = s/c.
+  computed c = cos(latitude)*cos(tilt)
+  # pi/2 less the series for arcsin(s/c), within 0.0002 up to 40 deg N.
+  computed w = pi/2 - sin(latitude)*sin(tilt)/c - (sin(latitude)*sin(tilt)/c)^3/6 - 3*(sin(latitude)*sin(tilt)/c)^5/40 "hour angle from noon to sunset"
+  computed E_sun [kW*hr/m^2] = 24 [hr]/pi*P_0*(c*sin(w) - w*sin(latitude)*sin(tilt)) "the day's sunlight per area"
+  computed t_night [hr] = 24 [hr]*(1 - w/pi) "night, with the sun below the horizon"
+  computed k [W/(m^2*hr)] = 2*pi/(24 [hr])*P_0*c*sin(w) "how fast sunlight rises after sunrise and falls before sunset"
