@@ -1,17 +1,12 @@
 # The standard atmosphere, for any aircraft that flies in it.
 
-import "physics.gpm"
-
-const T_sl = 288.15 [K] "sea-level temperature"
-const L_T = 6.5 [K/km] "fall in temperature with height, in the troposphere"
-const mu_sl = 1.789e-5 [kg/(m*s)] "sea-level dynamic viscosity"
-const T_S = 110.4 [K] "Sutherland's temperature for air"
-
 
 model TroposphereAir "Air at a height in the standard troposphere, below 36,000 ft."
   uses h: length "height above sea level"
-  computed T [K] = T_sl - L_T*h "temperature"
-  # Density goes as temperature to the power g/(R*L_T) - 1 = 4.256.
-  computed rho [kg/m^3] = physics::rho_sl*(T/T_sl)^4.256 "density"
+  # The standard atmosphere is a definition, so its values are numbers here, not inputs: 288.15 K,
+  # 1.225 kg/m^3 and 1.789e-5 kg/(m*s) at sea level, and 6.5 K cooler for each km up.
+  computed T [K] = 288.15 [K] - 6.5 [K/km]*h "temperature"
+  # Density goes as temperature to the power g/(R*6.5 [K/km]) - 1 = 4.256.
+  computed rho [kg/m^3] = 1.225 [kg/m^3]*(T/(288.15 [K]))^4.256 "density"
   # Sutherland's law: viscosity depends only on temperature.
-  computed mu [kg/(m*s)] = mu_sl*(T/T_sl)^1.5*(T_sl + T_S)/(T + T_S) "dynamic viscosity"
+  computed mu [kg/(m*s)] = 1.789e-5 [kg/(m*s)]*(T/(288.15 [K]))^1.5*(398.55 [K])/(T + 110.4 [K]) "dynamic viscosity"

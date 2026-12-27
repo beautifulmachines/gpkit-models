@@ -246,15 +246,17 @@ mission.state
 V : 47.43 [kn]  airspeed
 
 mission.station
-      V_wind : 47.43    [kn]                wind speed to hold station against
-         rho : 0.1944   [kg/m³]             air density at altitude
+       V_wind : 47.43    [kn]                wind speed to hold station against
+          rho : 0.1944   [kg/m³]             air density at altitude
 ...constants
-         c_2 : 13.2              (+0.6794)
-          mu : 1.42e-05 [kg/m/s] (+0.417)   dynamic viscosity of air at altitude
-         c_1 : 0.0219            (+0.09897)
-     rho_max : 0.241    [kg/m³]  (~0)       greatest density the fit covers, at the jet stream's peak
-latitude_max : 11       [deg]    (0)        highest latitude the wind covers
-     rho_min : 0.0474   [kg/m³]  (~0)       least density the fit covers
+          c_2 : 13.2              (+0.6794)
+           mu : 1.42e-05 [kg/m/s] (+0.417)   dynamic viscosity of air at altitude
+          c_1 : 0.0219            (+0.09897)
+      rho_max : 0.241    [kg/m³]  (~0)       greatest density the fit covers, at the jet stream's peak
+    from_pole : 79       [deg]    (0)
+from_pole_min : 79       [deg]    (0)
+ latitude_max : 11       [deg]    (0)        highest latitude the wind covers
+      rho_min : 0.0474   [kg/m³]  (~0)       least density the fit covers
 
 mission.sun
 ...constants

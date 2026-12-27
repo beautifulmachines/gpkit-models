@@ -282,6 +282,8 @@
   free  V_wind
   fixed c_1
   fixed c_2
+  fixed from_pole
+  fixed from_pole_min
   fixed h
   fixed latitude_max
   fixed rho_max
@@ -290,7 +292,8 @@
   fixed mu  [mission.station.air.mu]
   fixed rho  [mission.station.air.rho]
   cons  V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/(1.225⋅[kg/m³]))^-1.3 + c_2⋅(rho/(1.225⋅[kg/m³]))^0
-  cons  1 + latitude/latitude_max ≤ 2
+  cons  from_pole ≥ from_pole_min
+  cons  from_pole ≤ 90⋅[deg]
   cons (fit_range)  rho ≥ rho_min
   cons (fit_range)  rho ≤ rho_max
 [mission.station.air]
@@ -298,11 +301,6 @@
   fixed rho
   fixed T
   fixed h  [mission.station.h]
-  fixed L_T
-  fixed mu_sl
-  fixed rho_sl
-  fixed T_S
-  fixed T_sl
 [mission.climb]
   free  climb_rate[:]
   free  t[:]
@@ -317,51 +315,26 @@
   fixed rho
   fixed T
   fixed h
-  fixed L_T
-  fixed mu_sl
-  fixed rho_sl
-  fixed T_S
-  fixed T_sl
 [mission.climb.air[1]]
   fixed mu
   fixed rho
   fixed T
   fixed h
-  fixed L_T
-  fixed mu_sl
-  fixed rho_sl
-  fixed T_S
-  fixed T_sl
 [mission.climb.air[2]]
   fixed mu
   fixed rho
   fixed T
   fixed h
-  fixed L_T
-  fixed mu_sl
-  fixed rho_sl
-  fixed T_S
-  fixed T_sl
 [mission.climb.air[3]]
   fixed mu
   fixed rho
   fixed T
   fixed h
-  fixed L_T
-  fixed mu_sl
-  fixed rho_sl
-  fixed T_S
-  fixed T_sl
 [mission.climb.air[4]]
   fixed mu
   fixed rho
   fixed T
   fixed h
-  fixed L_T
-  fixed mu_sl
-  fixed rho_sl
-  fixed T_S
-  fixed T_sl
 [mission.climb.steps[0]]
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[0]]

@@ -75,7 +75,7 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
 
 model SolarMission implements Mission "Holding a station day after day: the cells power the aircraft and charge the battery for the night. The motor is sized to climb at the station, but the climb's energy isn't counted: a launch around dawn on a full battery starts a charge ahead of the daily cycle."
   uses aircraft: aircraft::SolarAircraft "the aircraft flying it"
-  param Station: station::Station = station::WinterStratosphere
+  param Station: station::WinterStratosphere = station::WinterStratosphere
   latitude = 11 [deg] "north latitude of the station"
   station = Station(latitude = latitude)
   sun = sun::WinterSun(latitude = latitude)

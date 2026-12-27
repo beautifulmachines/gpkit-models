@@ -277,13 +277,16 @@
   free  V_wind
   fixed c_1
   fixed c_2
+  fixed from_pole
+  fixed from_pole_min
   fixed latitude_max
   fixed mu
   fixed rho_max
   fixed rho_min
   fixed latitude  [mission.latitude]
   cons  V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/(1.225⋅[kg/m³]))^-1.44 + c_2⋅(rho/(1.225⋅[kg/m³]))^0.991
-  cons  1 + latitude/latitude_max ≤ 2
+  cons  from_pole ≥ from_pole_min
+  cons  from_pole ≤ 90⋅[deg]
   cons (fit_range)  rho ≥ rho_min
   cons (fit_range)  rho ≤ rho_max
 [mission.sun]

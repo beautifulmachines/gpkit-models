@@ -40,12 +40,8 @@ Unexpectedly Tight Constraints:
 Solution
 --------
 ...constants
-     g : 9.81      [m/s²]   (+4.04)    gravitational acceleration
-rho_sl : 1.225     [kg/m³]  (-3.684)   sea-level air density, the reference for equivalent airspeed
-   L_T : 6.5       [K/km]   (+1.922)   fall in temperature with height, in the troposphere
-  T_sl : 288.1     [K]      (-1.911)   sea-level temperature
- mu_sl : 1.789e-05 [kg/m/s] (+0.497)   sea-level dynamic viscosity
-   T_S : 110.4     [K]      (-0.01106) Sutherland's temperature for air
+     g : 9.81  [m/s²]  (+4.04)   gravitational acceleration
+rho_sl : 1.225 [kg/m³] (+0.3084) sea-level air density, the reference for equivalent airspeed
 
 aircraft
      W : 225.7 [lbf]  takeoff weight
@@ -616,14 +612,16 @@ mission.legs[4].state
 V : 62.48 [kn]  airspeed
 
 mission.station
-      V_wind : 62.48   [kn]             wind speed to hold station against
+       V_wind : 62.48   [kn]             wind speed to hold station against
 ...constants
-         c_1 : 1.76            (+2.552)
-           h : 1.5e+04 [ft]    (+1.96)  height above sea level
-         c_2 : 0               (0)
-latitude_max : 38      [deg]   (0)      highest latitude the wind covers
-     rho_max : 1.06    [kg/m³] (0)      greatest density the fit covers
-     rho_min : 0.577   [kg/m³] (0)      least density the fit covers
+          c_1 : 1.76            (+2.552)
+            h : 1.5e+04 [ft]    (+1.96)  height above sea level
+          c_2 : 0               (0)
+    from_pole : 52      [deg]   (0)
+from_pole_min : 52      [deg]   (0)
+ latitude_max : 38      [deg]   (0)      highest latitude the wind covers
+      rho_max : 1.06    [kg/m³] (0)      greatest density the fit covers
+      rho_min : 0.577   [kg/m³] (0)      least density the fit covers
 
 mission.station.air
 ...constants

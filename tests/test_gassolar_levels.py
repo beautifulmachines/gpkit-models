@@ -44,9 +44,11 @@ def test_latitude_sets_the_sun():
     assert weight("design.gpm", "Solar", settings) < 90
 
 
-def test_wind_must_cover_the_latitude():
-    with pytest.raises(PrimalInfeasible, match="latitude_max"):
-        weight("design.gpm", "Solar", {"mission.latitude": "20 [deg]"})
+@pytest.mark.parametrize("latitude", [-10, 20])
+def test_wind_must_cover_the_latitude(latitude):
+    "The solar station's December wind covers the equator to 11 deg N."
+    with pytest.raises(PrimalInfeasible, match="from_pole"):
+        weight("design.gpm", "Solar", {"mission.latitude": f"{latitude} [deg]"})
 
 
 @pytest.mark.parametrize("model", [f"{LIB}design::Gas", f"{LIB}design::Solar"])

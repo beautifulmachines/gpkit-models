@@ -30,8 +30,7 @@ def station(name, lat):
     c_1, p_1, c_2, p_2, rho, _, _ = fit(BANDS[name], lat)
     return {
         "mission.latitude": f"{lat} [deg]",
-        # Never zero, since the station divides by it.
-        "mission.station.latitude_max": f"{max(lat, 1)} [deg]",
+        "mission.station.latitude_max": f"{lat} [deg]",
         "mission.station.c_1": str(c_1),
         "mission.station.p_1": str(p_1),
         "mission.station.c_2": str(c_2),
