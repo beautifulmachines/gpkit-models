@@ -248,21 +248,6 @@
   fixed tau  [aircraft.airframe.wing.airfoil]
   cons  sigma⋅A⋅tau⋅(S/AR)^0.5/2 ≥ SF⋅M_root
   cons  E⋅A⋅(tau⋅(S/AR)^0.5)²/4 ≥ M_root⋅(AR⋅S)^0.5/2/(2⋅f_tip)
-[station]
-  free  V_wind
-  fixed c_1
-  fixed c_2
-  fixed E_sun
-  fixed k
-  fixed mu
-  fixed rho
-  fixed rho_max
-  fixed rho_min
-  fixed t_night
-  fixed rho_sl
-  cons  V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.3 + c_2⋅(rho/rho_sl)^0
-  cons (fit_range)  rho ≥ rho_min
-  cons (fit_range)  rho ≤ rho_max
 [mission]
   free  W[:]
   free  aircraft.W  [aircraft]
@@ -285,6 +270,7 @@
   free  legs[3].breguet.W_fuel
   free  legs[4].breguet.W_fuel
   fixed climb_rate_loiter
+  fixed latitude
   fixed t
   fixed g
   fixed m  [aircraft.payload]
@@ -292,49 +278,73 @@
   cons  W[0] ≤ climb.W[5]
   cons  W[5] ≥ m⋅g + systems.W + fuselage.W + tail.W + engine.W + tank.W + wing.W
   cons  power.W_fuel ≥ steps[0].breguet.W_fuel + steps[1].breguet.W_fuel + steps[2].breguet.W_fuel + steps[3].breguet.W_fuel + steps[4].breguet.W_fuel + legs[0].breguet.W_fuel + legs[1].breguet.W_fuel + legs[2].breguet.W_fuel + legs[3].breguet.W_fuel + legs[4].breguet.W_fuel
+[mission.station]
+  free  V_wind
+  fixed c_1
+  fixed c_2
+  fixed from_pole
+  fixed from_pole_min
+  fixed h
+  fixed latitude_max
+  fixed rho_max
+  fixed rho_min
+  fixed latitude  [mission.latitude]
+  fixed mu  [mission.station.air.mu]
+  fixed rho  [mission.station.air.rho]
+  cons  V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/(1.225⋅[kg/m³]))^-1.3 + c_2⋅(rho/(1.225⋅[kg/m³]))^0
+  cons  from_pole ≥ from_pole_min
+  cons  from_pole ≤ 90⋅[deg]
+  cons (fit_range)  rho ≥ rho_min
+  cons (fit_range)  rho ≤ rho_max
+[mission.station.air]
+  fixed mu
+  fixed rho
+  fixed T
+  fixed h  [mission.station.h]
 [mission.climb]
   free  climb_rate[:]
   free  t[:]
   free  W[:]
   fixed climb_rate_min
-  fixed h_top
-  fixed L_T
-  fixed T_sl
   fixed P_elec  [aircraft.systems.P_avionics]
-  fixed rho  [station]
-  fixed rho_sl
-  cons  climb_rate[:]⋅t[:] ≥ h_top/5
+  fixed h  [mission.station]
+  cons  climb_rate[:]⋅t[:] ≥ h/5
   cons  climb_rate[:] ≥ climb_rate_min
 [mission.climb.air[0]]
+  fixed mu
   fixed rho
-  fixed rho_top  [station.rho]
-  fixed rho_sl
+  fixed T
+  fixed h
 [mission.climb.air[1]]
+  fixed mu
   fixed rho
-  fixed rho_top  [station.rho]
-  fixed rho_sl
+  fixed T
+  fixed h
 [mission.climb.air[2]]
+  fixed mu
   fixed rho
-  fixed rho_top  [station.rho]
-  fixed rho_sl
+  fixed T
+  fixed h
 [mission.climb.air[3]]
+  fixed mu
   fixed rho
-  fixed rho_top  [station.rho]
-  fixed rho_sl
+  fixed T
+  fixed h
 [mission.climb.air[4]]
+  fixed mu
   fixed rho
-  fixed rho_top  [station.rho]
-  fixed rho_sl
+  fixed T
+  fixed h
 [mission.climb.steps[0]]
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[0]]
   free  t  [mission.climb.t[0]]
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[0]]
   free  W_end  [mission.climb.W[1]]
   free  W_mean
   free  P
-  fixed mu  [station.mu]
+  fixed mu  [mission.climb.air[0].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[0].rho]
   fixed eta_gen  [aircraft.power]
@@ -343,8 +353,8 @@
 [mission.climb.steps[0].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.climb.air[0].mu]
   fixed rho  [mission.climb.air[0].rho]
   fixed rho_sl
   cons  V ≥ V_wind
@@ -374,7 +384,7 @@
   free  V  [mission.climb.steps[0].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[0]]
   fixed rho  [mission.climb.air[0]]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
@@ -397,7 +407,7 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.climb.steps[0].state]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[0]]
   fixed rho  [mission.climb.air[0]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
@@ -413,7 +423,7 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[0].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[0]]
   fixed rho  [mission.climb.air[0]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
@@ -447,12 +457,12 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[1]]
   free  t  [mission.climb.t[1]]
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[1]]
   free  W_end  [mission.climb.W[2]]
   free  W_mean
   free  P
-  fixed mu  [station.mu]
+  fixed mu  [mission.climb.air[1].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[1].rho]
   fixed eta_gen  [aircraft.power]
@@ -461,8 +471,8 @@
 [mission.climb.steps[1].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.climb.air[1].mu]
   fixed rho  [mission.climb.air[1].rho]
   fixed rho_sl
   cons  V ≥ V_wind
@@ -492,7 +502,7 @@
   free  V  [mission.climb.steps[1].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[1]]
   fixed rho  [mission.climb.air[1]]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
@@ -515,7 +525,7 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.climb.steps[1].state]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[1]]
   fixed rho  [mission.climb.air[1]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
@@ -531,7 +541,7 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[1].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[1]]
   fixed rho  [mission.climb.air[1]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
@@ -565,12 +575,12 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[2]]
   free  t  [mission.climb.t[2]]
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[2]]
   free  W_end  [mission.climb.W[3]]
   free  W_mean
   free  P
-  fixed mu  [station.mu]
+  fixed mu  [mission.climb.air[2].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[2].rho]
   fixed eta_gen  [aircraft.power]
@@ -579,8 +589,8 @@
 [mission.climb.steps[2].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.climb.air[2].mu]
   fixed rho  [mission.climb.air[2].rho]
   fixed rho_sl
   cons  V ≥ V_wind
@@ -610,7 +620,7 @@
   free  V  [mission.climb.steps[2].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[2]]
   fixed rho  [mission.climb.air[2]]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
@@ -633,7 +643,7 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.climb.steps[2].state]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[2]]
   fixed rho  [mission.climb.air[2]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
@@ -649,7 +659,7 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[2].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[2]]
   fixed rho  [mission.climb.air[2]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
@@ -683,12 +693,12 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[3]]
   free  t  [mission.climb.t[3]]
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[3]]
   free  W_end  [mission.climb.W[4]]
   free  W_mean
   free  P
-  fixed mu  [station.mu]
+  fixed mu  [mission.climb.air[3].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[3].rho]
   fixed eta_gen  [aircraft.power]
@@ -697,8 +707,8 @@
 [mission.climb.steps[3].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.climb.air[3].mu]
   fixed rho  [mission.climb.air[3].rho]
   fixed rho_sl
   cons  V ≥ V_wind
@@ -728,7 +738,7 @@
   free  V  [mission.climb.steps[3].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[3]]
   fixed rho  [mission.climb.air[3]]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
@@ -751,7 +761,7 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.climb.steps[3].state]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[3]]
   fixed rho  [mission.climb.air[3]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
@@ -767,7 +777,7 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[3].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[3]]
   fixed rho  [mission.climb.air[3]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
@@ -801,12 +811,12 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[4]]
   free  t  [mission.climb.t[4]]
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[4]]
   free  W_end  [mission.climb.W[5]]
   free  W_mean
   free  P
-  fixed mu  [station.mu]
+  fixed mu  [mission.climb.air[4].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[4].rho]
   fixed eta_gen  [aircraft.power]
@@ -815,8 +825,8 @@
 [mission.climb.steps[4].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.climb.air[4].mu]
   fixed rho  [mission.climb.air[4].rho]
   fixed rho_sl
   cons  V ≥ V_wind
@@ -846,7 +856,7 @@
   free  V  [mission.climb.steps[4].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[4]]
   fixed rho  [mission.climb.air[4]]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
@@ -869,7 +879,7 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.climb.steps[4].state]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[4]]
   fixed rho  [mission.climb.air[4]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
@@ -885,7 +895,7 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[4].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
+  fixed mu  [mission.climb.air[4]]
   fixed rho  [mission.climb.air[4]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
@@ -917,15 +927,15 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[0]]
   free  P_engine
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[0]]
   free  W_end  [mission.W[1]]
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
-  fixed mu  [station.mu]
+  fixed mu  [mission.station.air.mu]
   fixed P_elec
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
@@ -933,9 +943,9 @@
 [mission.legs[0].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
-  fixed rho  [station.rho]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.station.air.mu]
+  fixed rho  [mission.station.air.rho]
   fixed rho_sl
   cons  V ≥ V_wind
 [mission.legs[0].flight]
@@ -948,7 +958,7 @@
   free  V_ne  [aircraft.airframe.design]
   fixed eta_prop
   fixed f_ne  [aircraft.airframe.design]
-  fixed rho  [station]
+  fixed rho  [mission.station.air]
   fixed rho_sl
   cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
@@ -964,8 +974,8 @@
   free  V  [mission.legs[0].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -987,8 +997,8 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.legs[0].state]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [mission.legs[0].flight.tail_aero]
@@ -1003,8 +1013,8 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[0].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
@@ -1014,7 +1024,7 @@
   free  P_avail
   free  u
   free  P_max  [aircraft.power.engine]
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed BSFC_best  [aircraft.power.engine]
   fixed rho_sl
   cons  P ≤ P_avail
@@ -1035,15 +1045,15 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[1]]
   free  P_engine
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[1]]
   free  W_end  [mission.W[2]]
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
-  fixed mu  [station.mu]
+  fixed mu  [mission.station.air.mu]
   fixed P_elec
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
@@ -1051,9 +1061,9 @@
 [mission.legs[1].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
-  fixed rho  [station.rho]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.station.air.mu]
+  fixed rho  [mission.station.air.rho]
   fixed rho_sl
   cons  V ≥ V_wind
 [mission.legs[1].flight]
@@ -1066,7 +1076,7 @@
   free  V_ne  [aircraft.airframe.design]
   fixed eta_prop
   fixed f_ne  [aircraft.airframe.design]
-  fixed rho  [station]
+  fixed rho  [mission.station.air]
   fixed rho_sl
   cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
@@ -1082,8 +1092,8 @@
   free  V  [mission.legs[1].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -1105,8 +1115,8 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.legs[1].state]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [mission.legs[1].flight.tail_aero]
@@ -1121,8 +1131,8 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[1].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
@@ -1132,7 +1142,7 @@
   free  P_avail
   free  u
   free  P_max  [aircraft.power.engine]
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed BSFC_best  [aircraft.power.engine]
   fixed rho_sl
   cons  P ≤ P_avail
@@ -1153,15 +1163,15 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[2]]
   free  P_engine
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[2]]
   free  W_end  [mission.W[3]]
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
-  fixed mu  [station.mu]
+  fixed mu  [mission.station.air.mu]
   fixed P_elec
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
@@ -1169,9 +1179,9 @@
 [mission.legs[2].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
-  fixed rho  [station.rho]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.station.air.mu]
+  fixed rho  [mission.station.air.rho]
   fixed rho_sl
   cons  V ≥ V_wind
 [mission.legs[2].flight]
@@ -1184,7 +1194,7 @@
   free  V_ne  [aircraft.airframe.design]
   fixed eta_prop
   fixed f_ne  [aircraft.airframe.design]
-  fixed rho  [station]
+  fixed rho  [mission.station.air]
   fixed rho_sl
   cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
@@ -1200,8 +1210,8 @@
   free  V  [mission.legs[2].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -1223,8 +1233,8 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.legs[2].state]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [mission.legs[2].flight.tail_aero]
@@ -1239,8 +1249,8 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[2].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
@@ -1250,7 +1260,7 @@
   free  P_avail
   free  u
   free  P_max  [aircraft.power.engine]
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed BSFC_best  [aircraft.power.engine]
   fixed rho_sl
   cons  P ≤ P_avail
@@ -1271,15 +1281,15 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[3]]
   free  P_engine
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[3]]
   free  W_end  [mission.W[4]]
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
-  fixed mu  [station.mu]
+  fixed mu  [mission.station.air.mu]
   fixed P_elec
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
@@ -1287,9 +1297,9 @@
 [mission.legs[3].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
-  fixed rho  [station.rho]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.station.air.mu]
+  fixed rho  [mission.station.air.rho]
   fixed rho_sl
   cons  V ≥ V_wind
 [mission.legs[3].flight]
@@ -1302,7 +1312,7 @@
   free  V_ne  [aircraft.airframe.design]
   fixed eta_prop
   fixed f_ne  [aircraft.airframe.design]
-  fixed rho  [station]
+  fixed rho  [mission.station.air]
   fixed rho_sl
   cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
@@ -1318,8 +1328,8 @@
   free  V  [mission.legs[3].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -1341,8 +1351,8 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.legs[3].state]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [mission.legs[3].flight.tail_aero]
@@ -1357,8 +1367,8 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[3].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
@@ -1368,7 +1378,7 @@
   free  P_avail
   free  u
   free  P_max  [aircraft.power.engine]
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed BSFC_best  [aircraft.power.engine]
   fixed rho_sl
   cons  P ≤ P_avail
@@ -1389,15 +1399,15 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[4]]
   free  P_engine
-  free  V_wind  [station.V_wind]
+  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[4]]
   free  W_end  [mission.W[5]]
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
-  fixed mu  [station.mu]
+  fixed mu  [mission.station.air.mu]
   fixed P_elec
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
   fixed eta_prop
@@ -1405,9 +1415,9 @@
 [mission.legs[4].state]
   free  V
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
-  fixed rho  [station.rho]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.station.air.mu]
+  fixed rho  [mission.station.air.rho]
   fixed rho_sl
   cons  V ≥ V_wind
 [mission.legs[4].flight]
@@ -1420,7 +1430,7 @@
   free  V_ne  [aircraft.airframe.design]
   fixed eta_prop
   fixed f_ne  [aircraft.airframe.design]
-  fixed rho  [station]
+  fixed rho  [mission.station.air]
   fixed rho_sl
   cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
   cons  V_ne ≥ f_ne⋅V⋅(rho/rho_sl)^0.5
@@ -1436,8 +1446,8 @@
   free  V  [mission.legs[4].state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -1459,8 +1469,8 @@
   free  l  [aircraft.airframe.fuselage]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.legs[4].state]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [mission.legs[4].flight.tail_aero]
@@ -1475,8 +1485,8 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[4].state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
-  fixed rho  [station]
+  fixed mu  [mission.station.air]
+  fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
@@ -1486,7 +1496,7 @@
   free  P_avail
   free  u
   free  P_max  [aircraft.power.engine]
-  fixed rho  [station.rho]
+  fixed rho  [mission.station.air.rho]
   fixed BSFC_best  [aircraft.power.engine]
   fixed rho_sl
   cons  P ≤ P_avail

@@ -1,24 +1,29 @@
-# Where and when the aircraft holds station: its air, the wind to hold against, and the day's sun.
+# Where an aircraft holds station: the air there, and the wind to hold against. The winds are
+# December's; the air is the standard atmosphere's, which has no season.
 
-import "physics.gpm"
-
-
-model StationConditions "The station held: its air at altitude, the wind to hold against, and the day's sun."
-  # 15,000 ft in the standard atmosphere, low enough for the payload to see the ground.
-  rho = 0.771 [kg/m^3] "air density at altitude"
-  mu = 1.64e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
-  V_wind = 30 [knot] "wind speed to hold station against"
-  # The sun at 11 deg N on the December solstice, top of atmosphere, from sun.py.
-  E_sun = 8.44 [kW*hr/m^2] "the day's sunlight per area"
-  t_night = 12.64 [hr] "night, with the sun below the horizon"
-  k = 331 [W/(m^2*hr)] "how fast sunlight rises after sunrise and falls before sunset"
+import "atmosphere.gpm"
 
 
-model TroposphereStation extends StationConditions "A station in the troposphere, below the jet stream, at a density of its own, where the wind is fit to density."
-  override rho [kg/m^3] "air density at altitude"
-  override V_wind [knot] "wind speed to hold station against"
+interface Station "The station held: its air, and the wind to hold against."
+  uses latitude: dimensionless "north latitude"
+  rho: density "air density at altitude"
+  mu: viscosity "dynamic viscosity of air at altitude"
+  V_wind: speed "wind speed to hold station against"
+
+
+model WinterTroposphere implements Station "A December wind that rises with height, up to 38 deg N, in the troposphere below the jet stream."
+  uses latitude: dimensionless "north latitude"
+  h [ft] "height above sea level"
+  air = atmosphere::TroposphereAir(h = h)
+  rho [kg/m^3] = air.rho "air density at altitude"
+  mu [kg/(m*s)] = air.mu "dynamic viscosity of air at altitude"
+  V_wind [knot] "wind speed to hold station against"
   # fit_wind.py troposphere 38: the worst December 90th-percentile wind from 0 to 38 deg N,
   # rms 1.3%, max 2.0%. Here the wind only rises with height.
+  latitude_max = 38 [deg] "highest latitude the wind covers"
+  # Latitude is checked as an angle from the pole, which isn't zero at the equator.
+  computed from_pole [deg] = 90 [deg] - latitude
+  computed from_pole_min [deg] = 90 [deg] - latitude_max
   param p_1: number = -1.3
   param p_2: number = 0
   c_1 = 1.76
@@ -26,19 +31,26 @@ model TroposphereStation extends StationConditions "A station in the troposphere
   rho_min = 0.577 [kg/m^3] "least density the fit covers"
   rho_max = 1.06 [kg/m^3] "greatest density the fit covers"
 
-  wind: V_wind/(10 [m/s]) >= c_1*(rho/physics::rho_sl)^p_1 + c_2*(rho/physics::rho_sl)^p_2
+  wind: V_wind/(10 [m/s]) >= c_1*(rho/(1.225 [kg/m^3]))^p_1 + c_2*(rho/(1.225 [kg/m^3]))^p_2
+  covers: from_pole >= from_pole_min
+  north: from_pole <= 90 [deg]
   loose fit_range:
     rho >= rho_min
     rho <= rho_max
 
 
-model StratosphereStation extends StationConditions "A station in the stratosphere, above the jet stream, at a density of its own, where the wind falls from the jet's peak to a minimum and rises again higher up."
-  override rho [kg/m^3] "air density at altitude"
+model WinterStratosphere implements Station "A December wind that falls from the jet stream's peak to a minimum and rises again higher up, up to 11 deg N, in the stratosphere."
+  uses latitude: dimensionless "north latitude"
+  rho [kg/m^3] "air density at altitude"
   # The stratosphere's temperature holds steady up to 20 km, and so does viscosity.
-  override mu = 1.42e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
-  override V_wind [knot] "wind speed to hold station against"
+  mu = 1.42e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
+  V_wind [knot] "wind speed to hold station against"
   # fit_wind.py stratosphere 11: the worst December 90th-percentile wind from 0 to 11 deg N,
   # through each of its four levels.
+  latitude_max = 11 [deg] "highest latitude the wind covers"
+  # Latitude is checked as an angle from the pole, which isn't zero at the equator.
+  computed from_pole [deg] = 90 [deg] - latitude
+  computed from_pole_min [deg] = 90 [deg] - latitude_max
   param p_1: number = -1.44
   param p_2: number = 0.991
   c_1 = 0.0219
@@ -46,29 +58,20 @@ model StratosphereStation extends StationConditions "A station in the stratosphe
   rho_min = 0.0474 [kg/m^3] "least density the fit covers"
   rho_max = 0.241 [kg/m^3] "greatest density the fit covers, at the jet stream's peak"
 
-  wind: V_wind/(10 [m/s]) >= c_1*(rho/physics::rho_sl)^p_1 + c_2*(rho/physics::rho_sl)^p_2
+  wind: V_wind/(10 [m/s]) >= c_1*(rho/(1.225 [kg/m^3]))^p_1 + c_2*(rho/(1.225 [kg/m^3]))^p_2
+  covers: from_pole >= from_pole_min
+  north: from_pole <= 90 [deg]
   loose fit_range:
     rho >= rho_min
     rho <= rho_max
 
 
-model StratosphereStation25N extends StratosphereStation "The stratosphere at 25 deg N: less sun, a longer night, and the jet stream's stronger winds below the wind's minimum."
-  # The sun at 25 deg N on the December solstice, from sun.py.
-  override E_sun = 6.29 [kW*hr/m^2] "the day's sunlight per area"
-  override t_night = 13.55 [hr] "night, with the sun below the horizon"
-  override k = 300 [W/(m^2*hr)] "how fast sunlight rises after sunrise and falls before sunset"
+model WinterStratosphere25N extends WinterStratosphere "A December wind that covers up to 25 deg N, where the jet stream is stronger below the wind's minimum, in the stratosphere."
   # fit_wind.py stratosphere 25: the worst December 90th-percentile wind from 0 to 25 deg N,
   # rms 5.0%, max 7.4%.
+  override latitude_max = 25 [deg] "highest latitude the wind covers"
   override param p_1: number = -4
   override param p_2: number = 0.906
   override c_1 = 3.82e-6
   override c_2 = 21.9
   override rho_max = 0.322 [kg/m^3] "greatest density the fit covers, at the jet stream's peak"
-
-
-model TroposphereAir "Air in the standard troposphere, at a fraction of the height where it has a given density."
-  uses rho_top: density "density at the full height"
-  param f: number = 1 "height, as a fraction of the full height"
-  # Temperature falls linearly with height, and density goes as temperature to the power
-  # g/(R*L_T) - 1 = 4.256.
-  computed rho [kg/m^3] =physics::rho_sl*(1 - f*(1 - (rho_top/physics::rho_sl)^(1/4.256)))^4.256

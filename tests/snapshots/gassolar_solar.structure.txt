@@ -258,21 +258,6 @@
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
   cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
-[station]
-  free  rho
-  free  V_wind
-  fixed c_1
-  fixed c_2
-  fixed E_sun
-  fixed k
-  fixed mu
-  fixed rho_max
-  fixed rho_min
-  fixed t_night
-  fixed rho_sl
-  cons  V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/rho_sl)^-1.44 + c_2⋅(rho/rho_sl)^0.991
-  cons (fit_range)  rho ≥ rho_min
-  cons (fit_range)  rho ≤ rho_max
 [mission]
   free  E
   free  E_max  [aircraft.power.battery]
@@ -280,18 +265,45 @@
   free  P_max  [aircraft.power.motor]
   free  W  [aircraft]
   fixed climb_rate_min
+  fixed latitude
   fixed P_elec
   fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
   cons  P_max ≥ flight.P + W⋅climb_rate_min/eta_prop
   cons  E ≤ E_max
+[mission.station]
+  free  rho
+  free  V_wind
+  fixed c_1
+  fixed c_2
+  fixed from_pole
+  fixed from_pole_min
+  fixed latitude_max
+  fixed mu
+  fixed rho_max
+  fixed rho_min
+  fixed latitude  [mission.latitude]
+  cons  V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/(1.225⋅[kg/m³]))^-1.44 + c_2⋅(rho/(1.225⋅[kg/m³]))^0.991
+  cons  from_pole ≥ from_pole_min
+  cons  from_pole ≤ 90⋅[deg]
+  cons (fit_range)  rho ≥ rho_min
+  cons (fit_range)  rho ≤ rho_max
+[mission.sun]
+  fixed c
+  fixed E_sun
+  fixed k
+  fixed P_0
+  fixed t_night
+  fixed tilt
+  fixed w
+  fixed latitude  [mission.latitude]
 [mission.state]
   free  V
-  free  rho  [station.rho]
+  free  rho  [mission.station.rho]
   free  V_E
-  free  V_wind  [station.V_wind]
-  fixed mu  [station.mu]
+  free  V_wind  [mission.station.V_wind]
+  fixed mu  [mission.station.mu]
   fixed rho_sl
   cons  V ≥ V_wind
 [mission.flight]
@@ -300,7 +312,7 @@
   free  fuselage_aero.D
   free  tail_aero.D
   free  wing_aero.D
-  free  rho  [station]
+  free  rho  [mission.station]
   free  V  [mission.state]
   free  V_ne  [aircraft.airframe.design]
   fixed eta_prop
@@ -316,12 +328,12 @@
   free  Re
   free  AR  [aircraft.airframe.wing]
   free  c_d
-  free  rho  [station]
+  free  rho  [mission.station]
   free  S  [aircraft.airframe.wing]
   free  V  [mission.state]
   fixed C_Lmax
   fixed e  [aircraft.airframe.wing]
-  fixed mu  [station]
+  fixed mu  [mission.station]
   cons  L ≤ 0.5⋅rho⋅V²⋅C_L⋅S
   cons  C_D ≥ c_d + C_L²/(π⋅e⋅AR)
   cons  C_L ≤ C_Lmax
@@ -341,10 +353,10 @@
   free  Re
   free  f  [aircraft.airframe.fuselage]
   free  l  [aircraft.airframe.fuselage]
-  free  rho  [station]
+  free  rho  [mission.station]
   free  S  [aircraft.airframe.fuselage]
   free  V  [mission.state]
-  fixed mu  [station]
+  fixed mu  [mission.station]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [mission.flight.tail_aero]
@@ -355,12 +367,12 @@
   free  Re_b
   free  l  [aircraft.airframe.tail]
   free  r  [aircraft.airframe.tail.boom]
-  free  rho  [station]
+  free  rho  [mission.station]
   free  S_h  [aircraft.airframe.tail]
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.state]
   fixed AR_h  [aircraft.airframe.tail]
-  fixed mu  [station]
+  fixed mu  [mission.station]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
@@ -373,12 +385,12 @@
   free  S  [aircraft.power.cells]
   fixed t_day
   fixed P_elec
-  fixed E_sun  [station]
+  fixed E_sun  [mission.sun]
   fixed cells.eta  [aircraft.power.cells]
   fixed motor.eta  [aircraft.power.motor]
-  fixed k  [station]
+  fixed k  [mission.sun]
   fixed loss  [aircraft.power.battery]
-  fixed t_night  [station]
+  fixed t_night  [mission.sun]
   cons  E_sun ≥ 24⋅[h]⋅p + loss⋅D
   cons  D ≥ p⋅t_night + p²/k
   cons  E ≥ cells.eta⋅S⋅D

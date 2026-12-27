@@ -4,6 +4,7 @@ from itertools import product
 from pathlib import Path
 
 import pytest
+from gpkit.exceptions import PrimalInfeasible
 from gpkit.gpm import GPMError, load
 
 GASSOLAR = Path(__file__).parents[1] / "gpkitmodels" / "gassolar"
@@ -19,12 +20,12 @@ def weight(file, model, settings=None):
 @pytest.mark.parametrize(
     "model, expected",
     [
-        ("GasPointMass", 252.084),
-        ("GasAirframe", 190.247),
-        (f"{LIB}design::Gas", 225.273),
-        ("SolarAirframe", 85.189),
-        (f"{LIB}design::Solar", 93.633),
-        (f"{LIB}design::Solar25", 211.009),
+        ("GasPointMass", 252.334),
+        ("GasAirframe", 190.565),
+        (f"{LIB}design::Gas", 225.668),
+        ("SolarAirframe", 85.256),
+        (f"{LIB}design::Solar", 93.712),
+        (f"{LIB}design::Solar25", 211.480),
     ],
 )
 def test_level(model, expected):
@@ -33,11 +34,21 @@ def test_level(model, expected):
 
 def test_solar_is_a_choice_of_aircraft():
     "Gas and solar are two choices on one problem, Design."
-    settings = {
-        "Aircraft": f"{LIB}aircraft::SolarAircraft",
-        "Station": f"{LIB}station::StratosphereStation",
-    }
-    assert weight("design.gpm", "Design", settings) == pytest.approx(93.633, rel=1e-4)
+    settings = {"Aircraft": f"{LIB}aircraft::SolarAircraft"}
+    assert weight("design.gpm", "Design", settings) == pytest.approx(93.712, rel=1e-4)
+
+
+def test_latitude_sets_the_sun():
+    "At the equator there is more sun than at 11 deg N, so the solar aircraft is lighter."
+    settings = {"mission.latitude": "0 [deg]"}
+    assert weight("design.gpm", "Solar", settings) < 90
+
+
+@pytest.mark.parametrize("latitude", [-10, 20])
+def test_wind_must_cover_the_latitude(latitude):
+    "The solar station's December wind covers the equator to 11 deg N."
+    with pytest.raises(PrimalInfeasible, match="from_pole"):
+        weight("design.gpm", "Solar", {"mission.latitude": f"{latitude} [deg]"})
 
 
 @pytest.mark.parametrize("model", [f"{LIB}design::Gas", f"{LIB}design::Solar"])
