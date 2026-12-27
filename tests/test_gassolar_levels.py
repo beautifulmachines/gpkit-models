@@ -21,8 +21,8 @@ def weight(file, model, settings=None):
     "model, expected",
     [
         ("GasPointMass", 252.334),
-        ("GasAirframe", 190.435),
-        (f"{LIB}design::Gas", 225.505),
+        ("GasAirframe", 190.565),
+        (f"{LIB}design::Gas", 225.668),
         ("SolarAirframe", 85.256),
         (f"{LIB}design::Solar", 93.712),
         (f"{LIB}design::Solar25", 211.480),

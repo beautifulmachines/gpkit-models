@@ -44,8 +44,7 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
   climb_rate(N) [ft/min] "rate of climb in each step"
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   air(N) = atmosphere::TroposphereAir(h = station.h*linspace(1/N, 1, N))
-  # Viscosity changes little over the climb, and the climb burns little of the fuel.
-  steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = station.mu, V_wind = station.V_wind, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
+  steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = air.mu, V_wind = station.V_wind, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
 
   height: climb_rate*t >= station.h/N
   rate: climb_rate >= climb_rate_min

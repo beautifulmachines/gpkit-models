@@ -4,10 +4,14 @@ import "physics.gpm"
 
 const T_sl = 288.15 [K] "sea-level temperature"
 const L_T = 6.5 [K/km] "fall in temperature with height, in the troposphere"
+const mu_sl = 1.789e-5 [kg/(m*s)] "sea-level dynamic viscosity"
+const T_S = 110.4 [K] "Sutherland's temperature for air"
 
 
 model TroposphereAir "Air at a height in the standard troposphere, below 36,000 ft."
   uses h: length "height above sea level"
-  # Temperature falls linearly with height, and density goes as temperature to the power
-  # g/(R*L_T) - 1 = 4.256.
-  computed rho [kg/m^3] = physics::rho_sl*(1 - L_T*h/T_sl)^4.256 "air density"
+  computed T [K] = T_sl - L_T*h "temperature"
+  # Density goes as temperature to the power g/(R*L_T) - 1 = 4.256.
+  computed rho [kg/m^3] = physics::rho_sl*(T/T_sl)^4.256 "density"
+  # Sutherland's law: viscosity depends only on temperature.
+  computed mu [kg/(m*s)] = mu_sl*(T/T_sl)^1.5*(T_sl + T_S)/(T + T_S) "dynamic viscosity"
