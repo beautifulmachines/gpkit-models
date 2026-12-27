@@ -5,12 +5,10 @@ from pathlib import Path
 import pytest
 from gpkit.tests.test_catalog import (
     catalog_ids,
-    catalog_params,
     load_catalog,
     run_catalog_snapshots,
     run_catalog_test,
     run_catalog_to_ir,
-    run_catalog_toml_roundtrip,
 )
 
 _CATALOG = load_catalog(Path(__file__))
@@ -31,23 +29,3 @@ def test_catalog_snapshots(model_entry):
 def test_catalog_to_ir(model_entry):
     """Each catalog entry exports a complete, self-consistent IR document."""
     run_catalog_to_ir(model_entry)
-
-
-_NO_ARRAYS = "TOML can't name an array of submodels; gpkit-core #447 drops TOML models"
-
-
-@pytest.mark.parametrize(
-    "model_entry",
-    catalog_params(
-        _CATALOG,
-        xfail={
-            "gassolar_aircraft": _NO_ARRAYS,
-            "gassolar_gas": _NO_ARRAYS,
-            "spacecraft_shadow_shield": "TOML can't hold exp_guess; gpkit-core #447"
-            " removes TOML models",
-        },
-    ),
-)
-def test_catalog_toml_roundtrip(model_entry):
-    """Each catalog entry survives to_toml -> load_toml and solves the same."""
-    run_catalog_toml_roundtrip(model_entry)
