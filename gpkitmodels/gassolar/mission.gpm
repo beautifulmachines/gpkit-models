@@ -5,7 +5,6 @@ import "aircraft.gpm"
 import "atmosphere.gpm"
 import "energy.gpm"
 import "flight.gpm"
-import "physics.gpm"
 import "station.gpm"
 import "sun.gpm"
 
@@ -20,8 +19,8 @@ model GasMission implements Mission "Climbing from sea level to a station in the
   param N: integer = 5
   latitude = 38 [deg] "north latitude of the station"
   station = Station(latitude = latitude)
-  # 15,000 ft in the standard atmosphere, low enough for the payload to see the ground.
-  station.rho = 0.771 [kg/m^3]
+  # Low enough for the payload to see the ground.
+  station.h = 15000 [ft]
   t = 7 [day] "required endurance"
   climb_rate_loiter = 0 [ft/min] "rate of climb while loitering"
   W(N + 1) [lbf] "weight at the start of each leg, and at the end"
@@ -44,14 +43,11 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
   t(N) [hr] "time to climb each step"
   climb_rate(N) [ft/min] "rate of climb in each step"
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
-  T_sl = 288.15 [K] "sea-level temperature"
-  L_T = 6.5 [K/km] "fall in temperature with height"
-  computed h_top [ft] =T_sl/L_T*(1 - (station.rho/physics::rho_sl)^(1/4.256))
-  air(N) = atmosphere::TroposphereAir(rho_top = station.rho, f = linspace(1/N, 1, N))
+  air(N) = atmosphere::TroposphereAir(h = station.h*linspace(1/N, 1, N))
   # Viscosity changes little over the climb, and the climb burns little of the fuel.
   steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = station.mu, V_wind = station.V_wind, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
 
-  height: climb_rate*t >= h_top/N
+  height: climb_rate*t >= station.h/N
   rate: climb_rate >= climb_rate_min
 
 

@@ -1,6 +1,8 @@
 # Where an aircraft holds station: the air there, and the wind to hold against. The winds are
 # December's; the air is the standard atmosphere's, which has no season.
 
+import "atmosphere.gpm"
+
 
 interface Station "The station held: its air, and the wind to hold against."
   uses latitude: dimensionless "north latitude"
@@ -11,7 +13,9 @@ interface Station "The station held: its air, and the wind to hold against."
 
 model WinterTroposphere implements Station "A December wind that rises with height, up to 38 deg N, in the troposphere below the jet stream."
   uses latitude: dimensionless "north latitude"
-  rho [kg/m^3] "air density at altitude"
+  h [ft] "height above sea level"
+  air = atmosphere::TroposphereAir(h = h)
+  rho [kg/m^3] = air.rho "air density at altitude"
   # At 15,000 ft in the standard atmosphere.
   mu = 1.64e-5 [kg/(m*s)] "dynamic viscosity of air at altitude"
   V_wind [knot] "wind speed to hold station against"

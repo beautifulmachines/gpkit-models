@@ -20,9 +20,9 @@ def weight(file, model, settings=None):
 @pytest.mark.parametrize(
     "model, expected",
     [
-        ("GasPointMass", 252.084),
-        ("GasAirframe", 190.247),
-        (f"{LIB}design::Gas", 225.273),
+        ("GasPointMass", 252.334),
+        ("GasAirframe", 190.435),
+        (f"{LIB}design::Gas", 225.505),
         ("SolarAirframe", 85.256),
         (f"{LIB}design::Solar", 93.712),
         (f"{LIB}design::Solar25", 211.480),
