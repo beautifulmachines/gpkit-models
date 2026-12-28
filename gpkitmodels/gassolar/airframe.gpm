@@ -26,7 +26,7 @@ model LumpedAirframe extends Airframe "Every part a fraction of the aircraft's w
 
 
 model ConventionalAirframe extends Airframe "A wing, a fuselage and an aft tail on a boom, the tail sized against the wing."
-  override param Wing: wing::RectangularWing = wing::RectangularWing
+  override param Wing: wing::TaperedWing = wing::TaperedWing
   override param Fuselage: fuselage::Fuselage = fuselage::SpheroidFuselage
   override param Tail: tail::BoomTail = tail::BoomTail
   V_h = 0.45 "horizontal tail volume coefficient"
@@ -34,5 +34,5 @@ model ConventionalAirframe extends Airframe "A wing, a fuselage and an aft tail 
 
   # Enough tail, far enough back, for the usual stability: the textbook stand-in for a static
   # margin.
-  horizontal_volume: tail.S_h*tail.l >= V_h*wing.S*wing.c
+  horizontal_volume: tail.S_h*tail.l >= V_h*wing.S*wing.planform.c_mac
   vertical_volume: tail.S_v*tail.l >= V_v*wing.S*wing.b

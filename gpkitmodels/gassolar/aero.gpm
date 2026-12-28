@@ -45,13 +45,13 @@ model FixedFuselageDragArea implements FuselageAero "Drag at the fuselage's fixe
 
 
 model FiniteWingAero implements WingAero "Lift and drag: the airfoil's profile drag, and induced drag."
-  uses wing: wing::RectangularWing "the wing"
+  uses wing: wing::TaperedWing "the wing"
   uses state: flight::FlightState "the flight condition"
   uses L: force "lift"
   D [lbf] "drag"
   C_L [-] "lift coefficient"
   C_D [-] "drag coefficient"
-  Re = state.rho*state.V*wing.c/state.mu
+  Re = state.rho*state.V*wing.planform.c_mac/state.mu
   section = wing.airfoil.Aero(airfoil = wing.airfoil, C_L = C_L, Re = Re)
 
   lift: L <= 0.5*state.rho*state.V^2*C_L*wing.S

@@ -93,7 +93,7 @@ aircraft.airframe.tail.horizontal
        W : 0.2498 [lbf]                weight
 ...constants
 f_margin : 1.1            (+0.006089)  weight margin
-   rho_A : 0.98   [kg/m²] (+0.005169)  skin mass per surface area
+   rho_A : 0.98   [kg/m²] (+0.00517)   skin mass per surface area
 rho_core : 0.024  [g/cm³] (+0.0009198) foam core density
      tau : 0.08           (+0.0009198) thickness-to-chord ratio
 
@@ -150,18 +150,27 @@ aircraft.airframe.wing.maneuver
 f_tip : 0.133  (-0.3765) allowable tip deflection at limit load, as a fraction of the spar's length
    SF : 1.5    (~0)      safety factor from limit to ultimate load
 
+aircraft.airframe.wing.planform
+...constants
+ taper : 1     (+0.251) taper ratio, tip chord over root chord: 1 is rectangular
+ k_mac : 1     (0)
+k_root : 1     (0)
+   k_y : 0.25  (0)
+
 aircraft.airframe.wing.skin
     W : 5.065 [lbf]             skin weight
 ...constants
 rho_A : 0.98  [kg/m²] (+0.1366) skin mass per wing area
 
 aircraft.airframe.wing.spar
-    A : 0.001565 [m²]              cap area at the root, both caps
-    W : 6.979    [lbf]             weight of this side
+     A : 0.001565 [m²]              cap area at the root, both caps
+     W : 6.979    [lbf]             weight of this side
 ...constants
-    E : 120      [GPa]   (-0.3765) modulus, carbon fiber
-  rho : 1600     [kg/m³] (+0.3765) density, carbon fiber
-sigma : 500      [MPa]   (~0)      allowable stress, carbon fiber
+     E : 120      [GPa]   (-0.3765) modulus, carbon fiber
+   rho : 1600     [kg/m³] (+0.3765) density, carbon fiber
+k_mass : 0.3333           (0)
+ k_tip : 0.5              (0)
+ sigma : 500      [MPa]   (~0)      allowable stress, carbon fiber
 
 aircraft.payload
 ...constants
@@ -663,7 +672,7 @@ Most Sensitive Constraints
 +0.643   : z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[1]⋅W[2])^0.5
 +0.6421  : BSFC ≥ BSFC_best⋅(0.3⋅(P_engine/(P_max⋅(rho/rho_sl)^1.17))^2.6 + 0.75⋅(P_engine/(P_max⋅(rho/rho_sl)^1.17))^-0.43)
 +0.6421  : z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[0]⋅W[1])^0.5
-+0.6343  : W ≥ f_margin⋅(W + rho_fill⋅g⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5 + 2⋅W)
++0.6343  : W ≥ f_margin⋅(W + rho_fill⋅g⋅0.68⋅tau⋅S⋅k_mac⋅S/(AR⋅S)^0.5 + 2⋅W)
 +0.5969  : W_fuel ≥ W[1]⋅(z + z²/2 + z³/6 + z⁴/24)
 +0.5962  : W_fuel ≥ W[2]⋅(z + z²/2 + z³/6 + z⁴/24)
 +0.5939  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
@@ -686,8 +695,8 @@ Most Sensitive Constraints
 +0.4107  : P_engine ≥ P + (W[4]⋅W[5])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
 +0.3886  : P ≥ (D + D + D)⋅V/eta_prop
 [ ~0        ~0        ~0        ~0        +0.384   ] : climb_rate[:] ≥ climb_rate_min
-+0.3765  : E⋅A⋅(tau⋅(S/AR)^0.5)²/4 ≥ N⋅W_cent⋅(AR⋅S)^0.5/2/4⋅(AR⋅S)^0.5/2/(2⋅f_tip)
-+0.3765  : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/2/3
++0.3765  : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/2⋅k_mass
++0.3765  : E⋅A⋅(tau⋅k_root⋅S/(AR⋅S)^0.5)²/4 ≥ N⋅W_cent/2⋅k_y⋅(AR⋅S)^0.5⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
 +0.3726  : W ≥ W_avionics + f_sys⋅W
 +0.3724  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.3724  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
@@ -730,22 +739,22 @@ Most Sensitive Constraints
 +0.07214 : D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 +0.06959 : C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 +0.06959 : D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
-+0.06769 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
++0.06769 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-2.713
 +0.05891 : D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
 +0.05282 : F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_v⋅CL_max
 +0.05282 : F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
 +0.05282 : W ≥ f_taper⋅rho⋅g⋅2⋅π⋅r⋅t⋅l
 +0.05128 : D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
 +0.04847 : D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-+0.04642 : S_h⋅l ≥ V_h⋅S⋅(S/AR)^0.5
++0.04642 : S_h⋅l ≥ V_h⋅S⋅k_mac⋅S/(AR⋅S)^0.5
 +0.04562 : D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-+0.04476 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
-+0.04457 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
++0.04476 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-2.713
++0.04457 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-2.713
 +0.04321 : D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-+0.04246 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
-+0.04223 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
++0.04246 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-2.713
++0.04223 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-2.713
 +0.04168 : D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
-+0.04165 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
++0.04165 : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅k_mac⋅S/(AR⋅S)^0.5/mu)^-2.713
 +0.03757 : C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
 +0.0327  : C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
 +0.03091 : C_f ≥ 0.074⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.2
