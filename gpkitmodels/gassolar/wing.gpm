@@ -44,9 +44,9 @@ model TaperedWing implements Wing "A wing with a straight taper: its planform, a
   skin = Skin(S = S)
   # One side of the wing, from the centerline out.
   spar = CapSpar(L = b/2, h_root = h_root, taper = planform.taper)
-  maneuver = BendingCase(spar = spar, W_cent = design.W_cent, N = N)
+  maneuver = BendingCase(spar = spar, W_cent = design.W_cent, y_mac = planform.y_mac, N = N)
   gust = Gust(V = design.V_ne, W_S = design.W/S)
-  gust_case = BendingCase(spar = spar, W_cent = design.W_cent, N = gust.N)
+  gust_case = BendingCase(spar = spar, W_cent = design.W_cent, y_mac = planform.y_mac, N = gust.N)
 
   weight: W >= f_margin*(skin.W + W_fill + 2*spar.W)
 
@@ -62,6 +62,8 @@ model Planform "How the chord is spread along the span: a straight line from roo
   # The integral of chord^2 along the span, over S.
   computed k_mac [-] = 4*(1 + taper + taper^2)/(3*(1 + taper)^2)
   c_mac [m] = k_mac*c "mean aerodynamic chord"
+  computed k_y [-] = (1 + 2*taper)/(6*(1 + taper))
+  y_mac [m] = k_y*b "distance from the centerline to each side's area center, where the chord is c_mac"
 
 
 model Airfoil "The wing's cross-section shape."
@@ -92,15 +94,9 @@ model CapSpar "One side of a spar: two carbon caps, tapering with the bending mo
   M_max [N*m] = sigma*A*h_root/2 "root bending moment at the allowable stress"
   EI [N*m^2] = E*A*h_root^2/4 "bending stiffness at the root"
 
-  shape = SparTaper(taper = taper)
+  weight: W >= rho*physics::g*A*L*k_mass
 
-  weight: W >= rho*physics::g*A*L*shape.k_mass
-
-
-model SparTaper "How a spar's root moment, cap mass and tip deflection depend on the wing's taper."
-  uses taper: dimensionless "wing taper ratio"
-
-  # Assumed, with s the distance in from the tip as a fraction of the spar's length:
+  # How the caps taper. Assumed, with s the distance in from the tip as a fraction of L:
   #  - chord, over the root's: taper + (1 - taper)*s
   #  - net load in proportion to chord, so moment, over the root's:
   #    s^2*(3*taper + (1 - taper)*s)/(1 + 2*taper)
@@ -123,23 +119,22 @@ model SparTaper "How a spar's root moment, cap mass and tip deflection depend on
       + 8*0.5/(taper + (1 - taper)*0.5)
       + 5*0.8873/(taper + (1 - taper)*0.8873)
     )/18
-  # Root moment over the center load times L: half the load, acting at this side's area center.
-  computed k_M [-] = (1 + 2*taper)/(6*(1 + taper))
 
 
 model BendingCase "Lift in proportion to chord at a load factor, bending a spar that is strong enough at ultimate load and stiff enough at limit load."
   uses spar: CapSpar "one side of the wing's spar"
   uses W_cent: force "weight carried at the wing's center"
+  uses y_mac: length "distance from the centerline to each side's area center"
   uses N: dimensionless "limit load factor"
   SF = 1.5 "safety factor from limit to ultimate load"
   f_tip = 0.133 "allowable tip deflection at limit load, as a fraction of the spar's length"
   # Weight spread along the span like the lift relieves it, so the net load is in proportion to
-  # chord and carries only the center weight.
-  M_root [N*m] = N*W_cent*spar.L*spar.shape.k_M "root bending moment at limit load"
+  # chord and carries only the center weight, half on each side.
+  M_root [N*m] = N*W_cent/2*y_mac "root bending moment at limit load"
 
   strength: spar.M_max >= SF*M_root
   # The tip deflection is k_tip*M_root*L^2/EI.
-  stiffness: spar.EI >= M_root*spar.L*spar.shape.k_tip/f_tip
+  stiffness: spar.EI >= M_root*spar.L*spar.k_tip/f_tip
 
 
 model Gust "The load factor from a sharp-edged vertical gust."

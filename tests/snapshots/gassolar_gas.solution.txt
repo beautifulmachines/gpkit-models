@@ -152,9 +152,10 @@ f_tip : 0.133  (-0.3765) allowable tip deflection at limit load, as a fraction o
 
 aircraft.airframe.wing.planform
 ...constants
- taper : 1  (+0.251) taper ratio, tip chord over root chord: 1 is rectangular
- k_mac : 1  (0)
-k_root : 1  (0)
+ taper : 1     (+0.251) taper ratio, tip chord over root chord: 1 is rectangular
+ k_mac : 1     (0)
+k_root : 1     (0)
+   k_y : 0.25  (0)
 
 aircraft.airframe.wing.skin
     W : 5.065 [lbf]             skin weight
@@ -162,18 +163,14 @@ aircraft.airframe.wing.skin
 rho_A : 0.98  [kg/m²] (+0.1366) skin mass per wing area
 
 aircraft.airframe.wing.spar
-    A : 0.001565 [m²]              cap area at the root, both caps
-    W : 6.979    [lbf]             weight of this side
+     A : 0.001565 [m²]              cap area at the root, both caps
+     W : 6.979    [lbf]             weight of this side
 ...constants
-    E : 120      [GPa]   (-0.3765) modulus, carbon fiber
-  rho : 1600     [kg/m³] (+0.3765) density, carbon fiber
-sigma : 500      [MPa]   (~0)      allowable stress, carbon fiber
-
-aircraft.airframe.wing.spar.shape
-...constants
-   k_M : 0.25    (0)
-k_mass : 0.3333  (0)
- k_tip : 0.5     (0)
+     E : 120      [GPa]   (-0.3765) modulus, carbon fiber
+   rho : 1600     [kg/m³] (+0.3765) density, carbon fiber
+k_mass : 0.3333           (0)
+ k_tip : 0.5              (0)
+ sigma : 500      [MPa]   (~0)      allowable stress, carbon fiber
 
 aircraft.payload
 ...constants
@@ -699,7 +696,7 @@ Most Sensitive Constraints
 +0.3886  : P ≥ (D + D + D)⋅V/eta_prop
 [ ~0        ~0        ~0        ~0        +0.384   ] : climb_rate[:] ≥ climb_rate_min
 +0.3765  : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/2⋅k_mass
-+0.3765  : E⋅A⋅(tau⋅k_root⋅S/(AR⋅S)^0.5)²/4 ≥ N⋅W_cent⋅(AR⋅S)^0.5/2⋅k_M⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
++0.3765  : E⋅A⋅(tau⋅k_root⋅S/(AR⋅S)^0.5)²/4 ≥ N⋅W_cent/2⋅k_y⋅(AR⋅S)^0.5⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
 +0.3726  : W ≥ W_avionics + f_sys⋅W
 +0.3724  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.3724  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S

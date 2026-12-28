@@ -116,8 +116,10 @@
   free  c_mac
   free  c_root
   free  S  [aircraft.airframe.wing.S]
+  free  y_mac
   fixed k_mac
   fixed k_root
+  fixed k_y
   fixed taper
 [aircraft.airframe.wing.airfoil]
   fixed tau
@@ -135,20 +137,17 @@
   free  L
   free  M_max
   fixed E
+  fixed k_mass
+  fixed k_tip
   fixed rho
   fixed sigma
   fixed taper  [aircraft.airframe.wing.planform.taper]
   fixed g
-  fixed k_mass
   cons  W ≥ rho⋅g⋅A⋅L⋅k_mass
-[aircraft.airframe.wing.spar.shape]
-  fixed k_M
-  fixed k_mass
-  fixed k_tip
-  fixed taper  [aircraft.airframe.wing.planform.taper]
 [aircraft.airframe.wing.maneuver]
   free  M_root
   free  W_cent  [aircraft.W_cent]
+  free  y_mac
   free  A  [aircraft.airframe.wing.spar]
   free  AR  [aircraft.airframe.wing]
   free  S  [aircraft.airframe.wing]
@@ -156,9 +155,8 @@
   fixed SF
   fixed N  [aircraft.airframe.wing.N]
   fixed E  [aircraft.airframe.wing.spar]
-  fixed k_M  [aircraft.airframe.wing.spar.shape]
   fixed k_root  [aircraft.airframe.wing.planform]
-  fixed k_tip  [aircraft.airframe.wing.spar.shape]
+  fixed k_tip  [aircraft.airframe.wing.spar]
   fixed sigma  [aircraft.airframe.wing.spar]
   fixed tau  [aircraft.airframe.wing.airfoil]
   cons  sigma⋅A⋅tau⋅k_root⋅S/(AR⋅S)^0.5/2 ≥ SF⋅M_root
@@ -175,15 +173,15 @@
   free  M_root
   free  N  [aircraft.airframe.wing.gust.N]
   free  W_cent  [aircraft.W_cent]
+  free  y_mac
   free  A  [aircraft.airframe.wing.spar]
   free  AR  [aircraft.airframe.wing]
   free  S  [aircraft.airframe.wing]
   fixed f_tip
   fixed SF
   fixed E  [aircraft.airframe.wing.spar]
-  fixed k_M  [aircraft.airframe.wing.spar.shape]
   fixed k_root  [aircraft.airframe.wing.planform]
-  fixed k_tip  [aircraft.airframe.wing.spar.shape]
+  fixed k_tip  [aircraft.airframe.wing.spar]
   fixed sigma  [aircraft.airframe.wing.spar]
   fixed tau  [aircraft.airframe.wing.airfoil]
   cons  sigma⋅A⋅tau⋅k_root⋅S/(AR⋅S)^0.5/2 ≥ SF⋅M_root

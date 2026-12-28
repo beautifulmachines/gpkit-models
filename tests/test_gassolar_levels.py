@@ -53,14 +53,14 @@ def test_wind_must_cover_the_latitude(latitude):
 
 
 def test_taper_factors():
-    "The spar's quadrature sums against their integrals, worked out for a taper of 0.5."
+    "The taper factors against their integrals, worked out for a taper of 0.5."
     settings = {"aircraft.airframe.wing.planform.taper": 0.5}
     sol = load(GASSOLAR / "design.gpm", "Gas", settings=settings).solve(verbosity=0)
-    shape = "aircraft.airframe.wing.spar.shape"
+    wing = "aircraft.airframe.wing"
     values = {vk.ref: value for vk, value in sol.variables.items()}
-    assert values[f"{shape}.k_mass"] == pytest.approx(log(2) - 1 / 3, rel=1e-3)
-    assert values[f"{shape}.k_tip"] == pytest.approx(2 - 2 * log(2), rel=1e-3)
-    assert values[f"{shape}.k_M"] == pytest.approx(2 / 9)
+    assert values[f"{wing}.spar.k_mass"] == pytest.approx(log(2) - 1 / 3, rel=1e-3)
+    assert values[f"{wing}.spar.k_tip"] == pytest.approx(2 - 2 * log(2), rel=1e-3)
+    assert values[f"{wing}.planform.k_y"] == pytest.approx(2 / 9)
 
 
 @pytest.mark.parametrize("model", [f"{LIB}design::Gas", f"{LIB}design::Solar"])
