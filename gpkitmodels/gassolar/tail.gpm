@@ -58,21 +58,34 @@ model TailSurface "A tail surface: a foam core under a carbon skin."
   weight: W >= f_margin*physics::g*(rho_A*S + rho_core*0.68*tau*c*S)
 
 
-model TailBoom "A thin-walled carbon tube from the wing to the tail."
+model TailBoom "A thin-walled carbon tube from the wing to the tail, its wall one thickness and its radius tapering toward the tail."
   uses l: length "length"
-  r [in] "radius"
+  r [in] "radius at the root"
   t [in] "wall thickness"
   W [lbf] "weight"
   t_min = 0.3 [mm] "minimum wall thickness"
   rho = 1.6 [g/cm^3] "density, carbon fabric"
   sigma = 400 [MPa] "allowable stress, carbon fabric"
   E = 150 [GPa] "modulus, carbon fabric"
-  # Sized at the root and tapering toward the tail, a taper index of 0.8 leaves 1 - 0.8/2 of a
-  # uniform tube's mass.
-  f_taper = 0.6 "mass over a uniform tube's"
+  # An estimate: a perfect metal tube's is 0.6. Dents and carbon fabric's low shear stiffness both
+  # lower it.
+  k_buckle = 0.15 "wall buckling stress, over E*t/r"
+  # 1 is a constant tube, which can be bought; less is a cone, which needs its own mandrel.
+  taper = 0.5 "tip radius over root radius"
+  taper_min = 0.5 "least taper for which a tip load's stress is greatest at the root"
+  computed k_mean [-] = (1 + taper)/2 "mean radius over the root's"
+  # Tip deflection over F*l^3/(E*I) at the root. With s the distance in from the tip over l, it is
+  # the integral of s^2/(taper + (1 - taper)*s)^3, summed at 3 Gauss points as for the wing's spar:
+  # exact at a taper of 1, where it is 1/3, and within 0.2% at 0.5.
+  computed k_tip [-] = (
+      5*0.1127^2/(taper + (1 - taper)*0.1127)^3
+      + 8*0.5^2/(taper + (1 - taper)*0.5)^3
+      + 5*0.8873^2/(taper + (1 - taper)*0.8873)^3
+    )/18
 
   min_gauge: t >= t_min
-  weight: W >= f_taper*rho*physics::g*2*pi*r*t*l
+  root_governs: taper >= taper_min
+  weight: W >= rho*physics::g*2*pi*k_mean*r*t*l
 
 
 model BoomLoadCase "A tail surface at its greatest lift at the never-exceed speed, bending the boom at its root."
@@ -87,4 +100,5 @@ model BoomLoadCase "A tail surface at its greatest lift at the never-exceed spee
   load: F >= f_safety*0.5*physics::rho_sl*design.V_ne^2*S*CL_max
   # A thin tube's section modulus is pi*r^2*t, and its second moment of area pi*r^3*t.
   strength: F*boom.l <= boom.sigma*pi*boom.r^2*boom.t
-  stiffness: F*boom.l^2 <= kappa*3*boom.E*pi*boom.r^3*boom.t
+  buckling: F*boom.l <= boom.k_buckle*boom.E*(boom.t/boom.r)*pi*boom.r^2*boom.t
+  stiffness: boom.k_tip*F*boom.l^2 <= kappa*boom.E*pi*boom.r^3*boom.t

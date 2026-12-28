@@ -130,37 +130,65 @@
   fixed g
   cons  W ≥ rho_A⋅g⋅S
 [aircraft.airframe.wing.spar]
-  free  A
+  free  h
+  free  I
+  free  t
+  free  t_web
   free  W
+  free  w
+  free  A
+  free  c_root
   free  EI
   free  h_root
   free  L
+  free  M_buckle
   free  M_max
+  free  V_max
   fixed E
+  fixed K_buckle
+  fixed k_core
+  fixed k_curve
   fixed k_mass
   fixed k_tip
+  fixed k_web
   fixed rho
+  fixed rho_core
+  fixed rho_web
   fixed sigma
+  fixed t_min
+  fixed tau_web
   fixed taper  [aircraft.airframe.wing.planform.taper]
   fixed g
-  cons  W ≥ rho⋅g⋅A⋅L⋅k_mass
+  cons  h_root ≥ h + t
+  cons  A⋅(h/2)² ≥ I⋅(1 + k_curve⋅(w/c_root)²)
+  cons  w ≤ 0.3⋅c_root
+  cons  t_web ≥ t_min
+  cons  W ≥ g⋅L⋅(rho⋅A⋅k_mass + 2⋅rho_web⋅t_web⋅h_root⋅k_web + rho_core⋅w⋅h⋅k_core)
 [aircraft.airframe.wing.maneuver]
   free  M_root
   free  W_cent  [aircraft.W_cent]
   free  y_mac
-  free  A  [aircraft.airframe.wing.spar]
   free  AR  [aircraft.airframe.wing]
+  free  h  [aircraft.airframe.wing.spar]
+  free  I  [aircraft.airframe.wing.spar]
   free  S  [aircraft.airframe.wing]
+  free  t  [aircraft.airframe.wing.spar]
+  free  t_web  [aircraft.airframe.wing.spar]
+  free  w  [aircraft.airframe.wing.spar]
   fixed f_tip
   fixed SF
   fixed N  [aircraft.airframe.wing.N]
   fixed E  [aircraft.airframe.wing.spar]
+  fixed K_buckle  [aircraft.airframe.wing.spar]
   fixed k_root  [aircraft.airframe.wing.planform]
   fixed k_tip  [aircraft.airframe.wing.spar]
   fixed sigma  [aircraft.airframe.wing.spar]
   fixed tau  [aircraft.airframe.wing.airfoil]
-  cons  sigma⋅A⋅tau⋅k_root⋅S/(AR⋅S)^0.5/2 ≥ SF⋅M_root
-  cons  E⋅A⋅(tau⋅k_root⋅S/(AR⋅S)^0.5)²/4 ≥ M_root⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
+  fixed tau_web  [aircraft.airframe.wing.spar]
+  cons  sigma⋅I/(tau⋅k_root⋅S/(AR⋅S)^0.5/2) ≥ SF⋅M_root
+  cons  K_buckle⋅(t/w)²⋅I/(tau⋅k_root⋅S/(AR⋅S)^0.5/2) ≥ SF⋅M_root
+  cons  2⋅tau_web⋅t_web⋅h ≥ SF⋅N⋅W_cent/2
+  cons  E⋅I ≥ M_root⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
 [aircraft.airframe.wing.gust]
   free  N
   free  V  [aircraft.airframe.design.V_ne]
@@ -174,18 +202,26 @@
   free  N  [aircraft.airframe.wing.gust.N]
   free  W_cent  [aircraft.W_cent]
   free  y_mac
-  free  A  [aircraft.airframe.wing.spar]
   free  AR  [aircraft.airframe.wing]
+  free  h  [aircraft.airframe.wing.spar]
+  free  I  [aircraft.airframe.wing.spar]
   free  S  [aircraft.airframe.wing]
+  free  t  [aircraft.airframe.wing.spar]
+  free  t_web  [aircraft.airframe.wing.spar]
+  free  w  [aircraft.airframe.wing.spar]
   fixed f_tip
   fixed SF
   fixed E  [aircraft.airframe.wing.spar]
+  fixed K_buckle  [aircraft.airframe.wing.spar]
   fixed k_root  [aircraft.airframe.wing.planform]
   fixed k_tip  [aircraft.airframe.wing.spar]
   fixed sigma  [aircraft.airframe.wing.spar]
   fixed tau  [aircraft.airframe.wing.airfoil]
-  cons  sigma⋅A⋅tau⋅k_root⋅S/(AR⋅S)^0.5/2 ≥ SF⋅M_root
-  cons  E⋅A⋅(tau⋅k_root⋅S/(AR⋅S)^0.5)²/4 ≥ M_root⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
+  fixed tau_web  [aircraft.airframe.wing.spar]
+  cons  sigma⋅I/(tau⋅k_root⋅S/(AR⋅S)^0.5/2) ≥ SF⋅M_root
+  cons  K_buckle⋅(t/w)²⋅I/(tau⋅k_root⋅S/(AR⋅S)^0.5/2) ≥ SF⋅M_root
+  cons  2⋅tau_web⋅t_web⋅h ≥ SF⋅N⋅W_cent/2
+  cons  E⋅I ≥ M_root⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
 [aircraft.airframe.fuselage]
   free  f
   free  l
@@ -242,13 +278,18 @@
   free  W
   free  l  [aircraft.airframe.tail.l]
   fixed E
-  fixed f_taper
+  fixed k_buckle
+  fixed k_mean
+  fixed k_tip
   fixed rho
   fixed sigma
   fixed t_min
+  fixed taper
+  fixed taper_min
   fixed g
   cons  t ≥ t_min
-  cons  W ≥ f_taper⋅rho⋅g⋅2⋅π⋅r⋅t⋅l
+  cons  taper ≥ taper_min
+  cons  W ≥ rho⋅g⋅2⋅π⋅k_mean⋅r⋅t⋅l
 [aircraft.airframe.tail.horizontal_case]
   free  F
   free  S  [aircraft.airframe.tail.S_h]
@@ -260,11 +301,14 @@
   fixed f_safety
   fixed kappa
   fixed E  [aircraft.airframe.tail.boom]
+  fixed k_buckle  [aircraft.airframe.tail.boom]
+  fixed k_tip  [aircraft.airframe.tail.boom]
   fixed rho_sl
   fixed sigma  [aircraft.airframe.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
-  cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
+  cons  F⋅l ≤ k_buckle⋅E⋅t/r⋅π⋅r²⋅t
+  cons  k_tip⋅F⋅l² ≤ kappa⋅E⋅π⋅r³⋅t
 [aircraft.airframe.tail.vertical_case]
   free  F
   free  S  [aircraft.airframe.tail.S_v]
@@ -276,11 +320,14 @@
   fixed f_safety
   fixed kappa
   fixed E  [aircraft.airframe.tail.boom]
+  fixed k_buckle  [aircraft.airframe.tail.boom]
+  fixed k_tip  [aircraft.airframe.tail.boom]
   fixed rho_sl
   fixed sigma  [aircraft.airframe.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
-  cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
+  cons  F⋅l ≤ k_buckle⋅E⋅t/r⋅π⋅r²⋅t
+  cons  k_tip⋅F⋅l² ≤ kappa⋅E⋅π⋅r³⋅t
 [mission]
   free  E
   free  E_max  [aircraft.power.battery]
@@ -396,10 +443,11 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.station]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.balance]
   free  D
   free  E
