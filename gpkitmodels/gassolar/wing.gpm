@@ -43,7 +43,7 @@ model TaperedWing implements Wing "A wing with a straight taper: its planform, a
   W_fill [lbf] = rho_fill*physics::g*V "weight of the fill"
   skin = Skin(S = S)
   # One side of the wing, from the centerline out.
-  spar = CapSpar(L = b/2, h_root = h_root, taper = planform.taper)
+  spar = CapSpar(L = b/2, c_root = planform.c_root, h_root = h_root, taper = planform.taper)
   maneuver = BendingCase(spar = spar, W_cent = design.W_cent, y_mac = planform.y_mac, N = N)
   gust = Gust(V = design.V_ne, W_S = design.W/S)
   gust_case = BendingCase(spar = spar, W_cent = design.W_cent, y_mac = planform.y_mac, N = gust.N)
@@ -54,8 +54,9 @@ model TaperedWing implements Wing "A wing with a straight taper: its planform, a
 model Planform "How the chord is spread along the span: a straight line from root to tip."
   uses S: area "wing area"
   uses b: length "span"
-  # Chosen, not optimized: nothing here counts against a pointed tip.
-  taper = 1 "taper ratio, tip chord over root chord: 1 is rectangular"
+  # Chosen, not optimized: nothing here counts against a pointed tip. An untwisted wing's induced
+  # drag is near its least at 0.4 to 0.5.
+  taper = 0.5 "taper ratio, tip chord over root chord: 1 is rectangular"
   c [m] = S/b "mean chord"
   computed k_root [-] = 2/(1 + taper)
   c_root [m] = k_root*c "root chord"
@@ -81,27 +82,54 @@ model Skin "The wing's skin, with a mass per area."
   weight: W >= rho_A*physics::g*S
 
 
-model CapSpar "One side of a spar: two carbon caps, tapering with the bending moment from the root to the tip of a tapered wing."
+model CapSpar "One side of a spar: two carbon caps joined by shear webs around a foam core, the caps tapering with the bending moment from the root to the tip of a tapered wing."
   uses L: length "length of this side, root to tip"
+  uses c_root: length "wing chord at the root"
   uses h_root: length "depth at the root"
   uses taper: dimensionless "wing taper ratio"
-  A [m^2] "cap area at the root, both caps"
+  w [in] "cap width at the root"
+  t [in] "cap thickness at the root"
+  h [in] "distance between the caps' centers at the root"
+  I [m^4] "second moment of area at the root"
+  t_web [mm] "thickness of each of the two webs"
   W [lbf] "weight of this side"
   sigma = 500 [MPa] "allowable stress, carbon fiber"
   E = 120 [GPa] "modulus, carbon fiber"
   rho = 1600 [kg/m^3] "density, carbon fiber"
-  # The two caps, each of area A/2, carry the moment as a couple.
-  M_max [N*m] = sigma*A*h_root/2 "root bending moment at the allowable stress"
-  EI [N*m^2] = E*A*h_root^2/4 "bending stiffness at the root"
+  # An estimate for a long plate of unidirectional carbon held along both edges by the webs,
+  # leaving out the core's support.
+  K_buckle = 70 [GPa] "cap buckling stress, over the square of thickness over width"
+  tau_web = 90 [MPa] "allowable shear stress, carbon fabric"
+  t_min = 0.3 [mm] "minimum web thickness, one ply of carbon fabric"
+  rho_web = 1600 [kg/m^3] "density, carbon fabric"
+  rho_core = 0.036 [g/cm^3] "density of the foam core"
+  # Surfaces curve away from the thickest point, so wide caps lose depth. Fit to the JHO1 airfoil.
+  k_curve = 0.64 "loss of depth squared, over the square of cap width in chords"
+  A [m^2] = 2*w*t "cap area at the root, both caps"
+  M_max [N*m] = sigma*I/(h_root/2) "root bending moment at the allowable stress"
+  M_buckle [N*m] = K_buckle*(t/w)^2*I/(h_root/2) "root bending moment that buckles a cap"
+  V_max [N] = 2*tau_web*t_web*h "root shear at the allowable stress"
+  EI [N*m^2] = E*I "bending stiffness at the root"
 
-  weight: W >= rho*physics::g*A*L*k_mass
+  depth: h + t <= h_root
+  # Leaves out each cap's own w*t^3/12: about 2% when t is a quarter of h, less when thinner.
+  inertia: I*(1 + k_curve*(w/c_root)^2) <= A*(h/2)^2
+  loose curve_range: w <= 0.3*c_root
+  gauge: t_web >= t_min
+  # The core repeats foam that fills the wing, if any does: an allowance for glue and fittings.
+  weight: W >= physics::g*L*(rho*A*k_mass + 2*rho_web*t_web*h_root*k_web + rho_core*w*h*k_core)
 
   # How the caps taper. Assumed, with s the distance in from the tip as a fraction of L:
   #  - chord, over the root's: taper + (1 - taper)*s
   #  - net load in proportion to chord, so moment, over the root's:
   #    s^2*(3*taper + (1 - taper)*s)/(1 + 2*taper)
-  #  - caps a full airfoil depth apart, neglecting their own thickness and width
-  #  - cap area in proportion to moment over depth, down to zero at the tip: no minimum gauge
+  #  - distance between caps in proportion to chord
+  #  - cap area in proportion to moment over depth: one thickness, narrowing to nothing at the tip
+  #
+  # Mean web depth over the root's, and mean core area over the root's: the core is as wide as the
+  # caps, so its area goes as the moment does.
+  computed k_web [-] = (1 + taper)/2
+  computed k_core [-] = (1 + 3*taper)/(4*(1 + 2*taper))
   #
   # k_mass and k_tip are integrals over s, summed at 3 Gauss points, s = 0.1127, 0.5 and 0.8873,
   # with weights 5/18, 8/18 and 5/18. The exact forms are 0/0 at a taper of 1. The sums are exact
@@ -133,6 +161,8 @@ model BendingCase "Lift in proportion to chord at a load factor, bending a spar 
   M_root [N*m] = N*W_cent/2*y_mac "root bending moment at limit load"
 
   strength: spar.M_max >= SF*M_root
+  buckling: spar.M_buckle >= SF*M_root
+  shear: spar.V_max >= SF*N*W_cent/2
   # The tip deflection is k_tip*M_root*L^2/EI.
   stiffness: spar.EI >= M_root*spar.L*spar.k_tip/f_tip
 
