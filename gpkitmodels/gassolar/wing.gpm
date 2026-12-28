@@ -21,7 +21,7 @@ model LumpedWing implements Wing "A wing whose weight is a fraction of the aircr
   weight: W >= f_wing*design.W
 
 
-model RectangularWing implements Wing "A rectangular wing: its planform, an airfoil, a skin, what fills it, and a spar."
+model TaperedWing implements Wing "A wing with a straight taper: its planform, an airfoil, a skin, what fills it, and a spar."
   uses design: flight::DesignCondition "the condition the structure is sized for"
   W [lbf] "wing weight"
   param Aero: aero::WingAero = aero::FiniteWingAero
@@ -33,17 +33,27 @@ model RectangularWing implements Wing "A rectangular wing: its planform, an airf
   # Where contents displace the foam, the foam they replace stands in for their packaging and mounts.
   rho_fill = 0.036 [g/cm^3] "density of what fills the wing under its skin: foam, or zero if hollow"
   f_margin = 1.2 "weight margin on the skin, fill and spar"
+  taper = 1 "taper ratio, tip chord over root chord: 1 is rectangular"
   b [m] = (AR*S)^0.5
-  c [m] = (S/AR)^0.5
-  h_root [m] = airfoil.tau*c
-  # A 4-digit airfoil's section area is about 0.68*tau*c^2.
-  V [m^3] = 0.68*airfoil.tau*c^2*b
+  # The chord falls in a straight line from root to tip.
+  c [m] = (S/AR)^0.5 "mean chord, S/b"
+  computed k_root [-] = 2/(1 + taper)
+  c_root [m] = k_root*c "root chord"
+  # Nothing here counts against a pointed tip: span efficiency doesn't change with taper, and
+  # tip stall and the tip's Reynolds number aren't modeled, so taper is chosen, not optimized.
+  # The area-weighted mean of the chord, the integral of chord^2 over S, is k_mac times S/b.
+  computed k_mac [-] = 4*(1 + taper + taper^2)/(3*(1 + taper)^2)
+  c_mac [m] = k_mac*c "mean aerodynamic chord"
+  h_root [m] = airfoil.tau*c_root
+  # A 4-digit airfoil's section area is about 0.68*tau*chord^2, and chord^2 integrates over the
+  # span to c*c_mac*b.
+  V [m^3] = 0.68*airfoil.tau*c*c_mac*b
   V_inside [m^3] = f_fill*V
   W_fill [lbf] = rho_fill*physics::g*V "weight of the fill"
   airfoil = Airfoil()
   skin = Skin(S = S)
   # One side of the wing: the spar runs through the fuselage, so its root is the centerline.
-  spar = CapSpar(L = b/2, h_root = h_root)
+  spar = CapSpar(L = b/2, h_root = h_root, taper = taper)
   maneuver = BendingCase(spar = spar, W_cent = design.W_cent, N = N)
   gust = Gust(V = design.V_ne, W_S = design.W/S)
   gust_case = BendingCase(spar = spar, W_cent = design.W_cent, N = gust.N)
@@ -66,9 +76,10 @@ model Skin "The wing's skin, with a mass per area."
   weight: W >= rho_A*physics::g*S
 
 
-model CapSpar "One side of a spar: two carbon caps, tapering with the bending moment of a uniform lift from the root to the wing tip."
+model CapSpar "One side of a spar: two carbon caps, tapering with the bending moment from the root to the tip of a tapered wing."
   uses L: length "length of this side, root to tip"
   uses h_root: length "depth at the root"
+  uses taper: dimensionless "wing taper ratio"
   A [m^2] "cap area at the root, both caps"
   W [lbf] "weight of this side"
   sigma = 500 [MPa] "allowable stress, carbon fiber"
@@ -78,24 +89,52 @@ model CapSpar "One side of a spar: two carbon caps, tapering with the bending mo
   M_max [N*m] = sigma*A*h_root/2 "root bending moment at the allowable stress"
   EI [N*m^2] = E*A*h_root^2/4 "bending stiffness at the root"
 
-  # The caps taper with the bending moment, so their mass is a third of the root's times the length.
-  weight: W >= rho*physics::g*A*L/3
+  # Assumed, with s the distance in from the tip as a fraction of L:
+  #  - the chord is straight-tapered, in proportion to taper + (1 - taper)*s
+  #  - the net load per length is in proportion to the chord, so the bending moment is in
+  #    proportion to s^2*(3*taper + (1 - taper)*s)/(1 + 2*taper) of the root's
+  #  - the cap centers are the airfoil's greatest depth apart, tau*chord; the caps' own
+  #    thickness and width, and the airfoil's curve across that width, are neglected
+  #  - the cap area is just what the moment needs at every station, down to zero at the tip: no
+  #    minimum gauge or steps, and the same shape when stiffness sizes the spar
+  # So the cap area over the root's is the moment's fraction over the chord's, and its mean
+  # along the span is k_mass. It has a log(taper) and is 0/0 at a taper of 1, so it is summed at
+  # 3-point Gauss quadrature, at s = 0.1127, 0.5 and 0.8873 with weights 5/18, 8/18 and 5/18:
+  # exact for a rectangular wing, and within 0.1% for tapers from 0.3 to 1.
+  computed k_mass [-] = (
+      5*0.1127^2*(3*taper + (1 - taper)*0.1127)/(taper + (1 - taper)*0.1127)
+      + 8*0.5^2*(3*taper + (1 - taper)*0.5)/(taper + (1 - taper)*0.5)
+      + 5*0.8873^2*(3*taper + (1 - taper)*0.8873)/(taper + (1 - taper)*0.8873)
+    )/(18*(1 + 2*taper))
+  # With cap area as above, curvature is in proportion to 1/chord, and the tip deflection is
+  # k_tip*L^2 times the root's curvature, M_root/EI. k_tip is the integral of s over the chord's
+  # fraction of the root's, summed the same way: 1/2 for a rectangular wing.
+  computed k_tip [-] = (
+      5*0.1127/(taper + (1 - taper)*0.1127)
+      + 8*0.5/(taper + (1 - taper)*0.5)
+      + 5*0.8873/(taper + (1 - taper)*0.8873)
+    )/18
+
+  # The root moment is k_M times the weight carried at the center, the load factor and L: that
+  # weight's half on this side, at its area center, (1 + 2*taper)/(3*(1 + taper)) of the way out.
+  computed k_M [-] = (1 + 2*taper)/(6*(1 + taper))
+
+  weight: W >= rho*physics::g*A*L*k_mass
 
 
-model BendingCase "Uniform lift at a load factor, bending a spar that is strong enough at ultimate load and stiff enough at limit load."
+model BendingCase "Lift in proportion to chord at a load factor, bending a spar that is strong enough at ultimate load and stiff enough at limit load."
   uses spar: CapSpar "one side of the wing's spar"
   uses W_cent: force "weight carried at the wing's center"
   uses N: dimensionless "limit load factor"
   SF = 1.5 "safety factor from limit to ultimate load"
   f_tip = 0.133 "allowable tip deflection at limit load, as a fraction of the spar's length"
-  # Weight spread along the span like the lift relieves it, so the net load is uniform and carries
-  # only the center weight: half of it on each side, acting halfway to the tip.
-  M_root [N*m] = N*W_cent*spar.L/4 "root bending moment at limit load"
+  # Weight spread along the span like the lift relieves it, so the net load is in proportion to
+  # chord and carries only the center weight.
+  M_root [N*m] = N*W_cent*spar.L*spar.k_M "root bending moment at limit load"
 
   strength: spar.M_max >= SF*M_root
-  # The caps taper with the bending moment, so curvature is the same along the span and the tip
-  # deflection is M_root*L^2/(2*EI).
-  stiffness: spar.EI >= M_root*spar.L/(2*f_tip)
+  # The tip deflection is k_tip*M_root*L^2/EI.
+  stiffness: spar.EI >= M_root*spar.L*spar.k_tip/f_tip
 
 
 model Gust "The load factor from a sharp-edged vertical gust."

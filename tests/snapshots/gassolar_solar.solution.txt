@@ -37,7 +37,7 @@
        ┃┣╸W_cent ≥ m⋅g + systems.W + fuselage.W + tail.W + motor.W
        ┃┣╸V_wind/(10⋅[m/s]) ≥ c_1⋅(station.rho/(1.225⋅[kg/m³]))^-1.44 + c_2⋅…
        ┃┣╸state.V ≥ V_wind
-       ┃┣╸wing.W ≥ wing.f_margin⋅(skin.W + rho_fill⋅g⋅0.68⋅airfoil.tau⋅((win…
+       ┃┣╸wing.W ≥ wing.f_margin⋅(skin.W + rho_fill⋅g⋅0.68⋅airfoil.tau⋅(wing…
        ┃┣╸skin.W ≥ skin.rho_A⋅g⋅wing.S
        ┃┓
        ┃┣╸[27 terms]
@@ -138,7 +138,10 @@ aircraft.airframe.wing
 f_margin : 1.2           (+0.653)  weight margin on the skin, fill and spar
        e : 0.9           (-0.6371) span efficiency
        N : 5             (+0.1537) limit load factor of the maneuver
+   taper : 1             (+0.1025) taper ratio, tip chord over root chord: 1 is rectangular
   f_fill : 0.5           (~0)      fraction of the inside that contents can fill, around the spar
+   k_mac : 1             (0)
+  k_root : 1             (0)
 rho_fill : 0     [g/cm³] (0)       density of what fills the wing under its skin: foam, or zero if hollow
 
 aircraft.airframe.wing.airfoil
@@ -167,12 +170,15 @@ aircraft.airframe.wing.skin
 rho_A : 0.98  [kg/m²] (+0.4993) skin mass per wing area
 
 aircraft.airframe.wing.spar
-    A : 0.0002703 [m²]              cap area at the root, both caps
-    W : 2.18      [lbf]             weight of this side
+     A : 0.0002703 [m²]              cap area at the root, both caps
+     W : 2.18      [lbf]             weight of this side
 ...constants
-  rho : 1600      [kg/m³] (+0.1537) density, carbon fiber
-    E : 120       [GPa]   (-0.1537) modulus, carbon fiber
-sigma : 500       [MPa]   (~0)      allowable stress, carbon fiber
+   rho : 1600      [kg/m³] (+0.1537) density, carbon fiber
+     E : 120       [GPa]   (-0.1537) modulus, carbon fiber
+ sigma : 500       [MPa]   (~0)      allowable stress, carbon fiber
+   k_M : 0.25              (0)
+k_mass : 0.3333            (0)
+ k_tip : 0.5               (0)
 
 aircraft.payload
 ...constants
@@ -281,14 +287,14 @@ Most Sensitive Constraints
 +0.8857  : W_cent ≥ m⋅g + W + W + W + W
 +0.7784  : V ≥ V_wind
 +0.7784  : V_wind/(10⋅[m/s]) ≥ c_1⋅(rho/(1.225⋅[kg/m³]))^-1.44 + c_2⋅(rho/(1.225⋅[kg/m³]))^0.991
-+0.653   : W ≥ f_margin⋅(W + rho_fill⋅g⋅0.68⋅tau⋅((S/AR)^0.5)²⋅(AR⋅S)^0.5 + 2⋅W)
++0.653   : W ≥ f_margin⋅(W + rho_fill⋅g⋅0.68⋅tau⋅(S/AR)^0.5⋅k_mac⋅(S/AR)^0.5⋅(AR⋅S)^0.5 + 2⋅W)
 +0.4993  : W ≥ rho_A⋅g⋅S
 +0.3711  : E_sun ≥ 24⋅[h]⋅(P/eta + P_avionics + P)/(eta⋅S) + loss⋅D
 +0.3523  : S ≤ S
 +0.3088  : W ≥ W_avionics + f_sys⋅W
-+0.2035  : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅(S/AR)^0.5/mu)^-2.713
-+0.1537  : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/2/3
-+0.1537  : E⋅A⋅(tau⋅(S/AR)^0.5)²/4 ≥ N⋅W_cent⋅(AR⋅S)^0.5/2/4⋅(AR⋅S)^0.5/2/(2⋅f_tip)
++0.2035  : c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅(rho⋅V⋅k_mac⋅(S/AR)^0.5/mu)^-0.1833 + 0.001682⋅C_L^2.963⋅(rho⋅V⋅k_mac⋅(S/AR)^0.5/mu)^-0.6675 + 2.283e-06⋅C_L^-1.653⋅(rho⋅V⋅k_mac⋅(S/AR)^0.5/mu)^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅(rho⋅V⋅k_mac⋅(S/AR)^0.5/mu)^-2.713
++0.1537  : W ≥ rho⋅g⋅A⋅(AR⋅S)^0.5/2⋅k_mass
++0.1537  : E⋅A⋅(tau⋅k_root⋅(S/AR)^0.5)²/4 ≥ N⋅W_cent⋅(AR⋅S)^0.5/2⋅k_M⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
 +0.1531  : S_v⋅l ≥ V_v⋅S⋅(AR⋅S)^0.5
 +0.1313  : D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
 +0.1308  : W ≥ W + W + W
@@ -302,7 +308,7 @@ Most Sensitive Constraints
 +0.0555  : W ≥ f_margin⋅g⋅(rho_A⋅S_v + rho_core⋅0.68⋅tau⋅(S_v/AR_v)^0.5⋅S_v)
 +0.03974 : F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S_v⋅CL_max
 +0.03974 : F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
-+0.03312 : S_h⋅l ≥ V_h⋅S⋅(S/AR)^0.5
++0.03312 : S_h⋅l ≥ V_h⋅S⋅k_mac⋅(S/AR)^0.5
 +0.02677 : f = l/(2⋅R)
 +0.02555 : C_f ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 +0.02555 : D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
