@@ -22,11 +22,11 @@ def weight(file, model, settings=None):
     "model, expected",
     [
         ("GasPointMass", 252.334),
-        ("GasAirframe", 191.235),
-        (f"{LIB}design::Gas", 226.354),
-        ("SolarAirframe", 87.158),
-        (f"{LIB}design::Solar", 95.695),
-        (f"{LIB}design::Solar25", 222.442),
+        ("GasAirframe", 192.463),
+        (f"{LIB}design::Gas", 228.078),
+        ("SolarAirframe", 89.853),
+        (f"{LIB}design::Solar", 99.031),
+        (f"{LIB}design::Solar25", 286.162),
     ],
 )
 def test_level(model, expected):
@@ -36,7 +36,7 @@ def test_level(model, expected):
 def test_solar_is_a_choice_of_aircraft():
     "Gas and solar are two choices on one problem, Design."
     settings = {"Aircraft": f"{LIB}aircraft::SolarAircraft"}
-    assert weight("design.gpm", "Design", settings) == pytest.approx(95.695, rel=1e-4)
+    assert weight("design.gpm", "Design", settings) == pytest.approx(99.031, rel=1e-4)
 
 
 def test_latitude_sets_the_sun():
@@ -52,15 +52,40 @@ def test_wind_must_cover_the_latitude(latitude):
         weight("design.gpm", "Solar", {"mission.latitude": f"{latitude} [deg]"})
 
 
-def test_taper_factors():
-    "The taper factors against their integrals, worked out for a taper of 0.5."
-    settings = {"aircraft.airframe.wing.planform.taper": 0.5}
-    sol = load(GASSOLAR / "design.gpm", "Gas", settings=settings).solve(verbosity=0)
+@pytest.mark.parametrize(
+    "taper, k_y, k_mass, k_tip, k_web, k_core",
+    [
+        (1, 1 / 4, 1 / 3, 1 / 2, 1, 1 / 3),
+        (0.5, 2 / 9, log(2) - 1 / 3, 2 - 2 * log(2), 3 / 4, 5 / 16),
+    ],
+)
+def test_taper_factors(taper, k_y, k_mass, k_tip, k_web, k_core):  # noqa: PLR0913, PLR0917
+    "The wing's taper factors against their integrals, worked out by hand."
     wing = "aircraft.airframe.wing"
+    settings = {f"{wing}.planform.taper": taper}
+    sol = load(GASSOLAR / "design.gpm", "Solar", settings=settings).solve(verbosity=0)
     values = {vk.ref: value for vk, value in sol.variables.items()}
-    assert values[f"{wing}.spar.k_mass"] == pytest.approx(log(2) - 1 / 3, rel=1e-3)
-    assert values[f"{wing}.spar.k_tip"] == pytest.approx(2 - 2 * log(2), rel=1e-3)
-    assert values[f"{wing}.planform.k_y"] == pytest.approx(2 / 9)
+    assert values[f"{wing}.planform.k_y"] == pytest.approx(k_y)
+    assert values[f"{wing}.spar.k_mass"] == pytest.approx(k_mass, rel=1e-3)
+    assert values[f"{wing}.spar.k_tip"] == pytest.approx(k_tip, rel=1e-3)
+    assert values[f"{wing}.spar.k_web"] == pytest.approx(k_web)
+    assert values[f"{wing}.spar.k_core"] == pytest.approx(k_core)
+
+
+@pytest.mark.parametrize("taper, k_tip", [(1, 1 / 3), (0.5, 8 * log(2) - 5)])
+def test_boom_deflection(taper, k_tip):
+    "A constant tube's tip deflects F*l^3/(3*E*I); a cone's is its integral worked out."
+    boom = "aircraft.airframe.tail.boom"
+    settings = {f"{boom}.taper": taper}
+    sol = load(GASSOLAR / "design.gpm", "Solar", settings=settings).solve(verbosity=0)
+    values = {vk.ref: value for vk, value in sol.variables.items()}
+    assert values[f"{boom}.k_tip"] == pytest.approx(k_tip, rel=3e-3)
+
+
+def test_boom_taper_limit():
+    "Below a taper of 0.5 the boom's root no longer has the greatest stress."
+    with pytest.raises(PrimalInfeasible, match="taper"):
+        weight("design.gpm", "Solar", {"aircraft.airframe.tail.boom.taper": 0.4})
 
 
 @pytest.mark.parametrize("model", [f"{LIB}design::Gas", f"{LIB}design::Solar"])

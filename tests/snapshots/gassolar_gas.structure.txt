@@ -134,13 +134,18 @@
   free  W
   free  l  [aircraft.airframe.tail.l]
   fixed E
-  fixed f_taper
+  fixed k_buckle
+  fixed k_mean
+  fixed k_tip
   fixed rho
   fixed sigma
   fixed t_min
+  fixed taper
+  fixed taper_min
   fixed g
   cons  t ≥ t_min
-  cons  W ≥ f_taper⋅rho⋅g⋅2⋅π⋅r⋅t⋅l
+  cons  taper ≥ taper_min
+  cons  W ≥ rho⋅g⋅2⋅π⋅k_mean⋅r⋅t⋅l
 [aircraft.airframe.tail.horizontal_case]
   free  F
   free  S  [aircraft.airframe.tail.S_h]
@@ -152,11 +157,14 @@
   fixed f_safety
   fixed kappa
   fixed E  [aircraft.airframe.tail.boom]
+  fixed k_buckle  [aircraft.airframe.tail.boom]
+  fixed k_tip  [aircraft.airframe.tail.boom]
   fixed rho_sl
   fixed sigma  [aircraft.airframe.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
-  cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
+  cons  F⋅l ≤ k_buckle⋅E⋅t/r⋅π⋅r²⋅t
+  cons  k_tip⋅F⋅l² ≤ kappa⋅E⋅π⋅r³⋅t
 [aircraft.airframe.tail.vertical_case]
   free  F
   free  S  [aircraft.airframe.tail.S_v]
@@ -168,11 +176,14 @@
   fixed f_safety
   fixed kappa
   fixed E  [aircraft.airframe.tail.boom]
+  fixed k_buckle  [aircraft.airframe.tail.boom]
+  fixed k_tip  [aircraft.airframe.tail.boom]
   fixed rho_sl
   fixed sigma  [aircraft.airframe.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
-  cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
+  cons  F⋅l ≤ k_buckle⋅E⋅t/r⋅π⋅r²⋅t
+  cons  k_tip⋅F⋅l² ≤ kappa⋅E⋅π⋅r³⋅t
 [aircraft.airframe.wing]
   free  AR
   free  S
@@ -482,11 +493,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[0].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.climb.air[0]]
   fixed rho  [mission.climb.air[0]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.climb.steps[0].burn]
   free  BSFC
   free  P  [mission.climb.steps[0].P_engine]
@@ -601,11 +613,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[1].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.climb.air[1]]
   fixed rho  [mission.climb.air[1]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.climb.steps[1].burn]
   free  BSFC
   free  P  [mission.climb.steps[1].P_engine]
@@ -720,11 +733,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[2].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.climb.air[2]]
   fixed rho  [mission.climb.air[2]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.climb.steps[2].burn]
   free  BSFC
   free  P  [mission.climb.steps[2].P_engine]
@@ -839,11 +853,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[3].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.climb.air[3]]
   fixed rho  [mission.climb.air[3]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.climb.steps[3].burn]
   free  BSFC
   free  P  [mission.climb.steps[3].P_engine]
@@ -958,11 +973,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.climb.steps[4].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.climb.air[4]]
   fixed rho  [mission.climb.air[4]]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.climb.steps[4].burn]
   free  BSFC
   free  P  [mission.climb.steps[4].P_engine]
@@ -1077,11 +1093,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[0].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.station.air]
   fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.legs[0].burn]
   free  BSFC
   free  P  [mission.legs[0].P_engine]
@@ -1196,11 +1213,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[1].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.station.air]
   fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.legs[1].burn]
   free  BSFC
   free  P  [mission.legs[1].P_engine]
@@ -1315,11 +1333,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[2].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.station.air]
   fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.legs[2].burn]
   free  BSFC
   free  P  [mission.legs[2].P_engine]
@@ -1434,11 +1453,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[3].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.station.air]
   fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.legs[3].burn]
   free  BSFC
   free  P  [mission.legs[3].P_engine]
@@ -1553,11 +1573,12 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.legs[4].state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.station.air]
   fixed rho  [mission.station.air]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.legs[4].burn]
   free  BSFC
   free  P  [mission.legs[4].P_engine]

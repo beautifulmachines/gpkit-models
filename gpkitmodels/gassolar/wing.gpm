@@ -54,8 +54,9 @@ model TaperedWing implements Wing "A wing with a straight taper: its planform, a
 model Planform "How the chord is spread along the span: a straight line from root to tip."
   uses S: area "wing area"
   uses b: length "span"
-  # Chosen, not optimized: nothing here counts against a pointed tip. An untwisted wing's induced
-  # drag is near its least at 0.4 to 0.5.
+  # Chosen, not optimized: an untwisted wing's induced drag is near its least at 0.4 to 0.5.
+  # Nothing here counts against a smaller tip, whose lower Reynolds number means more drag and an
+  # earlier stall.
   taper = 0.5 "taper ratio, tip chord over root chord: 1 is rectangular"
   c [m] = S/b "mean chord"
   computed k_root [-] = 2/(1 + taper)

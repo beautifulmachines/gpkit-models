@@ -105,7 +105,7 @@ model BoomTailAero implements TailAero "A boom tail's drag: turbulent skin frict
   friction: C_f >= 0.074*Re^-0.2
   boom_friction: C_fb >= 0.074*Re_b^-0.2
   # A thin surface's wetted area is a little over twice its planform.
-  drag: D >= 0.5*state.rho*state.V^2*(2.05*C_f*(tail.S_h + tail.S_v) + C_fb*2*pi*tail.boom.r*tail.l)
+  drag: D >= 0.5*state.rho*state.V^2*(2.05*C_f*(tail.S_h + tail.S_v) + C_fb*2*pi*tail.boom.k_mean*tail.boom.r*tail.l)
 
 
 model FixedTailDragArea implements TailAero "Drag at the tail's fixed drag area."

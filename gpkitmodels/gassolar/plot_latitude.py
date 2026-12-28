@@ -21,7 +21,6 @@ LEVELS = {
     "Point mass": ({"Gas": "GasPointMass"}, ":"),
     "Full detail": ({"Gas": f"{LIB}design::Gas", "Solar": f"{LIB}design::Solar"}, "-"),
 }
-YMAX = 250
 latitudes = np.arange(0, 41, 2)
 
 
@@ -64,7 +63,7 @@ for label, (models, style) in LEVELS.items():
 ax.set_xlabel("Design latitude, on the December solstice [deg N]")
 ax.set_ylabel("Takeoff weight [lb]")
 ax.set_title("Lightest aircraft carrying 10 lb, by latitude", loc="left")
-ax.set_ylim(0, YMAX)
+ax.set_ylim(bottom=0)
 ax.grid(color="#e5e5e5", lw=0.8)
 ax.legend(frameon=False, loc="upper left")
 for side in ("top", "right"):

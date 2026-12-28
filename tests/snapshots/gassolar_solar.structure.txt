@@ -278,13 +278,18 @@
   free  W
   free  l  [aircraft.airframe.tail.l]
   fixed E
-  fixed f_taper
+  fixed k_buckle
+  fixed k_mean
+  fixed k_tip
   fixed rho
   fixed sigma
   fixed t_min
+  fixed taper
+  fixed taper_min
   fixed g
   cons  t ≥ t_min
-  cons  W ≥ f_taper⋅rho⋅g⋅2⋅π⋅r⋅t⋅l
+  cons  taper ≥ taper_min
+  cons  W ≥ rho⋅g⋅2⋅π⋅k_mean⋅r⋅t⋅l
 [aircraft.airframe.tail.horizontal_case]
   free  F
   free  S  [aircraft.airframe.tail.S_h]
@@ -296,11 +301,14 @@
   fixed f_safety
   fixed kappa
   fixed E  [aircraft.airframe.tail.boom]
+  fixed k_buckle  [aircraft.airframe.tail.boom]
+  fixed k_tip  [aircraft.airframe.tail.boom]
   fixed rho_sl
   fixed sigma  [aircraft.airframe.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
-  cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
+  cons  F⋅l ≤ k_buckle⋅E⋅t/r⋅π⋅r²⋅t
+  cons  k_tip⋅F⋅l² ≤ kappa⋅E⋅π⋅r³⋅t
 [aircraft.airframe.tail.vertical_case]
   free  F
   free  S  [aircraft.airframe.tail.S_v]
@@ -312,11 +320,14 @@
   fixed f_safety
   fixed kappa
   fixed E  [aircraft.airframe.tail.boom]
+  fixed k_buckle  [aircraft.airframe.tail.boom]
+  fixed k_tip  [aircraft.airframe.tail.boom]
   fixed rho_sl
   fixed sigma  [aircraft.airframe.tail.boom]
   cons  F ≥ f_safety⋅0.5⋅rho_sl⋅V_ne²⋅S⋅CL_max
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
-  cons  F⋅l² ≤ kappa⋅3⋅E⋅π⋅r³⋅t
+  cons  F⋅l ≤ k_buckle⋅E⋅t/r⋅π⋅r²⋅t
+  cons  k_tip⋅F⋅l² ≤ kappa⋅E⋅π⋅r³⋅t
 [mission]
   free  E
   free  E_max  [aircraft.power.battery]
@@ -432,10 +443,11 @@
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.state]
   fixed AR_h  [aircraft.airframe.tail]
+  fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.station]
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 [mission.balance]
   free  D
   free  E
