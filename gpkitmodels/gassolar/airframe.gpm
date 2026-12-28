@@ -34,5 +34,5 @@ model ConventionalAirframe extends Airframe "A wing, a fuselage and an aft tail 
 
   # Enough tail, far enough back, for the usual stability: the textbook stand-in for a static
   # margin.
-  horizontal_volume: tail.S_h*tail.l >= V_h*wing.S*wing.c_mac
+  horizontal_volume: tail.S_h*tail.l >= V_h*wing.S*wing.planform.c_mac
   vertical_volume: tail.S_v*tail.l >= V_v*wing.S*wing.b
