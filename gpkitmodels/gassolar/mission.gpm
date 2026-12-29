@@ -26,12 +26,43 @@ model GasMission implements Mission "Climbing from sea level to a station in the
   W(N + 1) [lbf] "weight at the start of each leg, and at the end"
   # The payload is off in the climb; the avionics are on.
   climb = GasClimb(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics)
-  legs(N) = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, V_wind = station.V_wind, P_elec = aircraft.systems.P_avionics + aircraft.payload.P, climb_rate = climb_rate_loiter, W = W[:-1], W_end = W[1:], t = t/N)
+  legs(N) = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, P_elec = aircraft.systems.P_avionics + aircraft.payload.P, climb_rate = climb_rate_loiter, W = W[:-1], W_end = W[1:], t = t/N)
 
+  holds: legs.state.V >= station.V_wind
   takeoff: climb.W[0] <= aircraft.W
   top: W[0] <= climb.W[-1]
   empty: W[-1] >= aircraft.W_zf
   fuel_fits: sum(climb.steps.breguet.W_fuel) + sum(legs.breguet.W_fuel) <= aircraft.power.W_fuel
+
+
+model GasTransitMission extends GasMission "Climbing at base, cruising to a station against its wind, loitering there on fuel for the required time, then cruising back."
+  R = 200 [nmi] "distance from base to the station"
+  W_land [lbf] "weight back at base"
+  # The payload is off in transit. The climb's distance isn't credited: that would be signomial.
+  out = GasCruise(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics, R = R, W = climb.W[-1], W_end = W[0], f_head = 1)
+  # The wind that slows the way out would speed the way back, but adding it to the airspeed would
+  # make the constraint signomial. Leaving it out is conservative.
+  back = GasCruise(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics, R = R, W = W[-1], W_end = W_land, f_head = 0)
+
+  override empty: W_land >= aircraft.W_zf
+  override fuel_fits: sum(climb.steps.breguet.W_fuel) + out.leg.breguet.W_fuel + sum(legs.breguet.W_fuel) + back.leg.breguet.W_fuel <= aircraft.power.W_fuel
+
+
+model GasCruise "Cruising a distance over the ground, at the station's height and in its wind."
+  uses aircraft: aircraft::GasAircraft "the aircraft flying it"
+  uses station: station::WinterTroposphere "the station flown to or from"
+  uses P_elec: power "electrical load"
+  uses R: length "distance over the ground"
+  uses W: force "weight at the start"
+  uses W_end: force "weight at the end"
+  t [hr] "time flown"
+  V_ground [knot] "ground speed"
+  f_head = 1 "headwind, as a fraction of the station's wind"
+  climb_rate = 0 [ft/min] "rate of climb"
+  leg = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, P_elec = P_elec, climb_rate = climb_rate, W = W, W_end = W_end, t = t)
+
+  headwind: V_ground + f_head*station.V_wind <= leg.state.V
+  distance: V_ground*t >= R
 
 
 model GasClimb "Climbing from sea level to the station in steps, each flown in the air at its top, so the last is the station's."
@@ -44,17 +75,18 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
   climb_rate(N) [ft/min] "rate of climb in each step"
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   air(N) = atmosphere::TroposphereAir(h = station.h*linspace(1/N, 1, N))
-  steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = air.mu, V_wind = station.V_wind, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
+  steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = air.mu, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
 
   height: climb_rate*t >= station.h/N
   rate: climb_rate >= climb_rate_min
+  # Never blown backward in the climb. Conservative: the wind lower down is weaker.
+  holds: steps.state.V >= station.V_wind
 
 
 model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weight and throttle, burning fuel along a Breguet curve."
   uses aircraft: aircraft::GasAircraft "the aircraft flying it"
   uses rho: density "air density"
   uses mu: viscosity "dynamic viscosity of air"
-  uses V_wind: speed "wind speed"
   uses P_elec: power "electrical load"
   uses climb_rate: speed "rate of climb"
   uses W: force "weight at the start of the leg"
@@ -62,7 +94,7 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
   uses t: time "time flown"
   P_engine [hp] "engine shaft power"
   W_mean [lbf] =(W*W_end)^0.5
-  state = flight::FlightState(rho = rho, mu = mu, V_wind = V_wind)
+  state = flight::FlightState(rho = rho, mu = mu)
   flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = W_mean)
   burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = P_engine, rho = rho)
   # The tank holds the premix, so the mix burns at the fuel's rate over its share.
@@ -81,11 +113,12 @@ model SolarMission implements Mission "Holding a station day after day: the cell
   sun = sun::WinterSun(latitude = latitude)
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   P_elec [W] = aircraft.systems.P_avionics + aircraft.payload.P
-  state = flight::FlightState(rho = station.rho, mu = station.mu, V_wind = station.V_wind)
+  state = flight::FlightState(rho = station.rho, mu = station.mu)
   # Its weight never changes.
   flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = aircraft.W)
   balance = aircraft.power.Balance(power = aircraft.power, P = flight.P, P_elec = P_elec, sun = sun)
 
+  holds: state.V >= station.V_wind
   # The motor gives the same power at any height, so the climb is hardest at the station.
   climbs: aircraft.power.motor.P_max >= flight.P + aircraft.W*climb_rate_min/flight.eta_prop
   night_fits: balance.E <= aircraft.power.battery.eta_discharge*aircraft.power.battery.E_max
