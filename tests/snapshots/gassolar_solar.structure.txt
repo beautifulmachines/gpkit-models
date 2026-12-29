@@ -61,6 +61,8 @@
   free  E_max
   free  V
   free  W
+  fixed eta_charge
+  fixed eta_discharge
   fixed h
   fixed loss
   fixed rho
@@ -243,7 +245,6 @@
   free  S_h
   free  S_v
   free  W
-  free  c_h
   free  boom.W
   free  horizontal.W
   free  vertical.W
@@ -337,11 +338,12 @@
   fixed climb_rate_min
   fixed latitude
   fixed P_elec
+  fixed eta_discharge  [aircraft.power.battery]
   fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
   cons  P_max ≥ flight.P + W⋅climb_rate_min/eta_prop
-  cons  E ≤ E_max
+  cons  E ≤ eta_discharge⋅E_max
 [mission.station]
   free  rho
   free  V_wind
@@ -431,23 +433,57 @@
   cons  C_f ≥ 0.074⋅Re^-0.2
   cons  D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 [mission.flight.tail_aero]
-  free  C_f
   free  C_fb
   free  D
-  free  Re
   free  Re_b
+  free  horizontal.c_d
+  free  vertical.c_d
   free  l  [aircraft.airframe.tail]
   free  r  [aircraft.airframe.tail.boom]
   free  rho  [mission.station]
   free  S_h  [aircraft.airframe.tail]
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.state]
-  fixed AR_h  [aircraft.airframe.tail]
   fixed k_mean  [aircraft.airframe.tail.boom]
   fixed mu  [mission.station]
-  cons  C_f ≥ 0.074⋅Re^-0.2
   cons  C_fb ≥ 0.074⋅Re_b^-0.2
-  cons  D ≥ 0.5⋅rho⋅V²⋅(2.05⋅C_f⋅(S_h + S_v) + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
+  cons  D ≥ 0.5⋅rho⋅V²⋅(horizontal.c_d⋅S_h + vertical.c_d⋅S_v + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
+[mission.flight.tail_aero.horizontal]
+  free  c_d
+  free  Re
+  free  rho  [mission.station]
+  free  S_h  [aircraft.airframe.tail]
+  free  V  [mission.state]
+  fixed AR_h  [aircraft.airframe.tail]
+  fixed mu  [mission.station]
+  fixed tau  [aircraft.airframe.tail.horizontal]
+  cons (profile)  c_d ≥ 0.3399⋅Re^-0.182⋅tau^0.7746
+  cons (profile)  c_d ≥ 5.447⋅Re^-0.4849⋅tau^0.2463
+  cons (profile)  c_d ≥ 16.26⋅Re^-0.5399⋅tau^0.4664
+  cons (profile)  c_d ≥ 9.509⋅Re^-0.4824⋅tau^0.4675
+  cons (profile)  c_d ≥ 218.7⋅Re^-0.6039⋅tau^1.312
+  cons (fit_range)  Re ≥ 2e+04
+  cons (fit_range)  Re ≤ 1e+06
+  cons (fit_range)  tau ≥ 0.05
+  cons (fit_range)  tau ≤ 0.15
+[mission.flight.tail_aero.vertical]
+  free  c_d
+  free  Re
+  free  rho  [mission.station]
+  free  S_v  [aircraft.airframe.tail]
+  free  V  [mission.state]
+  fixed AR_v  [aircraft.airframe.tail]
+  fixed mu  [mission.station]
+  fixed tau  [aircraft.airframe.tail.vertical]
+  cons (profile)  c_d ≥ 0.3399⋅Re^-0.182⋅tau^0.7746
+  cons (profile)  c_d ≥ 5.447⋅Re^-0.4849⋅tau^0.2463
+  cons (profile)  c_d ≥ 16.26⋅Re^-0.5399⋅tau^0.4664
+  cons (profile)  c_d ≥ 9.509⋅Re^-0.4824⋅tau^0.4675
+  cons (profile)  c_d ≥ 218.7⋅Re^-0.6039⋅tau^1.312
+  cons (fit_range)  Re ≥ 2e+04
+  cons (fit_range)  Re ≤ 1e+06
+  cons (fit_range)  tau ≥ 0.05
+  cons (fit_range)  tau ≤ 0.15
 [mission.balance]
   free  D
   free  E

@@ -13,14 +13,14 @@ id = "gassolar_gas"
 name = "Gas long-endurance aircraft"
 gpm = "gpkitmodels/gassolar/design.gpm"
 model = "Gas"
-expected_cost = 228.078
+expected_cost = 199.157
 
 [[models]]
 id = "gassolar_solar"
 name = "Solar long-endurance aircraft"
 gpm = "gpkitmodels/gassolar/design.gpm"
 model = "Solar"
-expected_cost = 99.031
+expected_cost = 98.702
 
 [[models]]
 id = "spacecraft_shadow_shield"

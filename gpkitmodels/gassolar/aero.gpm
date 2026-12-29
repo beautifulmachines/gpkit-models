@@ -93,19 +93,38 @@ model TurbulentFuselageAero implements FuselageAero "A streamlined body's drag: 
   drag: D >= 0.5*state.rho*state.V^2*C_f*fuselage.S*(1 + 60/fuselage.f^3 + fuselage.f/400)
 
 
-model BoomTailAero implements TailAero "A boom tail's drag: turbulent skin friction on its surfaces and its boom."
+model BoomTailAero implements TailAero "A boom tail's drag: its surfaces' profile drag, and turbulent skin friction on its boom."
   uses tail: tail::BoomTail "the tail"
   uses state: flight::FlightState "the flight condition"
   D [lbf] "drag"
-  C_f [-] "skin friction coefficient of the surfaces, at their chord"
   C_fb [-] "skin friction coefficient of the boom, at its length"
-  Re = state.rho*state.V*tail.c_h/state.mu
   Re_b = state.rho*state.V*tail.l/state.mu
+  horizontal = NACA00Aero2D(surface = tail.horizontal, state = state)
+  vertical = NACA00Aero2D(surface = tail.vertical, state = state)
 
-  friction: C_f >= 0.074*Re^-0.2
   boom_friction: C_fb >= 0.074*Re_b^-0.2
-  # A thin surface's wetted area is a little over twice its planform.
-  drag: D >= 0.5*state.rho*state.V^2*(2.05*C_f*(tail.S_h + tail.S_v) + C_fb*2*pi*tail.boom.k_mean*tail.boom.r*tail.l)
+  drag: D >= 0.5*state.rho*state.V^2*(horizontal.c_d*tail.S_h + vertical.c_d*tail.S_v + C_fb*2*pi*tail.boom.k_mean*tail.boom.r*tail.l)
+
+
+model NACA00Aero2D "A tail surface's section drag: a symmetric NACA 4-digit airfoil at zero lift, smooth, from XFOIL."
+  uses surface: tail::TailSurface "the tail surface"
+  uses state: flight::FlightState "the flight condition"
+  c_d [-] "profile drag coefficient"
+  Re = state.rho*state.V*surface.c/state.mu
+
+  # A fit to XFOIL runs of the NACA 0005, 0008, 0009, 0010 and 0015, rms error 4%, max 20%, in
+  # gpkitmodels/GP/aircraft/tail/tail_dragfit.csv. Drag is the greatest of the five.
+  profile:
+    c_d >= 0.33994*Re^-0.18199*surface.tau^0.7746
+    c_d >= 5.4469*Re^-0.48487*surface.tau^0.24634
+    c_d >= 16.259*Re^-0.53994*surface.tau^0.46638
+    c_d >= 9.5092*Re^-0.48235*surface.tau^0.46747
+    c_d >= 218.74*Re^-0.60387*surface.tau^1.3124
+  loose fit_range:
+    Re >= 2e4
+    Re <= 1e6
+    surface.tau >= 0.05
+    surface.tau <= 0.15
 
 
 model FixedTailDragArea implements TailAero "Drag at the tail's fixed drag area."

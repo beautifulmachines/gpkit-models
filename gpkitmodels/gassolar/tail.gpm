@@ -33,7 +33,6 @@ model BoomTail implements Tail "A horizontal and a vertical tail on a carbon tub
   AR_v = 4 "vertical tail aspect ratio"
   horizontal = TailSurface(S = S_h, AR = AR_h)
   vertical = TailSurface(S = S_v, AR = AR_v)
-  c_h [ft] = horizontal.c
   boom = TailBoom(l = l)
   # Each surface at its greatest lift bends the boom.
   horizontal_case = BoomLoadCase(boom = boom, S = S_h, design = design)
