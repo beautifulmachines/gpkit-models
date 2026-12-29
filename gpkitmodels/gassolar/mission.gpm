@@ -38,7 +38,7 @@ model GasMission implements Mission "Climbing from sea level to a station in the
 model GasTransitMission extends GasMission "Climbing at base, cruising to a station against its wind, loitering there on fuel for the required time, then cruising back."
   R = 200 [nmi] "distance from base to the station"
   W_land [lbf] "weight back at base"
-  # The payload is off in transit. The climb's distance isn't counted.
+  # The payload is off in transit. The climb's distance isn't credited: that would be signomial.
   out = GasCruise(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics, R = R, W = climb.W[-1], W_end = W[0], f_head = 1)
   # The wind that slows the way out would speed the way back, but adding it to the airspeed would
   # make the constraint signomial. Leaving it out is conservative.
@@ -79,6 +79,7 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
 
   height: climb_rate*t >= station.h/N
   rate: climb_rate >= climb_rate_min
+  # Never blown backward in the climb. Conservative: the wind lower down is weaker.
   holds: steps.state.V >= station.V_wind
 
 

@@ -38,13 +38,10 @@ model DF70 extends Engine "The RCV DF70, an engine to buy: its power and weight 
   override param Burn: ConstantBSFCBurn = ThrottledBSFCBurn
   override P_max = 5.17 [hp] "maximum shaft power at sea level"
   W_installed = 7.76 [lbf] "weight, installed"
-  # The best in the data the part-throttle curve is fit to.
-  override BSFC_best = 0.52 [lb/(hp*hr)] "brake specific fuel consumption at its best"
+  override p_spec [hp/lbf] = P_max/W_installed "specific power, installed, at sea level"
   # A fit to the smaller DF35's power up to 16,400 ft, within 2.5% of the data in
   # gpkitmodels/GP/aircraft/engine/DF70/DF35_maxPvh.csv.
   override param k_lapse: number = 1.57 "exponent of maximum power on density ratio"
-
-  override weight: W >= W_installed
 
 
 model ConstantBSFCBurn "The engine at a shaft power in air of a density, within the power it can give there, burning fuel at its best rate whatever the throttle."
