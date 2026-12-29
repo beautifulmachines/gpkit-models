@@ -1,7 +1,7 @@
 """Gas and solar at each level of detail, and every choice of airframe part."""
 
 from itertools import product
-from math import log
+from math import log, pi
 from pathlib import Path
 
 import pytest
@@ -109,14 +109,34 @@ def test_taper_factors(taper, k_y, k_mass, k_tip, k_web, k_core):  # noqa: PLR09
     assert values[f"{wing}.spar.k_core"] == pytest.approx(k_core)
 
 
-@pytest.mark.parametrize("taper, k_tip", [(1, 1 / 3), (0.5, 8 * log(2) - 5)])
-def test_boom_deflection(taper, k_tip):
-    "A constant tube's tip deflects F*l^3/(3*E*I); a cone's is its integral worked out."
+@pytest.mark.parametrize(
+    "taper, k_tip, k_slope", [(1, 1 / 3, 1 / 2), (0.5, 8 * log(2) - 5, 1)]
+)
+def test_boom_deflection(taper, k_tip, k_slope):
+    """A constant tube's tip deflects F*l^3/(3*E*I) and turns F*l^2/(2*E*I); a cone's
+    are their integrals worked out."""
     boom = "aircraft.airframe.tail.boom"
     settings = {f"{boom}.taper": taper}
     sol = load(GASSOLAR / "design.gpm", "Solar", settings=settings).solve(verbosity=0)
     values = {vk.ref: value for vk, value in sol.variables.items()}
     assert values[f"{boom}.k_tip"] == pytest.approx(k_tip, rel=3e-3)
+    assert values[f"{boom}.k_slope"] == pytest.approx(k_slope, rel=3e-3)
+
+
+@pytest.mark.parametrize("model, expected", [("Gas", 203.379), ("Solar", 100.274)])
+def test_static_margin(model, expected):
+    "The tail gives the center of gravity's range: the limits, worked out from the design."
+    settings = {"aircraft.airframe.Stability": f"{LIB}stability::StaticMargin"}
+    problem = load(GASSOLAR / "design.gpm", model, settings=settings)
+    sol = problem.localsolve(verbosity=0)
+    assert sol.cost.to("lbf").magnitude == pytest.approx(expected, rel=1e-4)
+    v = {vk.ref: value for vk, value in sol.variables.items()}
+    s = "aircraft.airframe.stability"
+    a_w = 2 * pi / (1 + 2 / v["aircraft.airframe.wing.AR"])
+    a_h = 2 * pi / (1 + 2 / 5) / v[f"{s}.f_flex"]
+    aft = v[f"{s}.V_h"] * a_h / a_w * (1 - v[f"{s}.d_eps"])
+    forward = v[f"{s}.V_h"] * 0.75 / 1.3
+    assert aft + forward == pytest.approx(0.35 + 0.2 + 0.14 / 1.3, rel=1e-3)
 
 
 def test_boom_taper_limit():

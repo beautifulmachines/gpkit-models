@@ -1,0 +1,52 @@
+# Stability: how much horizontal tail the aircraft needs, as a volume coefficient, the tail's area
+# times its arm over the wing's area times its chord.
+
+import "flight.gpm"
+import "physics.gpm"
+import "tail.gpm"
+import "wing.gpm"
+
+
+interface Stability "How much horizontal tail the aircraft needs."
+  uses wing: wing::TaperedWing "the wing"
+  uses tail: tail::BoomTail "the tail"
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  V_h: dimensionless "horizontal tail volume coefficient"
+
+
+model TailVolume implements Stability "A typical tail volume, the textbook stand-in for a static margin."
+  uses wing: wing::TaperedWing "the wing"
+  uses tail: tail::BoomTail "the tail"
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  V_h = 0.45 "horizontal tail volume coefficient"
+
+
+model StaticMargin implements Stability "Enough tail to be stable with the center of gravity at its aft limit, and to trim the wing's greatest lift at its forward limit. The center of gravity sits wherever suits the tail best. Signomial, so the optimum is local."
+  uses wing: wing::TaperedWing "the wing"
+  uses tail: tail::BoomTail "the tail"
+  uses design: flight::DesignCondition "the condition the structure is sized for"
+  V_h [-] "horizontal tail volume coefficient"
+  SM = 0.35 "static margin, in chords"
+  dx_cg = 0.2 "travel of the center of gravity, in chords"
+  C_Ldown = 0.75 "tail's greatest downward lift coefficient"
+  a_w [-] "wing's lift slope, per radian"
+  a_h [-] "tail's lift slope on a rigid boom, per radian"
+  f_flex [-] "tail's lift slope on a rigid boom, over that on the bending one"
+  d_eps [-] "downwash angle at the tail, per unit of the wing's angle of attack"
+  x_aft [-] "neutral point, in chords aft of the wing's aerodynamic center"
+  x_fwd [-] "how far forward of there the tail's download can trim the wing's greatest lift, in chords"
+
+  # The lift slope of a finite wing, 2*pi/(1 + 2/AR). A greater slope for the wing asks for more
+  # tail, so the first GP takes an infinite wing's.
+  wing_slope: guess({a_w: 1, 2*a_w/wing.AR: 0}) >= 2*pi
+  tail_slope: a_h*(1 + 2/tail.AR_h) <= 2*pi
+  # Lift on the tail bends the boom, which turns the tail's nose down and sheds some of that lift.
+  # Worst at the never-exceed speed. The slope at the boom's tip is k_slope*F*l^2/(E*I).
+  flex: f_flex >= 1 + a_h*0.5*physics::rho_sl*design.V_ne^2*tail.S_h*tail.l^2*tail.boom.k_slope/(tail.boom.E*pi*tail.boom.r^3*tail.boom.t)
+  # From the vortex along the wing, and those trailing from it. The second is its value far
+  # downstream, an upper bound.
+  downwash: d_eps >= a_w*(wing.planform.c/(4*pi*tail.l) + 2/(pi*wing.AR))
+  aft_limit: x_aft*a_w*f_flex/(a_h*V_h) + d_eps <= 1
+  forward_limit: x_fwd <= V_h*C_Ldown/wing.airfoil.C_Lmax
+  # The tail widens the range at both ends about equally.
+  cg_range: guess({x_aft: 0.5, x_fwd: 0.5}) >= SM + dx_cg + wing.airfoil.C_m/wing.airfoil.C_Lmax
