@@ -110,16 +110,17 @@ model NACA00Aero2D "A tail surface's section drag: a symmetric NACA 4-digit airf
   uses surface: tail::TailSurface "the tail surface"
   uses state: flight::FlightState "the flight condition"
   c_d [-] "profile drag coefficient"
+  f_fit = 1.0407 "margin on drag, one rms error of the fit"
   Re = state.rho*state.V*surface.c/state.mu
 
   # A fit to XFOIL runs of the NACA 0005, 0008, 0009, 0010 and 0015, rms error 4%, max 20%, in
   # gpkitmodels/GP/aircraft/tail/tail_dragfit.csv. Drag is the greatest of the five.
   profile:
-    c_d >= 0.33994*Re^-0.18199*surface.tau^0.7746
-    c_d >= 5.4469*Re^-0.48487*surface.tau^0.24634
-    c_d >= 16.259*Re^-0.53994*surface.tau^0.46638
-    c_d >= 9.5092*Re^-0.48235*surface.tau^0.46747
-    c_d >= 218.74*Re^-0.60387*surface.tau^1.3124
+    c_d/f_fit >= 0.33994*Re^-0.18199*surface.tau^0.7746
+    c_d/f_fit >= 5.4469*Re^-0.48487*surface.tau^0.24634
+    c_d/f_fit >= 16.259*Re^-0.53994*surface.tau^0.46638
+    c_d/f_fit >= 9.5092*Re^-0.48235*surface.tau^0.46747
+    c_d/f_fit >= 218.74*Re^-0.60387*surface.tau^1.3124
   loose fit_range:
     Re >= 2e4
     Re <= 1e6

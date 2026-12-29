@@ -454,14 +454,15 @@
   free  rho  [mission.station]
   free  S_h  [aircraft.airframe.tail]
   free  V  [mission.state]
+  fixed f_fit
   fixed AR_h  [aircraft.airframe.tail]
   fixed mu  [mission.station]
   fixed tau  [aircraft.airframe.tail.horizontal]
-  cons (profile)  c_d ≥ 0.3399⋅Re^-0.182⋅tau^0.7746
-  cons (profile)  c_d ≥ 5.447⋅Re^-0.4849⋅tau^0.2463
-  cons (profile)  c_d ≥ 16.26⋅Re^-0.5399⋅tau^0.4664
-  cons (profile)  c_d ≥ 9.509⋅Re^-0.4824⋅tau^0.4675
-  cons (profile)  c_d ≥ 218.7⋅Re^-0.6039⋅tau^1.312
+  cons (profile)  c_d/f_fit ≥ 0.3399⋅Re^-0.182⋅tau^0.7746
+  cons (profile)  c_d/f_fit ≥ 5.447⋅Re^-0.4849⋅tau^0.2463
+  cons (profile)  c_d/f_fit ≥ 16.26⋅Re^-0.5399⋅tau^0.4664
+  cons (profile)  c_d/f_fit ≥ 9.509⋅Re^-0.4824⋅tau^0.4675
+  cons (profile)  c_d/f_fit ≥ 218.7⋅Re^-0.6039⋅tau^1.312
   cons (fit_range)  Re ≥ 2e+04
   cons (fit_range)  Re ≤ 1e+06
   cons (fit_range)  tau ≥ 0.05
@@ -472,14 +473,15 @@
   free  rho  [mission.station]
   free  S_v  [aircraft.airframe.tail]
   free  V  [mission.state]
+  fixed f_fit
   fixed AR_v  [aircraft.airframe.tail]
   fixed mu  [mission.station]
   fixed tau  [aircraft.airframe.tail.vertical]
-  cons (profile)  c_d ≥ 0.3399⋅Re^-0.182⋅tau^0.7746
-  cons (profile)  c_d ≥ 5.447⋅Re^-0.4849⋅tau^0.2463
-  cons (profile)  c_d ≥ 16.26⋅Re^-0.5399⋅tau^0.4664
-  cons (profile)  c_d ≥ 9.509⋅Re^-0.4824⋅tau^0.4675
-  cons (profile)  c_d ≥ 218.7⋅Re^-0.6039⋅tau^1.312
+  cons (profile)  c_d/f_fit ≥ 0.3399⋅Re^-0.182⋅tau^0.7746
+  cons (profile)  c_d/f_fit ≥ 5.447⋅Re^-0.4849⋅tau^0.2463
+  cons (profile)  c_d/f_fit ≥ 16.26⋅Re^-0.5399⋅tau^0.4664
+  cons (profile)  c_d/f_fit ≥ 9.509⋅Re^-0.4824⋅tau^0.4675
+  cons (profile)  c_d/f_fit ≥ 218.7⋅Re^-0.6039⋅tau^1.312
   cons (fit_range)  Re ≥ 2e+04
   cons (fit_range)  Re ≤ 1e+06
   cons (fit_range)  tau ≥ 0.05

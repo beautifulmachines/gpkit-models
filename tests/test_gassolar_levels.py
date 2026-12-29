@@ -22,11 +22,11 @@ def weight(file, model, settings=None):
     "model, expected",
     [
         ("GasPointMass", 252.334),
-        ("GasAirframe", 176.505),
-        (f"{LIB}design::Gas", 199.157),
-        ("SolarAirframe", 89.739),
-        (f"{LIB}design::Solar", 98.702),
-        (f"{LIB}design::Solar25", 267.065),
+        ("GasAirframe", 177.291),
+        (f"{LIB}design::Gas", 200.123),
+        ("SolarAirframe", 89.946),
+        (f"{LIB}design::Solar", 98.956),
+        (f"{LIB}design::Solar25", 269.383),
     ],
 )
 def test_level(model, expected):
@@ -36,7 +36,7 @@ def test_level(model, expected):
 def test_solar_is_a_choice_of_aircraft():
     "Gas and solar are two choices on one problem, Design."
     settings = {"Aircraft": f"{LIB}aircraft::SolarAircraft"}
-    assert weight("design.gpm", "Design", settings) == pytest.approx(98.702, rel=1e-4)
+    assert weight("design.gpm", "Design", settings) == pytest.approx(98.956, rel=1e-4)
 
 
 def test_latitude_sets_the_sun():
