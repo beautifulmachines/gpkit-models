@@ -125,17 +125,26 @@ def test_boom_deflection(taper, k_tip, k_slope):
 
 @pytest.mark.parametrize("model, expected", [("Gas", 203.379), ("Solar", 100.274)])
 def test_static_margin(model, expected):
-    "The tail gives the center of gravity's range: the limits, worked out from the design."
+    "The tail gives the center of gravity's range, worked out from the design's geometry."
     settings = {"aircraft.airframe.Stability": f"{LIB}stability::StaticMargin"}
     problem = load(GASSOLAR / "design.gpm", model, settings=settings)
     sol = problem.localsolve(verbosity=0)
     assert sol.cost.to("lbf").magnitude == pytest.approx(expected, rel=1e-4)
-    v = {vk.ref: value for vk, value in sol.variables.items()}
-    s = "aircraft.airframe.stability"
-    a_w = 2 * pi / (1 + 2 / v["aircraft.airframe.wing.AR"])
-    a_h = 2 * pi / (1 + 2 / 5) / v[f"{s}.f_flex"]
-    aft = v[f"{s}.V_h"] * a_h / a_w * (1 - v[f"{s}.d_eps"])
-    forward = v[f"{s}.V_h"] * 0.75 / 1.3
+
+    def si(name):
+        return sol[f"aircraft.airframe.{name}"].to_base_units().magnitude
+
+    S, S_h, l = si("wing.S"), si("tail.S_h"), si("tail.l")
+    AR = sol["aircraft.airframe.wing.AR"]
+    c = (S / AR) ** 0.5
+    a_w = 2 * pi / (1 + 2 / AR)
+    a_h = 2 * pi / (1 + 2 / 5)
+    downwash = a_w * (c / (4 * pi * l) + 2 / (pi * AR))
+    boom_EI = 150e9 * pi * si("tail.boom.r") ** 3 * si("tail.boom.t")
+    bend = a_h * 0.5 * 1.225 * si("design.V_ne") ** 2 * S_h * l**2 / boom_EI
+    V_h = S_h * l / (S * 28 / 27 * c)
+    aft = V_h * a_h / (1 + bend) / a_w * (1 - downwash)
+    forward = V_h * 0.75 / 1.3
     assert aft + forward == pytest.approx(0.35 + 0.2 + 0.14 / 1.3, rel=1e-3)
 
 

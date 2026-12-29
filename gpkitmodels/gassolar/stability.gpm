@@ -26,27 +26,26 @@ model StaticMargin implements Stability "Enough tail to be stable with the cente
   uses tail: tail::BoomTail "the tail"
   uses design: flight::DesignCondition "the condition the structure is sized for"
   V_h [-] "horizontal tail volume coefficient"
+  # The fuselage is destabilizing too. It isn't counted, so the margin has to cover it.
   SM = 0.35 "static margin, in chords"
   dx_cg = 0.2 "travel of the center of gravity, in chords"
   C_Ldown = 0.75 "tail's greatest downward lift coefficient"
-  a_w [-] "wing's lift slope, per radian"
   a_h [-] "tail's lift slope on a rigid boom, per radian"
   f_flex [-] "tail's lift slope on a rigid boom, over that on the bending one"
-  d_eps [-] "downwash angle at the tail, per unit of the wing's angle of attack"
   x_aft [-] "neutral point, in chords aft of the wing's aerodynamic center"
   x_fwd [-] "how far forward of there the tail's download can trim the wing's greatest lift, in chords"
 
-  # The lift slope of a finite wing, 2*pi/(1 + 2/AR). A greater slope for the wing asks for more
-  # tail, so the first GP takes an infinite wing's.
-  wing_slope: guess({a_w: 1, 2*a_w/wing.AR: 0}) >= 2*pi
   tail_slope: a_h*(1 + 2/tail.AR_h) <= 2*pi
   # Lift on the tail bends the boom, which turns the tail's nose down and sheds some of that lift.
   # Worst at the never-exceed speed. The slope at the boom's tip is k_slope*F*l^2/(E*I).
   flex: f_flex >= 1 + a_h*0.5*physics::rho_sl*design.V_ne^2*tail.S_h*tail.l^2*tail.boom.k_slope/(tail.boom.E*pi*tail.boom.r^3*tail.boom.t)
-  # From the vortex along the wing, and those trailing from it. The second is its value far
-  # downstream, an upper bound.
-  downwash: d_eps >= a_w*(wing.planform.c/(4*pi*tail.l) + 2/(pi*wing.AR))
-  aft_limit: x_aft*a_w*f_flex/(a_h*V_h) + d_eps <= 1
+  # x_aft is V_h*(a_h/f_flex)*(1 - d_eps)/a_w, where the wing's lift slope is
+  # a_w = 2*pi/(1 + 2/AR), and its downwash at the tail, per angle of attack, is
+  # d_eps = a_w*(c/(4*pi*l) + 2/(pi*AR)): from the vortex along the wing, and from those
+  # trailing it, at their value far downstream, an upper bound. Together,
+  # (1 - d_eps)/a_w = (1 - 2/AR - c/(2*l))/(2*pi).
+  aft_limit: 2*pi*x_aft*f_flex/(a_h*V_h) + 2/wing.AR + wing.planform.c/(2*tail.l) <= 1
   forward_limit: x_fwd <= V_h*C_Ldown/wing.airfoil.C_Lmax
-  # The tail widens the range at both ends about equally.
+  # The tail's lift also adds to the aircraft's. That moves both limits forward, by nearly the same
+  # amount, so the range between them hardly changes and it is left out.
   cg_range: guess({x_aft: 0.5, x_fwd: 0.5}) >= SM + dx_cg + wing.airfoil.C_m/wing.airfoil.C_Lmax
