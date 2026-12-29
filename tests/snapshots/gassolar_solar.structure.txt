@@ -334,6 +334,8 @@
   free  E_max  [aircraft.power.battery]
   free  flight.P
   free  P_max  [aircraft.power.motor]
+  free  V
+  free  V_wind
   free  W  [aircraft]
   fixed climb_rate_min
   fixed latitude
@@ -342,6 +344,7 @@
   fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
+  cons  V ≥ V_wind
   cons  P_max ≥ flight.P + W⋅climb_rate_min/eta_prop
   cons  E ≤ eta_discharge⋅E_max
 [mission.station]
@@ -374,10 +377,8 @@
   free  V
   free  rho  [mission.station.rho]
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.station.mu]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.flight]
   free  P
   free  W  [aircraft.W]

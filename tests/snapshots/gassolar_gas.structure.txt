@@ -318,6 +318,12 @@
   cons  E⋅I ≥ M_root⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
 [mission]
   free  W[:]
+  free  legs[0].state.V
+  free  legs[1].state.V
+  free  legs[2].state.V
+  free  legs[3].state.V
+  free  legs[4].state.V
+  free  V_wind
   free  aircraft.W  [aircraft]
   free  fuselage.W  [aircraft.airframe.fuselage]
   free  tail.W  [aircraft.airframe.tail]
@@ -342,6 +348,11 @@
   fixed t
   fixed g
   fixed m  [aircraft.payload]
+  cons  legs[0].state.V ≥ V_wind
+  cons  legs[1].state.V ≥ V_wind
+  cons  legs[2].state.V ≥ V_wind
+  cons  legs[3].state.V ≥ V_wind
+  cons  legs[4].state.V ≥ V_wind
   cons  climb.W[0] ≤ aircraft.W
   cons  W[0] ≤ climb.W[5]
   cons  W[5] ≥ m⋅g + systems.W + fuselage.W + tail.W + engine.W + tank.W + wing.W
@@ -373,11 +384,22 @@
   free  climb_rate[:]
   free  t[:]
   free  W[:]
+  free  steps[0].state.V
+  free  steps[1].state.V
+  free  steps[2].state.V
+  free  steps[3].state.V
+  free  steps[4].state.V
+  free  V_wind  [mission.station]
   fixed climb_rate_min
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed h  [mission.station]
   cons  climb_rate[:]⋅t[:] ≥ h/5
   cons  climb_rate[:] ≥ climb_rate_min
+  cons  steps[0].state.V ≥ V_wind
+  cons  steps[1].state.V ≥ V_wind
+  cons  steps[2].state.V ≥ V_wind
+  cons  steps[3].state.V ≥ V_wind
+  cons  steps[4].state.V ≥ V_wind
 [mission.climb.air[0]]
   fixed mu
   fixed rho
@@ -407,7 +429,6 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[0]]
   free  t  [mission.climb.t[0]]
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[0]]
   free  W_end  [mission.climb.W[1]]
   free  W_mean
@@ -421,11 +442,9 @@
 [mission.climb.steps[0].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.climb.air[0].mu]
   fixed rho  [mission.climb.air[0].rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.climb.steps[0].flight]
   free  P
   free  W
@@ -562,7 +581,6 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[1]]
   free  t  [mission.climb.t[1]]
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[1]]
   free  W_end  [mission.climb.W[2]]
   free  W_mean
@@ -576,11 +594,9 @@
 [mission.climb.steps[1].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.climb.air[1].mu]
   fixed rho  [mission.climb.air[1].rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.climb.steps[1].flight]
   free  P
   free  W
@@ -717,7 +733,6 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[2]]
   free  t  [mission.climb.t[2]]
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[2]]
   free  W_end  [mission.climb.W[3]]
   free  W_mean
@@ -731,11 +746,9 @@
 [mission.climb.steps[2].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.climb.air[2].mu]
   fixed rho  [mission.climb.air[2].rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.climb.steps[2].flight]
   free  P
   free  W
@@ -872,7 +885,6 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[3]]
   free  t  [mission.climb.t[3]]
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[3]]
   free  W_end  [mission.climb.W[4]]
   free  W_mean
@@ -886,11 +898,9 @@
 [mission.climb.steps[3].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.climb.air[3].mu]
   fixed rho  [mission.climb.air[3].rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.climb.steps[3].flight]
   free  P
   free  W
@@ -1027,7 +1037,6 @@
   free  P_engine
   free  climb_rate  [mission.climb.climb_rate[4]]
   free  t  [mission.climb.t[4]]
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.climb.W[4]]
   free  W_end  [mission.climb.W[5]]
   free  W_mean
@@ -1041,11 +1050,9 @@
 [mission.climb.steps[4].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.climb.air[4].mu]
   fixed rho  [mission.climb.air[4].rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.climb.steps[4].flight]
   free  P
   free  W
@@ -1180,7 +1187,6 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[0]]
   free  P_engine
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[0]]
   free  W_end  [mission.W[1]]
   free  W_mean
@@ -1196,11 +1202,9 @@
 [mission.legs[0].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.station.air.mu]
   fixed rho  [mission.station.air.rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.legs[0].flight]
   free  P
   free  W
@@ -1335,7 +1339,6 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[1]]
   free  P_engine
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[1]]
   free  W_end  [mission.W[2]]
   free  W_mean
@@ -1351,11 +1354,9 @@
 [mission.legs[1].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.station.air.mu]
   fixed rho  [mission.station.air.rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.legs[1].flight]
   free  P
   free  W
@@ -1490,7 +1491,6 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[2]]
   free  P_engine
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[2]]
   free  W_end  [mission.W[3]]
   free  W_mean
@@ -1506,11 +1506,9 @@
 [mission.legs[2].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.station.air.mu]
   fixed rho  [mission.station.air.rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.legs[2].flight]
   free  P
   free  W
@@ -1645,7 +1643,6 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[3]]
   free  P_engine
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[3]]
   free  W_end  [mission.W[4]]
   free  W_mean
@@ -1661,11 +1658,9 @@
 [mission.legs[3].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.station.air.mu]
   fixed rho  [mission.station.air.rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.legs[3].flight]
   free  P
   free  W
@@ -1800,7 +1795,6 @@
   cons  W ≥ W_end + W_fuel
 [mission.legs[4]]
   free  P_engine
-  free  V_wind  [mission.station.V_wind]
   free  W  [mission.W[4]]
   free  W_end  [mission.W[5]]
   free  W_mean
@@ -1816,11 +1810,9 @@
 [mission.legs[4].state]
   free  V
   free  V_E
-  free  V_wind  [mission.station.V_wind]
   fixed mu  [mission.station.air.mu]
   fixed rho  [mission.station.air.rho]
   fixed rho_sl
-  cons  V ≥ V_wind
 [mission.legs[4].flight]
   free  P
   free  W

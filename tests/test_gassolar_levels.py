@@ -39,6 +39,43 @@ def test_solar_is_a_choice_of_aircraft():
     assert weight("design.gpm", "Design", settings) == pytest.approx(98.956, rel=1e-4)
 
 
+TRANSIT = {"aircraft.Mission": f"{LIB}mission::GasTransitMission"}
+DF70 = {"aircraft.power.Engine": f"{LIB}propulsion::DF70"}
+
+
+def solved(settings):
+    "The gas aircraft's values, by ref."
+    sol = load(GASSOLAR / "design.gpm", "Gas", settings=settings).solve(verbosity=0)
+    return {vk.ref: value for vk, value in sol.variables.items()}
+
+
+def test_transit_against_the_wind():
+    "The way out makes good its airspeed less the wind; the way back, its airspeed."
+    v = solved(TRANSIT)
+    V_wind = v["mission.station.V_wind"]
+    for leg, headwind in (("out", V_wind), ("back", 0)):
+        V_ground = v[f"mission.{leg}.leg.state.V"] - headwind  # knot
+        distance = V_ground * v[f"mission.{leg}.t"]  # nmi
+        assert distance == pytest.approx(200, rel=1e-3)
+
+
+def test_transit_costs_weight():
+    "Cruising to the station and back takes fuel, and more of it against a headwind."
+    still = TRANSIT | {"mission.out.f_head": 0}
+    no_transit, still_air, headwind = (
+        weight("design.gpm", "Gas", settings) for settings in (None, still, TRANSIT)
+    )
+    assert no_transit < still_air < headwind
+
+
+def test_fixed_engine():
+    "The DF70 keeps its power and weight whatever the endurance."
+    for days in (4, 5):
+        v = solved(DF70 | {"mission.t": f"{days} [day]"})
+        assert v["aircraft.power.engine.P_max"] == 5.17
+        assert v["aircraft.power.engine.W"] == pytest.approx(7.76, rel=1e-4)
+
+
 def test_latitude_sets_the_sun():
     "At the equator there is more sun than at 11 deg N, so the solar aircraft is lighter."
     settings = {"mission.latitude": "0 [deg]"}

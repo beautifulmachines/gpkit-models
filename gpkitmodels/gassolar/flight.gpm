@@ -6,14 +6,11 @@ import "airframe.gpm"
 import "physics.gpm"
 
 
-model FlightState "Flying in air of a density, at an airspeed of its own that holds against the wind there."
+model FlightState "Flying in air of a density, at an airspeed of its own."
   uses rho: density "air density"
   uses mu: viscosity "dynamic viscosity of air"
-  uses V_wind: speed "wind speed"
   V [knot] "airspeed"
   V_E [knot] = V*(rho/physics::rho_sl)^0.5
-
-  holds: V >= V_wind
 
 
 model DesignCondition "The structure's design point: its never-exceed speed, at a weight."
