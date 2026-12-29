@@ -42,8 +42,9 @@ model SolarCells "Solar cells, with an efficiency and a mass per area."
 model Battery "A battery, with a mass and a volume per unit of energy it can store."
   E_max [W*hr] "energy it can store"
   h = 350 [W*hr/kg] "specific energy"
-  # 98% efficient charging and 98% discharging: 1/0.98^2 - 1.
-  loss = 0.041 "energy lost charging and discharging, per unit delivered"
+  eta_charge = 0.98 "charging efficiency"
+  eta_discharge = 0.98 "discharging efficiency"
+  computed loss [-] = 1/(eta_charge*eta_discharge) - 1 "energy lost charging and discharging, per unit delivered"
   rho = 1.5 [kg/l] "pack density"
   W [lbf] = E_max*physics::g/h
   V [l] = E_max/(h*rho)

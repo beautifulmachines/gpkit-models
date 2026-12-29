@@ -88,4 +88,4 @@ model SolarMission implements Mission "Holding a station day after day: the cell
 
   # The motor gives the same power at any height, so the climb is hardest at the station.
   climbs: aircraft.power.motor.P_max >= flight.P + aircraft.W*climb_rate_min/flight.eta_prop
-  night_fits: balance.E <= aircraft.power.battery.E_max
+  night_fits: balance.E <= aircraft.power.battery.eta_discharge*aircraft.power.battery.E_max
