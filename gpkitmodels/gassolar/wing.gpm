@@ -71,6 +71,8 @@ model Planform "How the chord is spread along the span: a straight line from roo
 model Airfoil "The wing's cross-section shape."
   param Aero: aero::JHO1Aero2D = aero::JHO1Aero2D
   tau = 0.115 "thickness-to-chord ratio"
+  C_Lmax = 1.3 "maximum lift coefficient"
+  C_m = 0.14 "nose-down pitching moment coefficient"
 
 
 model Skin "The wing's skin, with a mass per area."

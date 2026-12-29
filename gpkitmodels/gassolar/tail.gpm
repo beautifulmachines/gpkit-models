@@ -82,6 +82,14 @@ model TailBoom "A thin-walled carbon tube from the wing to the tail, its wall on
       + 5*0.8873^2/(taper + (1 - taper)*0.8873)^3
     )/18
 
+  # Slope at the tip over F*l^2/(E*I) at the root: the integral of s/(taper + (1 - taper)*s)^3,
+  # summed the same way. Exact at a taper of 1, where it is 1/2, and within 0.2% at 0.5.
+  computed k_slope [-] = (
+      5*0.1127/(taper + (1 - taper)*0.1127)^3
+      + 8*0.5/(taper + (1 - taper)*0.5)^3
+      + 5*0.8873/(taper + (1 - taper)*0.8873)^3
+    )/18
+
   min_gauge: t >= t_min
   root_governs: taper >= taper_min
   weight: W >= rho*physics::g*2*pi*k_mean*r*t*l

@@ -78,10 +78,10 @@
   free  S_v
   free  fuselage.W
   free  tail.W
-  fixed V_h
   fixed V_v
   fixed V_held  [aircraft.payload.V]
   fixed k_mac
+  fixed V_h
   cons  S_h⋅l ≥ V_h⋅S⋅k_mac⋅S/(AR⋅S)^0.5
   cons  S_v⋅l ≥ V_v⋅S⋅(AR⋅S)^0.5
 [aircraft.airframe.design]
@@ -124,6 +124,8 @@
   fixed k_y
   fixed taper
 [aircraft.airframe.wing.airfoil]
+  fixed C_Lmax
+  fixed C_m
   fixed tau
 [aircraft.airframe.wing.skin]
   free  W
@@ -281,6 +283,7 @@
   fixed E
   fixed k_buckle
   fixed k_mean
+  fixed k_slope
   fixed k_tip
   fixed rho
   fixed sigma
@@ -329,6 +332,8 @@
   cons  F⋅l ≤ sigma⋅π⋅r²⋅t
   cons  F⋅l ≤ k_buckle⋅E⋅t/r⋅π⋅r²⋅t
   cons  k_tip⋅F⋅l² ≤ kappa⋅E⋅π⋅r³⋅t
+[aircraft.airframe.stability]
+  fixed V_h
 [mission]
   free  E
   free  E_max  [aircraft.power.battery]
@@ -404,7 +409,7 @@
   free  rho  [mission.station]
   free  S  [aircraft.airframe.wing]
   free  V  [mission.state]
-  fixed C_Lmax
+  fixed C_Lmax  [aircraft.airframe.wing.airfoil]
   fixed e  [aircraft.airframe.wing]
   fixed k_mac  [aircraft.airframe.wing.planform]
   fixed mu  [mission.station]
@@ -416,7 +421,6 @@
   free  c_d
   free  C_L  [mission.flight.wing_aero.C_L]
   free  Re
-  fixed C_Lmax
   cons  c_d^3.09 ≥ 1.024e-07⋅C_L^18.86⋅Re^-0.1833 + 0.001682⋅C_L^2.963⋅Re^-0.6675 + 2.283e-06⋅C_L^-1.653⋅Re^-0.3496 + 1.758e+08⋅C_L^-0.1787⋅Re^-2.713
   cons (fit_range)  C_L ≥ 0.2
   cons (fit_range)  C_L ≤ 1.3

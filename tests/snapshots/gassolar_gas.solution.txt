@@ -40,8 +40,7 @@ W_cent : 175.7 [lbf]  weight carried at the wing's center
 
 aircraft.airframe
 ...constants
-V_v : 0.04  (+0.1135)  vertical tail volume coefficient
-V_h : 0.45  (+0.04479) horizontal tail volume coefficient
+V_v : 0.04  (+0.1135) vertical tail volume coefficient
 
 aircraft.airframe.design
  V_ne : 74.71 [kn]            never-exceed speed, equivalent airspeed
@@ -59,6 +58,10 @@ aircraft.airframe.fuselage
   f_fill : 0.5            (-0.4195) fraction of the inside that contents can fill: boxes and a tank in a tapering shell
 f_margin : 2              (+0.2257) weight margin on the shell, for bulkheads, mounts and hatches
    rho_A : 0.98   [kg/m²] (+0.2257) shell mass per wetted area
+
+aircraft.airframe.stability
+...constants
+V_h : 0.45  (+0.04479) horizontal tail volume coefficient
 
 aircraft.airframe.tail
  S_h : 1.324 [ft²]            horizontal tail area
@@ -79,6 +82,7 @@ aircraft.airframe.tail.boom
     taper : 0.5            (+0.01171) tip radius over root radius
  k_buckle : 0.15           (~0)       wall buckling stress, over E*t/r
    k_mean : 0.75           (0)        mean radius over the root's
+  k_slope : 1.002          (0)
     k_tip : 0.5441         (0)
     sigma : 400    [MPa]   (~0)       allowable stress, carbon fabric
     t_min : 0.3    [mm]    (~0)       minimum wall thickness
@@ -127,7 +131,9 @@ rho_fill : 0.036 [g/cm³] (+0.1143) density of what fills the wing under its ski
 
 aircraft.airframe.wing.airfoil
 ...constants
-tau : 0.115  (-0.5899) thickness-to-chord ratio
+   tau : 0.115  (-0.5899) thickness-to-chord ratio
+C_Lmax : 1.3    (~0)      maximum lift coefficient
+   C_m : 0.14   (0)       nose-down pitching moment coefficient
 
 aircraft.airframe.wing.gust
      N : 3.229            limit load factor
@@ -296,9 +302,7 @@ C_L : 0.694          lift coefficient
   D : 3.838   [lbf]  drag
 
 mission.climb.steps[0].flight.wing_aero.section
-   c_d : 0.006141       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.006141   profile drag coefficient
 
 mission.climb.steps[0].state
 V : 62.48 [kn]  airspeed
@@ -342,9 +346,7 @@ C_L : 0.7584         lift coefficient
   D : 3.971   [lbf]  drag
 
 mission.climb.steps[1].flight.wing_aero.section
-   c_d : 0.00652       profile drag coefficient
-...constants
-C_Lmax : 1.3      (~0) maximum lift coefficient
+c_d : 0.00652   profile drag coefficient
 
 mission.climb.steps[1].state
 V : 62.48 [kn]  airspeed
@@ -388,9 +390,7 @@ C_L : 0.8302         lift coefficient
   D : 4.142   [lbf]  drag
 
 mission.climb.steps[2].flight.wing_aero.section
-   c_d : 0.006996       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.006996   profile drag coefficient
 
 mission.climb.steps[2].state
 V : 62.48 [kn]  airspeed
@@ -434,9 +434,7 @@ C_L : 0.9103         lift coefficient
   D : 4.35    [lbf]  drag
 
 mission.climb.steps[3].flight.wing_aero.section
-   c_d : 0.007582       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.007582   profile drag coefficient
 
 mission.climb.steps[3].state
 V : 62.48 [kn]  airspeed
@@ -480,9 +478,7 @@ C_L : 0.9999         lift coefficient
   D : 4.6     [lbf]  drag
 
 mission.climb.steps[4].flight.wing_aero.section
-   c_d : 0.008322       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.008322   profile drag coefficient
 
 mission.climb.steps[4].state
 V : 62.48 [kn]  airspeed
@@ -526,9 +522,7 @@ C_L : 0.9282         lift coefficient
   D : 4.107   [lbf]  drag
 
 mission.legs[0].flight.wing_aero.section
-   c_d : 0.007889       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.007889   profile drag coefficient
 
 mission.legs[0].state
 V : 62.48 [kn]  airspeed
@@ -572,9 +566,7 @@ C_L : 0.8006         lift coefficient
   D : 3.333   [lbf]  drag
 
 mission.legs[1].flight.wing_aero.section
-   c_d : 0.007274       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.007274   profile drag coefficient
 
 mission.legs[1].state
 V : 62.48 [kn]  airspeed
@@ -618,9 +610,7 @@ C_L : 0.6852         lift coefficient
   D : 2.746   [lbf]  drag
 
 mission.legs[2].flight.wing_aero.section
-   c_d : 0.006867       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.006867   profile drag coefficient
 
 mission.legs[2].state
 V : 62.48 [kn]  airspeed
@@ -664,9 +654,7 @@ C_L : 0.5785         lift coefficient
   D : 2.308   [lbf]  drag
 
 mission.legs[3].flight.wing_aero.section
-   c_d : 0.006661       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.006661   profile drag coefficient
 
 mission.legs[3].state
 V : 62.48 [kn]  airspeed
@@ -710,9 +698,7 @@ C_L : 0.478          lift coefficient
   D : 1.996   [lbf]  drag
 
 mission.legs[4].flight.wing_aero.section
-   c_d : 0.006673       profile drag coefficient
-...constants
-C_Lmax : 1.3       (~0) maximum lift coefficient
+c_d : 0.006673   profile drag coefficient
 
 mission.legs[4].state
 V : 62.48 [kn]  airspeed

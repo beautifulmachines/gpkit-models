@@ -60,8 +60,7 @@ W_cent : 26.72 [lbf]  weight carried at the wing's center
 
 aircraft.airframe
 ...constants
-V_v : 0.04  (+0.1765)  vertical tail volume coefficient
-V_h : 0.45  (+0.04272) horizontal tail volume coefficient
+V_v : 0.04  (+0.1765) vertical tail volume coefficient
 
 aircraft.airframe.design
  V_ne : 24.37 [kn]           never-exceed speed, equivalent airspeed
@@ -79,6 +78,10 @@ aircraft.airframe.fuselage
 f_margin : 2               (+0.06452) weight margin on the shell, for bulkheads, mounts and hatches
    rho_A : 0.98    [kg/m²] (+0.06452) shell mass per wetted area
   f_fill : 0.5             (-0.05978) fraction of the inside that contents can fill: boxes and a tank in a tapering shell
+
+aircraft.airframe.stability
+...constants
+V_h : 0.45  (+0.04272) horizontal tail volume coefficient
 
 aircraft.airframe.tail
  S_h : 2.362 [ft²]             horizontal tail area
@@ -101,6 +104,7 @@ aircraft.airframe.tail.boom
     t_min : 0.3     [mm]    (~0)       minimum wall thickness
     sigma : 400     [MPa]   (~0)       allowable stress, carbon fabric
    k_mean : 0.75            (0)        mean radius over the root's
+  k_slope : 1.002           (0)
     k_tip : 0.5441          (0)
 taper_min : 0.5             (0)        least taper for which a tip load's stress is greatest at the root
 
@@ -147,7 +151,9 @@ rho_fill : 0     [g/cm³] (0)       density of what fills the wing under its ski
 
 aircraft.airframe.wing.airfoil
 ...constants
-tau : 0.115  (-0.2641) thickness-to-chord ratio
+   tau : 0.115  (-0.2641) thickness-to-chord ratio
+C_Lmax : 1.3    (~0)      maximum lift coefficient
+   C_m : 0.14   (0)       nose-down pitching moment coefficient
 
 aircraft.airframe.wing.gust
      N : 4.801            limit load factor
@@ -274,9 +280,7 @@ C_L : 1.085          lift coefficient
   D : 2.544   [lbf]  drag
 
 mission.flight.wing_aero.section
-   c_d : 0.0141       profile drag coefficient
-...constants
-C_Lmax : 1.3     (~0) maximum lift coefficient
+c_d : 0.0141   profile drag coefficient
 
 mission.state
 V : 48.3 [kn]  airspeed
