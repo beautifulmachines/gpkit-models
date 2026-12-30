@@ -205,6 +205,11 @@ BSFC_best : 0.55  [lb/hp/h] (+2.828) brake specific fuel consumption at its best
    f_fuel : 0.98            (-2.828) fuel's share of the mix it burns, the rest oil
    p_spec : 0.25  [hp/lbf]  (0)      specific power, installed, at sea level
 
+aircraft.power.propeller
+...constants
+      eta : 0.8  (-1.764)  efficiency in level flight
+eta_climb : 0.8  (-0.9858) efficiency in a climb
+
 aircraft.power.tank
        W : 11.46 [lbf]            weight, empty
    W_max : 114.6 [lbf]            fuel it can hold
@@ -274,9 +279,7 @@ mission.climb.steps[0].burn
 BSFC : 0.5775 [lb/hp/h]  brake specific fuel consumption
 
 mission.climb.steps[0].flight
-       P : 1.296 [hp]             shaft power
-...constants
-eta_prop : 0.8        (-0.008391) propeller efficiency
+P : 1.296 [hp]  shaft power
 
 mission.climb.steps[0].flight.fuselage_aero
 C_f : 0.003352        skin friction coefficient
@@ -318,9 +321,7 @@ mission.climb.steps[1].burn
 BSFC : 0.5775 [lb/hp/h]  brake specific fuel consumption
 
 mission.climb.steps[1].flight
-       P : 1.302 [hp]             shaft power
-...constants
-eta_prop : 0.8        (-0.009855) propeller efficiency
+P : 1.302 [hp]  shaft power
 
 mission.climb.steps[1].flight.fuselage_aero
 C_f : 0.003402        skin friction coefficient
@@ -362,9 +363,7 @@ mission.climb.steps[2].burn
 BSFC : 0.5775 [lb/hp/h]  brake specific fuel consumption
 
 mission.climb.steps[2].flight
-       P : 1.318 [hp]            shaft power
-...constants
-eta_prop : 0.8        (-0.01224) propeller efficiency
+P : 1.318 [hp]  shaft power
 
 mission.climb.steps[2].flight.fuselage_aero
 C_f : 0.003454        skin friction coefficient
@@ -406,9 +405,7 @@ mission.climb.steps[3].burn
 BSFC : 0.5775 [lb/hp/h]  brake specific fuel consumption
 
 mission.climb.steps[3].flight
-       P : 1.344 [hp]            shaft power
-...constants
-eta_prop : 0.8        (-0.01655) propeller efficiency
+P : 1.344 [hp]  shaft power
 
 mission.climb.steps[3].flight.fuselage_aero
 C_f : 0.003508        skin friction coefficient
@@ -450,9 +447,7 @@ mission.climb.steps[4].burn
 BSFC : 0.5775 [lb/hp/h]  brake specific fuel consumption
 
 mission.climb.steps[4].flight
-       P : 1.382 [hp]           shaft power
-...constants
-eta_prop : 0.8        (-0.9387) propeller efficiency
+P : 1.382 [hp]  shaft power
 
 mission.climb.steps[4].flight.fuselage_aero
 C_f : 0.003563        skin friction coefficient
@@ -494,9 +489,7 @@ mission.legs[0].burn
 BSFC : 0.5511 [lb/hp/h]  brake specific fuel consumption
 
 mission.legs[0].flight
-       P : 1.264 [hp]           shaft power
-...constants
-eta_prop : 0.8        (-0.4274) propeller efficiency
+P : 1.264 [hp]  shaft power
 
 mission.legs[0].flight.fuselage_aero
 C_f : 0.003563        skin friction coefficient
@@ -538,9 +531,7 @@ mission.legs[1].burn
 BSFC : 0.5661 [lb/hp/h]  brake specific fuel consumption
 
 mission.legs[1].flight
-       P : 1.078 [hp]           shaft power
-...constants
-eta_prop : 0.8        (-0.3744) propeller efficiency
+P : 1.078 [hp]  shaft power
 
 mission.legs[1].flight.fuselage_aero
 C_f : 0.003563        skin friction coefficient
@@ -582,9 +573,7 @@ mission.legs[2].burn
 BSFC : 0.5847 [lb/hp/h]  brake specific fuel consumption
 
 mission.legs[2].flight
-       P : 0.9377 [hp]           shaft power
-...constants
-eta_prop : 0.8         (-0.3403) propeller efficiency
+P : 0.9377 [hp]  shaft power
 
 mission.legs[2].flight.fuselage_aero
 C_f : 0.003563        skin friction coefficient
@@ -626,9 +615,7 @@ mission.legs[3].burn
 BSFC : 0.6034 [lb/hp/h]  brake specific fuel consumption
 
 mission.legs[3].flight
-       P : 0.8325 [hp]          shaft power
-...constants
-eta_prop : 0.8         (-0.318) propeller efficiency
+P : 0.8325 [hp]  shaft power
 
 mission.legs[3].flight.fuselage_aero
 C_f : 0.003563        skin friction coefficient
@@ -670,9 +657,7 @@ mission.legs[4].burn
 BSFC : 0.6198 [lb/hp/h]  brake specific fuel consumption
 
 mission.legs[4].flight
-       P : 0.7579 [hp]           shaft power
-...constants
-eta_prop : 0.8         (-0.3037) propeller efficiency
+P : 0.7579 [hp]  shaft power
 
 mission.legs[4].flight.fuselage_aero
 C_f : 0.003563        skin friction coefficient
@@ -737,14 +722,14 @@ Most Sensitive Constraints
 +1.084   : W[1] ≥ W[2] + W_fuel
 +1.077   : W[0] ≥ W[1] + W_fuel
 +1.075   : W[0] ≤ W
-+0.9682  : P_engine ≥ P + (W[4]⋅W[5])^0.5⋅climb_rate[4]/eta_prop + P_avionics/eta_gen
++0.9682  : P_engine ≥ P + (W[4]⋅W[5])^0.5⋅climb_rate[4]/eta_climb + P_avionics/eta_gen
 +0.9646  : W_fuel ≥ W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel + W_fuel
 +0.9526  : P_engine ≤ P_max⋅(rho/rho_sl)^1.17
 +0.763   : (W[4]⋅W[5])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.7351  : tau⋅k_root⋅S/(AR⋅S)^0.5 ≥ h + t
 +0.674   : S ≥ π²/2⋅R⋅l
 +0.6484  : W_max ≥ W_fuel
-+0.6084  : P ≥ (D + D + D)⋅V/eta_prop
++0.6084  : P ≥ (D + D + D)⋅V/eta_climb
 +0.5909  : V ≥ V_wind
 +0.5594  : BSFC ≥ BSFC_best⋅(0.3⋅(P_engine/(P_max⋅(rho/rho_sl)^1.17))^2.6 + 0.75⋅(P_engine/(P_max⋅(rho/rho_sl)^1.17))^-0.43)
 +0.5594  : z ≥ BSFC/f_fuel⋅g⋅P_engine⋅t/5/(W[4]⋅W[5])^0.5
@@ -767,27 +752,27 @@ Most Sensitive Constraints
 +0.4854  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.4854  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 +0.4846  : W_cent ≥ m⋅g + W + W + W + W + W + W_fuel
-+0.4784  : P_engine ≥ P + (W[0]⋅W[1])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
-+0.4274  : P ≥ (D + D + D)⋅V/eta_prop
-+0.4268  : P_engine ≥ P + (W[1]⋅W[2])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
++0.4784  : P_engine ≥ P + (W[0]⋅W[1])^0.5⋅climb_rate_loiter/eta_climb + (P_avionics + P)/eta_gen
++0.4274  : P ≥ (D + D + D)⋅V/eta
++0.4268  : P_engine ≥ P + (W[1]⋅W[2])^0.5⋅climb_rate_loiter/eta_climb + (P_avionics + P)/eta_gen
 +0.4195  : f_fill⋅0.6667⋅π⋅l⋅R² ≥ V + W_max/(rho_fuel⋅g)
 +0.3962  : V ≥ V_wind
-+0.3951  : P_engine ≥ P + (W[2]⋅W[3])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
-+0.3757  : P_engine ≥ P + (W[3]⋅W[4])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
-+0.3744  : P ≥ (D + D + D)⋅V/eta_prop
++0.3951  : P_engine ≥ P + (W[2]⋅W[3])^0.5⋅climb_rate_loiter/eta_climb + (P_avionics + P)/eta_gen
++0.3757  : P_engine ≥ P + (W[3]⋅W[4])^0.5⋅climb_rate_loiter/eta_climb + (P_avionics + P)/eta_gen
++0.3744  : P ≥ (D + D + D)⋅V/eta
 +0.3701  : (W[1]⋅W[2])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+0.3642  : P_engine ≥ P + (W[4]⋅W[5])^0.5⋅climb_rate_loiter/eta_prop + (P_avionics + P)/eta_gen
-+0.3403  : P ≥ (D + D + D)⋅V/eta_prop
++0.3642  : P_engine ≥ P + (W[4]⋅W[5])^0.5⋅climb_rate_loiter/eta_climb + (P_avionics + P)/eta_gen
++0.3403  : P ≥ (D + D + D)⋅V/eta
 +0.3337  : W ≥ W_avionics + f_sys⋅W
 +0.3329  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +0.3329  : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 +0.3229  : 2⋅w⋅t⋅(h/2)² ≥ I⋅(1 + k_curve⋅(w/(k_root⋅S/(AR⋅S)^0.5))²)
 +0.3217  : W ≥ 2.575⋅[lbf]⋅(W_bare/[lbf])^0.922
 [ ~0        ~0        ~0        ~0        +0.319   ] : climb_rate[:] ≥ climb_rate_min
-+0.318   : P ≥ (D + D + D)⋅V/eta_prop
++0.318   : P ≥ (D + D + D)⋅V/eta
 +0.311   : V ≥ V_wind
 +0.3106  : E⋅I ≥ N⋅W_cent/2⋅k_y⋅(AR⋅S)^0.5⋅(AR⋅S)^0.5/2⋅k_tip/f_tip
-+0.3037  : P ≥ (D + D + D)⋅V/eta_prop
++0.3037  : P ≥ (D + D + D)⋅V/eta
 +0.2966  : W_bare ≥ 12.78⋅[lbf]⋅(P_max/(10⋅[hp]))^0.772
 +0.2955  : W ≥ g⋅(AR⋅S)^0.5/2⋅(rho⋅2⋅w⋅t⋅k_mass + 2⋅rho_web⋅t_web⋅tau⋅k_root⋅S/(AR⋅S)^0.5⋅k_web + rho_core⋅w⋅h⋅k_core)
 +0.2774  : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
@@ -842,12 +827,12 @@ Most Sensitive Constraints
 +0.02835 : D ≥ 0.5⋅rho⋅V²⋅(c_d⋅S_h + c_d⋅S_v + C_fb⋅2⋅π⋅k_mean⋅r⋅l)
 +0.01889 : W ≥ f_margin⋅g⋅(rho_A⋅S_v + rho_core⋅0.68⋅tau⋅(S_v/AR_v)^0.5⋅S_v)
 +0.01865 : 2⋅tau_web⋅t_web⋅h ≥ SF⋅N⋅W_cent/2
-+0.01702 : P_engine ≥ P + (W[3]⋅W[4])^0.5⋅climb_rate[3]/eta_prop + P_avionics/eta_gen
++0.01702 : P_engine ≥ P + (W[3]⋅W[4])^0.5⋅climb_rate[3]/eta_climb + P_avionics/eta_gen
 +0.01466 : c_d/f_fit ≥ 9.509⋅(rho⋅V⋅(S_v/AR_v)^0.5/mu)^-0.4824⋅tau^0.4675
 +0.01334 : c_d/f_fit ≥ 9.509⋅(rho⋅V⋅(S_v/AR_v)^0.5/mu)^-0.4824⋅tau^0.4675
 +0.01322 : C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 +0.01272 : c_d/f_fit ≥ 9.509⋅(rho⋅V⋅(S_v/AR_v)^0.5/mu)^-0.4824⋅tau^0.4675
-+0.01254 : P_engine ≥ P + (W[2]⋅W[3])^0.5⋅climb_rate[2]/eta_prop + P_avionics/eta_gen
++0.01254 : P_engine ≥ P + (W[2]⋅W[3])^0.5⋅climb_rate[2]/eta_climb + P_avionics/eta_gen
 +0.01228 : K_buckle⋅(t/w)²⋅I/(tau⋅k_root⋅S/(AR⋅S)^0.5/2) ≥ SF⋅N⋅W_cent/2⋅k_y⋅(AR⋅S)^0.5
 +0.01208 : c_d/f_fit ≥ 9.509⋅(rho⋅V⋅(S_v/AR_v)^0.5/mu)^-0.4824⋅tau^0.4675
 +0.01204 : C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
@@ -862,4 +847,4 @@ Most Sensitive Constraints
 +0.01068 : (W[3]⋅W[4])^0.5 ≤ 0.5⋅rho⋅V²⋅C_L⋅S
 +0.01043 : C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
 +0.01016 : C_fb ≥ 0.074⋅(rho⋅V⋅l/mu)^-0.2
-+0.01008 : P_engine ≥ P + (W[1]⋅W[2])^0.5⋅climb_rate[1]/eta_prop + P_avionics/eta_gen
++0.01008 : P_engine ≥ P + (W[1]⋅W[2])^0.5⋅climb_rate[1]/eta_climb + P_avionics/eta_gen

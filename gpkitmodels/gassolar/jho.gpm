@@ -1,0 +1,54 @@
+# The Jungle Hawk Owl (JHO), a gas-powered aircraft that was built and flown: the general gas
+# aircraft, with the engine, payload and speeds chosen for it. These record what was chosen, for
+# better or worse, so they stay put as the general models improve.
+
+import "aircraft.gpm"
+import "airframe.gpm"
+import "design.gpm"
+import "fuselage.gpm"
+import "mission.gpm"
+import "propulsion.gpm"
+import "stability.gpm"
+import "station.gpm"
+
+
+model JHO extends design::Gas "The Jungle Hawk Owl: the aircraft around its engine and payload that stays on station longest."
+  maximize mission.t
+  override param Aircraft: JungleHawkOwl = JungleHawkOwl
+
+
+model JungleHawkOwl extends aircraft::GasAircraft "A gas-powered aircraft around an engine to buy, with an antenna in its vertical tail."
+  override param Mission: mission::GasTransitMission = JHOMission
+  override param Configuration: JHOAirframe = JHOAirframe
+  power.Engine = propulsion::DF70
+  # Estimates from JHO's design, well below the general model's 0.8.
+  power.propeller.eta = 0.647
+  power.propeller.eta_climb = 0.508
+  payload.m = 10 [lb]
+  # A cubic foot of payload, and an eighth of avionics.
+  payload.V = 1.125 [ft^3]
+  payload.P = 10 [W]
+  systems.W_avionics = 5.35 [lbf]
+  systems.P_avionics = 40 [W]
+  # 40 m/s.
+  airframe.design.V_ne = 77.8 [knot]
+  h_engine = 12 [in] "engine height"
+  w_antenna = 10.2 [in] "antenna width, along the chord"
+  l_antenna = 13.4 [in] "antenna length, along the span"
+
+  engine_fits: h_engine <= 2*airframe.fuselage.R
+  antenna_fits:
+    w_antenna <= airframe.tail.vertical.c
+    l_antenna <= airframe.tail.AR_v*airframe.tail.vertical.c
+
+
+model JHOAirframe extends airframe::ConventionalAirframe "The conventional airframe, its horizontal tail sized for a static margin."
+  override param Fuselage: fuselage::SpheroidFuselage = fuselage::SpheroidFuselage
+  override param Stability: stability::Stability = stability::StaticMargin
+
+
+model JHOMission extends mission::GasTransitMission "As long as it can stay on a station 200 nautical miles from base. JHO was asked for 5 days."
+  # JHO was designed to hold against 25 m/s, 49 knots: this station's wind at 15,000 ft.
+  override param Station: station::WinterTroposphere = station::WinterTroposphere27N
+  override latitude = 27 [deg] "north latitude of the station"
+  override t [day] "endurance"

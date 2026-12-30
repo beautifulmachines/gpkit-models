@@ -39,6 +39,14 @@ model WinterTroposphere implements Station "A December wind that rises with heig
     rho <= rho_max
 
 
+model WinterTroposphere27N extends WinterTroposphere "A December wind that covers up to 27 deg N, in the troposphere below the jet stream."
+  # fit_wind.py troposphere 27: the worst December 90th-percentile wind from 0 to 27 deg N,
+  # rms 3.1%, max 5.6%.
+  override latitude_max = 27 [deg] "highest latitude the wind covers"
+  override param p_1: number = -1.98
+  override c_1 = 1
+
+
 model WinterStratosphere implements Station "A December wind that falls from the jet stream's peak to a minimum and rises again higher up, up to 11 deg N, in the stratosphere."
   uses latitude: dimensionless "north latitude"
   rho [kg/m^3] "air density at altitude"

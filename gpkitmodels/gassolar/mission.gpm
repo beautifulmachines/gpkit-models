@@ -26,7 +26,7 @@ model GasMission implements Mission "Climbing from sea level to a station in the
   W(N + 1) [lbf] "weight at the start of each leg, and at the end"
   # The payload is off in the climb; the avionics are on.
   climb = GasClimb(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics)
-  legs(N) = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, P_elec = aircraft.systems.P_avionics + aircraft.payload.P, climb_rate = climb_rate_loiter, W = W[:-1], W_end = W[1:], t = t/N)
+  legs(N) = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, eta_prop = aircraft.power.propeller.eta, P_elec = aircraft.systems.P_avionics + aircraft.payload.P, climb_rate = climb_rate_loiter, W = W[:-1], W_end = W[1:], t = t/N)
 
   holds: legs.state.V >= station.V_wind
   takeoff: climb.W[0] <= aircraft.W
@@ -59,7 +59,7 @@ model GasCruise "Cruising a distance over the ground, at the station's height an
   V_ground [knot] "ground speed"
   f_head = 1 "headwind, as a fraction of the station's wind"
   climb_rate = 0 [ft/min] "rate of climb"
-  leg = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, P_elec = P_elec, climb_rate = climb_rate, W = W, W_end = W_end, t = t)
+  leg = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, eta_prop = aircraft.power.propeller.eta, P_elec = P_elec, climb_rate = climb_rate, W = W, W_end = W_end, t = t)
 
   headwind: V_ground + f_head*station.V_wind <= leg.state.V
   distance: V_ground*t >= R
@@ -75,7 +75,7 @@ model GasClimb "Climbing from sea level to the station in steps, each flown in t
   climb_rate(N) [ft/min] "rate of climb in each step"
   climb_rate_min = 100 [ft/min] "slowest rate of climb allowed"
   air(N) = atmosphere::TroposphereAir(h = station.h*linspace(1/N, 1, N))
-  steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = air.mu, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
+  steps(N) = GasLeg(aircraft = aircraft, rho = air.rho, mu = air.mu, eta_prop = aircraft.power.propeller.eta_climb, P_elec = P_elec, climb_rate = climb_rate, W = W[:-1], W_end = W[1:], t = t)
 
   height: climb_rate*t >= station.h/N
   rate: climb_rate >= climb_rate_min
@@ -87,22 +87,23 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
   uses aircraft: aircraft::GasAircraft "the aircraft flying it"
   uses rho: density "air density"
   uses mu: viscosity "dynamic viscosity of air"
+  uses eta_prop: dimensionless "propeller efficiency"
   uses P_elec: power "electrical load"
   uses climb_rate: speed "rate of climb"
   uses W: force "weight at the start of the leg"
   uses W_end: force "weight at the end of the leg"
   uses t: time "time flown"
   P_engine [hp] "engine shaft power"
-  W_mean [lbf] =(W*W_end)^0.5
+  W_mean [lbf] = (W*W_end)^0.5
   state = flight::FlightState(rho = rho, mu = mu)
-  flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = W_mean)
+  flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = W_mean, eta_prop = eta_prop)
   burn = aircraft.power.engine.Burn(engine = aircraft.power.engine, P = P_engine, rho = rho)
   # The tank holds the premix, so the mix burns at the fuel's rate over its share.
   breguet = energy::Breguet(W = W, W_end = W_end, P = P_engine, BSFC = burn.BSFC/aircraft.power.engine.f_fuel, t = t)
 
   # The engine turns the propeller, which also lifts the aircraft as it climbs, and the
   # generator. Lift equals weight, as in level flight: the climb angle is small.
-  engine_power: P_engine >= flight.P + W_mean*climb_rate/flight.eta_prop + P_elec/aircraft.power.eta_gen
+  engine_power: P_engine >= flight.P + W_mean*climb_rate/aircraft.power.propeller.eta_climb + P_elec/aircraft.power.eta_gen
 
 
 model SolarMission implements Mission "Holding a station day after day: the cells power the aircraft and charge the battery for the night. The motor is sized to climb at the station, but the climb's energy isn't counted: a launch around dawn on a full battery starts a charge ahead of the daily cycle."
@@ -115,10 +116,10 @@ model SolarMission implements Mission "Holding a station day after day: the cell
   P_elec [W] = aircraft.systems.P_avionics + aircraft.payload.P
   state = flight::FlightState(rho = station.rho, mu = station.mu)
   # Its weight never changes.
-  flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = aircraft.W)
+  flight = flight::LevelFlight(airframe = aircraft.airframe, state = state, W = aircraft.W, eta_prop = aircraft.power.propeller.eta)
   balance = aircraft.power.Balance(power = aircraft.power, P = flight.P, P_elec = P_elec, sun = sun)
 
   holds: state.V >= station.V_wind
   # The motor gives the same power at any height, so the climb is hardest at the station.
-  climbs: aircraft.power.motor.P_max >= flight.P + aircraft.W*climb_rate_min/flight.eta_prop
+  climbs: aircraft.power.motor.P_max >= (flight.P*aircraft.power.propeller.eta + aircraft.W*climb_rate_min)/aircraft.power.propeller.eta_climb
   night_fits: balance.E <= aircraft.power.battery.eta_discharge*aircraft.power.battery.E_max

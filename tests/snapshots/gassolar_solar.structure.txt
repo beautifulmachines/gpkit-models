@@ -51,6 +51,9 @@
   fixed p_spec
   fixed g
   cons  W ≥ P_max⋅g/p_spec
+[aircraft.power.propeller]
+  fixed eta
+  fixed eta_climb
 [aircraft.power.cells]
   free  S
   free  W
@@ -345,12 +348,13 @@
   fixed climb_rate_min
   fixed latitude
   fixed P_elec
+  fixed eta  [aircraft.power.propeller]
+  fixed eta_climb  [aircraft.power.propeller]
   fixed eta_discharge  [aircraft.power.battery]
-  fixed eta_prop
   fixed payload.P  [aircraft.payload]
   fixed P_avionics  [aircraft.systems]
   cons  V ≥ V_wind
-  cons  P_max ≥ flight.P + W⋅climb_rate_min/eta_prop
+  cons  P_max ≥ (flight.P⋅eta + W⋅climb_rate_min)/eta_climb
   cons  E ≤ eta_discharge⋅E_max
 [mission.station]
   free  rho
@@ -393,7 +397,7 @@
   free  rho  [mission.station]
   free  V  [mission.state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho_sl
   cons  P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅V/eta_prop
