@@ -1,5 +1,5 @@
-# Powerplants: an engine that burns fuel, or a motor that draws on a battery, each with the most
-# shaft power it can give.
+# Propulsion: an engine that burns fuel, or a motor that draws on a battery, each with the most
+# shaft power it can give, and the propeller it turns.
 
 import "physics.gpm"
 
@@ -49,7 +49,7 @@ model ConstantBSFCBurn "The engine at a shaft power in air of a density, within 
   uses P: power "shaft power"
   uses rho: density "air density"
   BSFC [lb/(hp*hr)] "brake specific fuel consumption"
-  P_avail [hp] =engine.P_max*(rho/physics::rho_sl)^engine.k_lapse
+  P_avail [hp] = engine.P_max*(rho/physics::rho_sl)^engine.k_lapse
 
   max_power: P <= P_avail
   consumption: BSFC >= engine.BSFC_best
@@ -73,3 +73,8 @@ model Motor "An electric motor and controller, whose weight grows with its power
   eta = 0.95 "efficiency"
 
   weight: W >= P_max*physics::g/p_spec
+
+
+model Propeller "A propeller, with one efficiency for level flight and one for climbing, when it works harder."
+  eta = 0.8 "efficiency in level flight"
+  eta_climb = 0.8 "efficiency in a climb"

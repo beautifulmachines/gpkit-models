@@ -9,6 +9,7 @@ model GasPower "An engine burning fuel from a tank, turning the propeller and a 
   W_fuel [lbf] "fuel it carries at takeoff"
   eta_gen = 0.8 "generator efficiency"
   engine = Engine()
+  propeller = propulsion::Propeller()
   tank = energy::FuelTank()
   W [lbf] = engine.W + tank.W
 
@@ -18,6 +19,7 @@ model GasPower "An engine burning fuel from a tank, turning the propeller and a 
 model SolarPower "A motor drawing on solar cells and a battery, which also feed the electrical load."
   param Balance: energy::SquareDay = energy::SunCurve
   motor = propulsion::Motor()
+  propeller = propulsion::Propeller()
   cells = energy::SolarCells()
   battery = energy::Battery()
-  W_span [lbf] =cells.W + battery.W
+  W_span [lbf] = cells.W + battery.W

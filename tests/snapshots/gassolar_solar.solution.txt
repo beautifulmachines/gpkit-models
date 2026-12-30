@@ -27,7 +27,7 @@
        ┃┛
        ┃┣╸aircraft.W ≤ 0.5⋅station.rho⋅state.V²⋅C_L⋅wing.S
        ┃┛
-       ┃┣╸flight.P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅state.V/e…
+       ┃┣╸flight.P ≥ (wing_aero.D + fuselage_aero.D + tail_aero.D)⋅state.V/p…
        ┃┣╸C_D ≥ section.c_d + C_L²/(π⋅e⋅AR)
        ┃┣╸wing_aero.D ≥ 0.5⋅station.rho⋅state.V²⋅C_D⋅wing.S
        ┃┣╸balance.D ≥ (flight.P/motor.eta + P_avionics + payload.P)/(cells.e…
@@ -233,6 +233,11 @@ aircraft.power.motor
    eta : 0.95           (-1.488)   efficiency
 p_spec : 2      [kW/kg] (-0.02562) specific power, motor and controller
 
+aircraft.power.propeller
+...constants
+      eta : 0.8  (-1.488)   efficiency in level flight
+eta_climb : 0.8  (-0.02562) efficiency in a climb
+
 aircraft.systems
          W : 8.948 [lbf]           weight
 ...constants
@@ -252,9 +257,7 @@ mission.balance
 t_day : 11.36 [h]      (0)
 
 mission.flight
-       P : 0.5193 [hp]          shaft power
-...constants
-eta_prop : 0.8         (-1.514) propeller efficiency
+P : 0.5193 [hp]  shaft power
 
 mission.flight.fuselage_aero
 C_f : 0.005849        skin friction coefficient
@@ -312,7 +315,7 @@ Most Sensitive Constraints
 --------------------------
 +2.857   : W ≥ W_cent + W + rho_A⋅g⋅S + E_max⋅g/h
 +1.674   : W ≤ 0.5⋅rho⋅V²⋅C_L⋅S
-+1.503   : P ≥ (D + D + D)⋅V/eta_prop
++1.503   : P ≥ (D + D + D)⋅V/eta
 +1.364   : C_D ≥ c_d + C_L²/(π⋅e⋅AR)
 +1.364   : D ≥ 0.5⋅rho⋅V²⋅C_D⋅S
 +1.275   : D ≥ (P/eta + P_avionics + P)/(eta⋅S)⋅t_night + ((P/eta + P_avionics + P)/(eta⋅S))²/k
@@ -350,7 +353,7 @@ Most Sensitive Constraints
 +0.02794 : D ≥ 0.5⋅rho⋅V²⋅C_f⋅S⋅(1 + 60/f³ + f/400)
 +0.02709 : f = l/(2⋅R)
 +0.02573 : F⋅l ≤ k_buckle⋅E⋅t/r⋅π⋅r²⋅t
-+0.02562 : P_max ≥ P + W⋅climb_rate_min/eta_prop
++0.02562 : P_max ≥ (P⋅eta + W⋅climb_rate_min)/eta_climb
 +0.02562 : W ≥ P_max⋅g/p_spec
 +0.02326 : W ≥ f_margin⋅g⋅(rho_A⋅S_h + rho_core⋅0.68⋅tau⋅(S_h/AR_h)^0.5⋅S_h)
 +0.02231 : c_d/f_fit ≥ 9.509⋅(rho⋅V⋅(S_h/AR_h)^0.5/mu)^-0.4824⋅tau^0.4675

@@ -27,8 +27,8 @@ model LevelFlight "Steady, level flight: lift equals weight, and shaft power ove
   uses airframe: airframe::Airframe "the airframe"
   uses state: FlightState "the flight condition"
   uses W: force "weight in flight"
+  uses eta_prop: dimensionless "propeller efficiency"
   P [hp] "shaft power"
-  eta_prop = 0.8 "propeller efficiency"
   wing_aero = airframe.wing.Aero(wing = airframe.wing, state = state, L = W)
   fuselage_aero = airframe.fuselage.Aero(fuselage = airframe.fuselage, state = state)
   tail_aero = airframe.tail.Aero(tail = airframe.tail, state = state)

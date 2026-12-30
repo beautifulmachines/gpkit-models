@@ -23,6 +23,13 @@ model = "Solar"
 expected_cost = 98.956
 
 [[models]]
+id = "gassolar_jho"
+name = "Jungle Hawk Owl long-endurance aircraft"
+gpm = "gpkitmodels/gassolar/jho.gpm"
+model = "JHO"
+expected_cost = 0.18832
+
+[[models]]
 id = "spacecraft_shadow_shield"
 name = "Space shadow shield"
 gpm = "gpkitmodels/spacecraft/shadow_shield.gpm"

@@ -54,6 +54,9 @@
   cons  W ≥ 2.575⋅[lbf]⋅(W_bare/[lbf])^0.922
   cons  W_bare ≥ 12.78⋅[lbf]⋅(P_max/(10⋅[hp]))^0.772
   cons (fit_range)  P_max ≤ 337⋅[hp]
+[aircraft.power.propeller]
+  fixed eta
+  fixed eta_climb
 [aircraft.airframe]
   free  V_held
   free  W_ac  [aircraft.W]
@@ -438,11 +441,11 @@
   free  W_end  [mission.climb.W[1]]
   free  W_mean
   free  P
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed mu  [mission.climb.air[0].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[0].rho]
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.climb.steps[0].state]
   free  V
@@ -458,7 +461,7 @@
   free  wing_aero.D
   free  V  [mission.climb.steps[0].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.climb.air[0]]
   fixed rho_sl
@@ -589,11 +592,11 @@
   free  W_end  [mission.climb.W[2]]
   free  W_mean
   free  P
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed mu  [mission.climb.air[1].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[1].rho]
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.climb.steps[1].state]
   free  V
@@ -609,7 +612,7 @@
   free  wing_aero.D
   free  V  [mission.climb.steps[1].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.climb.air[1]]
   fixed rho_sl
@@ -740,11 +743,11 @@
   free  W_end  [mission.climb.W[3]]
   free  W_mean
   free  P
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed mu  [mission.climb.air[2].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[2].rho]
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.climb.steps[2].state]
   free  V
@@ -760,7 +763,7 @@
   free  wing_aero.D
   free  V  [mission.climb.steps[2].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.climb.air[2]]
   fixed rho_sl
@@ -891,11 +894,11 @@
   free  W_end  [mission.climb.W[4]]
   free  W_mean
   free  P
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed mu  [mission.climb.air[3].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[3].rho]
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.climb.steps[3].state]
   free  V
@@ -911,7 +914,7 @@
   free  wing_aero.D
   free  V  [mission.climb.steps[3].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.climb.air[3]]
   fixed rho_sl
@@ -1042,11 +1045,11 @@
   free  W_end  [mission.climb.W[5]]
   free  W_mean
   free  P
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed mu  [mission.climb.air[4].mu]
   fixed P_elec  [aircraft.systems.P_avionics]
   fixed rho  [mission.climb.air[4].rho]
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.climb.steps[4].state]
   free  V
@@ -1062,7 +1065,7 @@
   free  wing_aero.D
   free  V  [mission.climb.steps[4].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta_climb]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.climb.air[4]]
   fixed rho_sl
@@ -1192,12 +1195,12 @@
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed mu  [mission.station.air.mu]
   fixed P_elec
   fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.legs[0].state]
   free  V
@@ -1213,7 +1216,7 @@
   free  wing_aero.D
   free  V  [mission.legs[0].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.station.air]
   fixed rho_sl
@@ -1343,12 +1346,12 @@
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed mu  [mission.station.air.mu]
   fixed P_elec
   fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.legs[1].state]
   free  V
@@ -1364,7 +1367,7 @@
   free  wing_aero.D
   free  V  [mission.legs[1].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.station.air]
   fixed rho_sl
@@ -1494,12 +1497,12 @@
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed mu  [mission.station.air.mu]
   fixed P_elec
   fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.legs[2].state]
   free  V
@@ -1515,7 +1518,7 @@
   free  wing_aero.D
   free  V  [mission.legs[2].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.station.air]
   fixed rho_sl
@@ -1645,12 +1648,12 @@
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed mu  [mission.station.air.mu]
   fixed P_elec
   fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.legs[3].state]
   free  V
@@ -1666,7 +1669,7 @@
   free  wing_aero.D
   free  V  [mission.legs[3].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.station.air]
   fixed rho_sl
@@ -1796,12 +1799,12 @@
   free  W_mean
   free  P
   fixed climb_rate  [mission.climb_rate_loiter]
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed mu  [mission.station.air.mu]
   fixed P_elec
   fixed rho  [mission.station.air.rho]
   fixed t
   fixed eta_gen  [aircraft.power]
-  fixed eta_prop
   cons  P_engine ≥ P + W_mean⋅climb_rate/eta_prop + P_elec/eta_gen
 [mission.legs[4].state]
   free  V
@@ -1817,7 +1820,7 @@
   free  wing_aero.D
   free  V  [mission.legs[4].state]
   free  V_ne  [aircraft.airframe.design]
-  fixed eta_prop
+  fixed eta_prop  [aircraft.power.propeller.eta]
   fixed f_ne  [aircraft.airframe.design]
   fixed rho  [mission.station.air]
   fixed rho_sl
