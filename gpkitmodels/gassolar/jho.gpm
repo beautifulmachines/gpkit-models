@@ -48,14 +48,7 @@ model JHOAirframe extends airframe::ConventionalAirframe "The conventional airfr
 
 
 model JHOMission extends mission::GasTransitMission "As long as it can stay on a station 200 nautical miles from base. JHO was asked for 5 days."
-  override param Station: JHOStation = JHOStation
-  override latitude = 26 [deg] "north latitude of the station"
+  # JHO was designed to hold against 25 m/s, 49 knots: this station's wind at 15,000 ft.
+  override param Station: station::WinterTroposphere = station::WinterTroposphere27N
+  override latitude = 27 [deg] "north latitude of the station"
   override t [day] "endurance"
-
-
-model JHOStation extends station::WinterTroposphere "The troposphere, in the one wind JHO was designed to hold against."
-  # 25 m/s, assumed in design. At 15,000 ft it is about the December 90th-percentile wind at
-  # 26 deg N; the worst up to 38 deg N is 62 knots.
-  V_design = 49 [knot] "wind JHO was designed for"
-
-  override wind: V_wind >= V_design

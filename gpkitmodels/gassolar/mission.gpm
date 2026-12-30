@@ -26,7 +26,7 @@ model GasMission implements Mission "Climbing from sea level to a station in the
   W(N + 1) [lbf] "weight at the start of each leg, and at the end"
   # The payload is off in the climb; the avionics are on.
   climb = GasClimb(aircraft = aircraft, station = station, P_elec = aircraft.systems.P_avionics)
-  legs(N) = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, eta_prop = aircraft.power.propeller.eta, P_elec = aircraft.systems.P_avionics + aircraft.payload.P,climb_rate = climb_rate_loiter, W = W[:-1], W_end = W[1:], t = t/N)
+  legs(N) = GasLeg(aircraft = aircraft, rho = station.rho, mu = station.mu, eta_prop = aircraft.power.propeller.eta, P_elec = aircraft.systems.P_avionics + aircraft.payload.P, climb_rate = climb_rate_loiter, W = W[:-1], W_end = W[1:], t = t/N)
 
   holds: legs.state.V >= station.V_wind
   takeoff: climb.W[0] <= aircraft.W
@@ -103,7 +103,7 @@ model GasLeg "A leg of flight at an airspeed and a rate of climb: its mean weigh
 
   # The engine turns the propeller, which also lifts the aircraft as it climbs, and the
   # generator. Lift equals weight, as in level flight: the climb angle is small.
-  engine_power: P_engine >= flight.P + W_mean*climb_rate/eta_prop + P_elec/aircraft.power.eta_gen
+  engine_power: P_engine >= flight.P + W_mean*climb_rate/aircraft.power.propeller.eta_climb + P_elec/aircraft.power.eta_gen
 
 
 model SolarMission implements Mission "Holding a station day after day: the cells power the aircraft and charge the battery for the night. The motor is sized to climb at the station, but the climb's energy isn't counted: a launch around dawn on a full battery starts a charge ahead of the daily cycle."
