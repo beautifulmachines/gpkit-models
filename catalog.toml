@@ -30,6 +30,13 @@ model = "JHO"
 expected_cost = 0.18727
 
 [[models]]
+id = "hpa"
+name = "Human-powered aircraft"
+gpm = "gpkitmodels/hpa/hpa.gpm"
+model = "Campaign"
+expected_cost = 671.866
+
+[[models]]
 id = "spacecraft_shadow_shield"
 name = "Space shadow shield"
 gpm = "gpkitmodels/spacecraft/shadow_shield.gpm"

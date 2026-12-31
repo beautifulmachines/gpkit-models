@@ -1,0 +1,306 @@
+# A human-powered aircraft: one design, flown by two pilots.
+#
+# A first draft. The values are invented: plausible, not validated.
+# The wing's spar and surface, and the propeller, are model params with alternatives to swap in.
+
+const g = 9.81 [m/s^2] "gravitational acceleration"
+
+
+model Tube "Thin-walled circular tube in bending."
+  uses L: length "length"
+  uses M: torque "bending moment it carries"
+  m [kg] "mass"
+  d [m] "diameter"
+  t [m] "wall thickness"
+  I [m^4] "second moment of area"
+  rho = 1600 [kg/m^3] "density"
+  E = 120 [GPa] "modulus"
+  sigma = 400 [MPa] "allowable stress"
+  t_min = 0.4 [mm] "minimum gauge"
+
+  mass: m >= rho*pi*d*t*L
+  section: I == pi/8*d^3*t
+  strength: M <= sigma*pi/4*d^2*t
+  gauge: t >= t_min
+
+
+interface WingSpar "A spanwise beam carrying the wing's bending, stiff enough to fly."
+  uses F: force "ultimate lift on the whole wing"
+  uses L: length "span"
+  uses h: length "depth available inside the wing"
+  m: mass "mass"
+
+
+model TubeSpar implements WingSpar "One carbon tube, sized at the root."
+  uses F: force "ultimate lift on the whole wing"
+  uses L: length "span"
+  uses h: length "depth available inside the wing"
+  defl = 0.15 "max tip deflection / semispan"
+  tube = Tube(L = L, M = F*L/8)
+  m [kg] = tube.m "mass"
+
+  fit: tube.d <= h
+  stiffness: F*L^2/(64*tube.E*tube.I) <= defl
+
+
+model CapSpar implements WingSpar "Two carbon caps joined by a shear web, sized at the root."
+  uses F: force "ultimate lift on the whole wing"
+  uses L: length "span"
+  uses h: length "depth available inside the wing"
+  A [m^2] "area of one cap"
+  m [kg] "mass"
+  rho = 1600 [kg/m^3] "cap density"
+  E = 150 [GPa] "cap modulus"
+  sigma = 600 [MPa] "cap allowable stress"
+  rho_web = 0.5 [kg/m^2] "web areal density"
+  A_min = 5 [mm^2] "minimum cap area"
+  defl = 0.15 "max tip deflection / semispan"
+
+  strength: F*L/8 <= sigma*A*h
+  mass: m >= 2*rho*A*L + rho_web*h*L
+  gauge: A >= A_min
+  stiffness: F*L^2/(64*E*A*h^2/2) <= defl
+
+
+# Assumes a uniform spanwise load, and integrates between stations by the trapezoidal rule.
+model BeamSpar implements WingSpar "A tapered carbon tube, discretized along the semispan."
+  uses F: force "ultimate lift on the whole wing"
+  uses L: length "span"
+  uses h: length "depth available inside the wing"
+  # Panels along the semispan, with a station at each end of each.
+  param N: integer = 7
+  m [kg] "mass"
+  d(N + 1) [m] "diameter at each station"
+  t(N + 1) [m] "wall thickness at each station"
+  V(N + 1) [N] "shear"
+  M(N + 1) [N*m] "bending moment"
+  th(N + 1) [-] "slope"
+  w(N + 1) [m] "deflection"
+  rho = 1600 [kg/m^3] "density"
+  E = 120 [GPa] "modulus"
+  sigma = 400 [MPa] "allowable stress"
+  t_min = 0.4 [mm] "minimum gauge"
+  d_min = 20 [mm] "smallest tube worth making"
+  defl = 0.15 "max tip deflection / semispan"
+  q [N/m] = F/L "lift per span"
+  dx [m] = L/(2*N) "distance between stations"
+  EI [N*m^2] = E*pi/8*d^3*t "bending stiffness at each station"
+  # The tip is free, and the root is clamped.
+  V[-1] = 0 [N]
+  M[-1] = 0 [N*m]
+  th[0] = 0
+  w[0] = 0 [m]
+
+  beam:
+    shear: V[:-1] >= V[1:] + dx*q
+    moment: M[:-1] >= M[1:] + 0.5*dx*(V[:-1] + V[1:])
+    slope: th[1:] >= th[:-1] + 0.5*dx*(M[1:]/EI[1:] + M[:-1]/EI[:-1])
+    deflection: w[1:] >= w[:-1] + 0.5*dx*(th[1:] + th[:-1])
+  section:
+    strength: M[:-1] <= sigma*pi/4*d[:-1]^2*t[:-1]
+    fit: d <= h
+    smallest: d >= d_min
+    gauge: t >= t_min
+  stiffness: w[-1] <= defl*L/2
+  mass: m >= 2*rho*pi*dx*sum(d*t)
+
+
+interface WingSurface "The wing's skin and ribs."
+  uses S: area "wing area"
+  uses c: length "mean chord"
+  uses tau: dimensionless "thickness-to-chord"
+  m: mass "mass"
+  k_cdp: dimensionless "profile drag factor"
+
+
+model BuiltUp implements WingSurface "Ribs and a shrink film."
+  uses S: area "wing area"
+  uses c: length "mean chord"
+  uses tau: dimensionless "thickness-to-chord"
+  m [kg] "mass"
+  rho_A = 0.35 [kg/m^2] "areal density"
+  k_cdp = 1.15 "profile drag factor: film sags between ribs"
+
+  mass: m >= rho_A*S
+
+
+model FoamCore implements WingSurface "Foam ribs under a hard skin."
+  uses S: area "wing area"
+  uses c: length "mean chord"
+  uses tau: dimensionless "thickness-to-chord"
+  m [kg] "mass"
+  rho_skin = 0.15 [kg/m^2] "skin areal density"
+  rho_foam = 20 [kg/m^3] "foam density"
+  fill = 0.1 "fraction of the section filled with foam"
+  k_cdp = 1.0 "profile drag factor"
+
+  mass: m >= rho_skin*S + rho_foam*fill*tau*c*S
+
+
+model Wing "Planform, surface and spar."
+  param Spar: WingSpar = TubeSpar
+  param Surface: WingSurface = BuiltUp
+  uses W: force "design weight the wing carries"
+  S [m^2] "area"
+  b [m] "span"
+  AR [-] "aspect ratio"
+  c [m] "mean chord"
+  m [kg] "mass"
+  tau = 0.12 "thickness-to-chord"
+  e = 0.95 "span efficiency"
+  CLmax = 1.2 "max lift coefficient"
+  n_ult = 2 "ultimate load factor"
+  spar = Spar(F = n_ult*W, L = b, h = 0.9*tau*c)
+  surface = Surface(S = S, c = c, tau = tau)
+
+  geometry:
+    aspect_ratio: AR == b^2/S
+    chord: c == S/b
+  mass: m >= surface.m + spar.m
+
+
+model Tail "Horizontal tail on a boom."
+  uses wing: Wing "the wing it balances"
+  uses q_max: pressure "never-exceed dynamic pressure"
+  S [m^2] "area"
+  l [m] "moment arm"
+  m [kg] "mass"
+  Vh = 0.45 "volume coefficient"
+  rho_A = 0.3 [kg/m^2] "areal density"
+  cdp = 0.012 "profile drag coefficient"
+  CLmax = 0.6 "max lift coefficient"
+  boom = Tube(L = l, M = q_max*S*CLmax*l)
+
+  volume: S*l >= Vh*wing.S*wing.c
+  mass: m >= rho_A*S + boom.m
+
+
+interface Propulsor "A propeller: what it weighs, and how it performs in a condition."
+  param Perf: PropPerf
+  m: mass "mass"
+
+
+interface PropPerf "How a propeller performs in one flight condition."
+  uses prop: Propulsor "the propeller"
+  uses T: force "thrust"
+  uses V: speed "airspeed"
+  uses rho: density "air density"
+  eta: dimensionless "efficiency"
+
+
+model SimpleProp implements Propulsor "A mass and a constant efficiency."
+  param Perf: PropPerf = FixedEta
+  m = 3 [kg] "mass"
+
+
+model FixedEta implements PropPerf "A constant efficiency."
+  uses prop: Propulsor "the propeller"
+  uses T: force "thrust"
+  uses V: speed "airspeed"
+  uses rho: density "air density"
+  eta = 0.85 "efficiency"
+
+
+model DiskProp implements Propulsor "A rotor sized by its disk loading."
+  param Perf: PropPerf = ActuatorDisk
+  R [m] "radius"
+  m [kg] "mass"
+  R_max = 1.6 [m] "largest radius the landing gear clears"
+  m_hub = 0.5 [kg] "hub mass"
+  rho_A = 0.6 [kg/m^2] "mass per disk area"
+
+  mass: m >= m_hub + rho_A*pi*R^2
+  size: R <= R_max
+
+
+model ActuatorDisk implements PropPerf "Momentum theory, with a viscous loss."
+  uses prop: DiskProp "the propeller"
+  uses T: force "thrust"
+  uses V: speed "airspeed"
+  uses rho: density "air density"
+  eta [-] "efficiency"
+  eta_i [-] "ideal (induced) efficiency"
+  z [-] "1 + thrust coefficient"
+  eta_v = 0.88 "viscous and swirl losses"
+
+  disk:
+    loading: z >= 1 + T/(0.5*rho*V^2*pi*prop.R^2)
+    ideal: eta_i*(1 + z^0.5) <= 2
+  total: eta <= eta_v*eta_i
+
+
+model Fuselage "The pod around the pilot."
+  m = 8 [kg] "mass"
+  CDA = 0.05 [m^2] "drag area"
+
+
+model Drivetrain "Pedals to propeller shaft."
+  m = 4 [kg] "mass"
+  eta = 0.95 "efficiency"
+
+
+model Aircraft "A small human-powered aircraft, without its pilot."
+  param Propeller: Propulsor = SimpleProp
+  W_empty [N] "empty weight"
+  W_design [N] "design weight: the heaviest it will fly"
+  V_ne = 12 [m/s] "never-exceed speed"
+  rho = 1.2 [kg/m^3] "air density"
+  fuse = Fuselage()
+  drive = Drivetrain()
+  prop = Propeller()
+  wing = Wing(W = W_design)
+  tail = Tail(wing = wing, q_max = 0.5*rho*V_ne^2)
+
+  weight: W_empty >= g*(fuse.m + drive.m + prop.m + wing.m + tail.m)
+
+
+model Flight "One flight condition."
+  uses ac: Aircraft "the aircraft"
+  uses W: force "weight flown in this condition"
+  n [-] "load factor"
+  V [m/s] "airspeed"
+  CL [-] "lift coefficient"
+  CD [-] "wing drag coefficient"
+  cdp [-] "wing profile drag coefficient"
+  Re [-] "Reynolds number"
+  D [N] "drag"
+  P [W] "pilot power"
+  mu = 1.8e-5 [Pa*s] "air viscosity"
+  q [Pa] = 0.5*ac.rho*V^2 "dynamic pressure"
+  perf = ac.prop.Perf(prop = ac.prop, T = D, V = V, rho = ac.rho)
+
+  lift:
+    weight: n*W <= q*ac.wing.S*CL
+    stall: CL <= ac.wing.CLmax
+  drag:
+    reynolds: Re <= ac.rho*V*ac.wing.c/mu
+    profile: cdp >= 0.010*ac.wing.surface.k_cdp*(Re/5e5)^-0.3
+    polar: CD >= cdp + CL^2/(pi*ac.wing.e*ac.wing.AR)
+    total: D >= q*(ac.wing.S*CD + ac.fuse.CDA + ac.tail.cdp*ac.tail.S)
+  power: P >= D*V/(perf.eta*ac.drive.eta)
+
+
+model Turn extends Flight "A flight condition with a turn-radius limit."
+  R [m] "max turn radius"
+  tan_phi [-] "tan(bank angle)"
+
+  radius: V^2 <= g*R*tan_phi
+
+
+model Mission "One pilot flies a cruise and a turn."
+  uses ac: Aircraft "the aircraft"
+  m_pilot [kg] "pilot mass"
+  P_max [W] "pilot sprint power"
+  W [N] "flying weight"
+  cruise = Flight(ac = ac, W = W, n = 1)
+  turn = Turn(ac = ac, W = W, n = 1.2, R = 20 [m], tan_phi = 0.663)
+
+  weight: W >= ac.W_empty + g*m_pilot
+  envelope: ac.W_design >= W
+  turn_power: turn.P <= P_max
+
+
+model Campaign "One aircraft, flown by two pilots."
+  minimize sum(missions.cruise.P)
+  ac = Aircraft()
+  missions(2) = Mission(ac = ac, m_pilot = [60, 85] [kg], P_max = [430, 500] [W])
