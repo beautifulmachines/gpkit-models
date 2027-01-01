@@ -13,6 +13,7 @@ This repository contains those GP-/SP-compatible models that we consider well do
   * [Raymer Weights](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/misc/Raymer%20Weights): rule-of-thumb weight relations for aircraft design
 * **Top-down modeling**
   * [Gas vs solar](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/gassolar/): a long-endurance aircraft on gas or solar power: each is an aircraft of its own on a shared airframe, with simpler and more detailed choices of every part
+  * [Human-powered aircraft](https://github.com/beautifulmachines/gpkit-models/tree/main/gpkitmodels/hpa/): a first draft, one design flown by two pilots, with choices of wing spar, wing surface and propeller
   * [Building a model top-down](docs/top-down-modeling.md): the method, and what each level taught about it
 * **GP models**
   * Aircraft

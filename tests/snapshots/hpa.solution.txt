@@ -1,0 +1,257 @@
+
+         ┃┓               ┓                      ┓
+         ┃┃               ┃                      ┃
+         ┃┃               ┃                      ┃
+    Cost╺┫┃               ┣╸missions[1].cruise.P ┣╸missions[1].W╶⎨
+ (0.855) ┃┣╸missions[1].z ┃ (380W)               ┃ (1,510N)
+         ┃┃ (0.932)       ┃                      ┃
+         ┃┃               ┛                      ┛
+         ┃┛               ┣╸missions[1].turn.P╶⎨
+
+
+
+       ┃┣╸missions[1].W ≥ W_empty + g⋅missions[1].m_pilot
+       ┃┛
+       ┃┣╸W_empty ≥ g⋅(fuse.m + drive.m + prop.m + wing.m + tail.m)
+       ┃┛
+       ┃┣╸missions[0].W ≥ W_empty + g⋅missions[0].m_pilot
+       ┃┣╸AR = b²/wing.S
+       ┃┣╸wing.m ≥ surface.m + tube.m
+       ┃┣╸missions[0].cruise.n⋅missions[0].W ≤ 0.5⋅ac.rho⋅missions[0].cruise…
+       ┃┣╸missions[1].cruise.n⋅missions[1].W ≤ 0.5⋅ac.rho⋅missions[1].cruise…
+ Model╺┫┣╸c = wing.S/b
+       ┃┓
+       ┃┃
+       ┃┃
+       ┃┃
+       ┃┃
+       ┃┣╸[44 terms]
+       ┃┃
+       ┃┃
+       ┃┃
+       ┃┛
+
+
+Optimal Cost
+------------
+missions[0].z⋅missions[1].z : 0.8551
+
+Solution
+--------
+...constants
+g : 9.81 [m/s²] (+3.676) gravitational acceleration
+
+ac
+W_design : 1510  [N]                design weight: the heaviest it will fly
+ W_empty : 675.7 [N]                empty weight
+...constants
+     rho : 1.2   [kg/m³] (-0.973)   air density
+    V_ne : 12    [m/s]   (+0.06697) never-exceed speed
+
+ac.drive
+...constants
+eta : 0.95      (-2)      efficiency
+  m : 4    [kg] (+0.1032) mass
+
+ac.fuse
+...constants
+  m : 8    [kg] (+0.2065)  mass
+CDA : 0.05 [m²] (+0.05546) drag area
+
+ac.prop
+...constants
+m : 3 [kg] (+0.07744) mass
+
+ac.tail
+    S : 3.181 [m²]               area
+    l : 10.83 [m]                moment arm
+    m : 3.549 [kg]               mass
+...constants
+   Vh : 0.45          (+0.1005)  volume coefficient
+  cdp : 0.012         (+0.04234) profile drag coefficient
+CLmax : 0.6           (+0.03349) max lift coefficient
+rho_A : 0.3   [kg/m²] (+0.02463) areal density
+
+ac.tail.boom
+    I : 2.66e-07 [m⁴]               second moment of area
+    d : 0.1192   [m]                diameter
+    m : 2.595    [kg]               mass
+    t : 0.0004   [m]                wall thickness
+...constants
+  rho : 1600     [kg/m³] (+0.06697) density
+sigma : 400      [MPa]   (-0.03349) allowable stress
+t_min : 0.4      [mm]    (+0.03349) minimum gauge
+    E : 120      [GPa]   (0)        modulus
+
+ac.wing
+   AR : 19.44                aspect ratio
+    S : 48.47 [m²]           area
+    b : 30.7  [m]            span
+    c : 1.579 [m]            mean chord
+    m : 50.32 [kg]           mass
+...constants
+    e : 0.95       (-1.334)  span efficiency
+  tau : 0.12       (-0.8688) thickness-to-chord
+n_ult : 2          (+0.8611) ultimate load factor
+CLmax : 1.2        (-0.1676) max lift coefficient
+
+ac.wing.spar
+...constants
+defl : 0.15  (-0.007653) max tip deflection / semispan
+
+ac.wing.spar.tube
+    I : 2.469e-06 [m⁴]                second moment of area
+    d : 0.1705    [m]                 diameter
+    m : 33.36     [kg]                mass
+    t : 0.001268  [m]                 wall thickness
+...constants
+  rho : 1600      [kg/m³] (+0.8611)   density
+sigma : 400       [MPa]   (-0.8535)   allowable stress
+    E : 120       [GPa]   (-0.007653) modulus
+t_min : 0.4       [mm]    (~0)        minimum gauge
+
+ac.wing.surface
+    m : 16.96 [kg]              mass
+...constants
+k_cdp : 1.15          (+0.5679) profile drag factor: film sags between ribs
+rho_A : 0.35  [kg/m²] (+0.4379) areal density
+
+missions[0]
+         W : 1264   [N]             flying weight
+         z : 0.9178                 power the course needs, over what the pilot can hold
+...constants
+      P_10 : 300    [W]  (-1)       power the pilot can hold for ten minutes
+   m_pilot : 60     [kg] (+0.6589)  pilot mass
+     t_ref : 600    [s]  (-0.1)     duration the pilot's power is quoted at
+d_straight : 1600   [m]  (+0.08337) distance flown straight
+    d_turn : 250    [m]  (+0.01663) distance flown turning
+
+missions[0].cruise
+ CD : 0.03553                     wing drag coefficient
+ CL : 1.2                         lift coefficient
+  D : 39.35     [N]               drag
+  P : 293.3     [W]               pilot power
+ Re : 6.336e+05                   Reynolds number
+  V : 6.019     [m/s]             airspeed
+cdp : 0.01071                     wing profile drag coefficient
+...constants
+  n : 1                (+1.173)   load factor
+ mu : 1.8e-05   [Pa⋅s] (+0.07173) air viscosity
+
+missions[0].cruise.perf
+...constants
+eta : 0.85  (-0.8337) efficiency
+
+missions[0].turn
+     CD : 0.0355                       wing drag coefficient
+     CL : 1.2                          lift coefficient
+      D : 40.01     [N]                drag
+      P : 300.8     [W]                pilot power
+     Re : 6.391e+05                    Reynolds number
+      V : 6.071     [m/s]              airspeed
+    cdp : 0.01068                      wing profile drag coefficient
+      n : 1.017                        load factor
+tan_phi : 0.1879                       tan(bank angle)
+...constants
+     mu : 1.8e-05   [Pa⋅s] (+0.01428)  air viscosity
+      R : 20        [m]    (-0.008258) max turn radius
+
+missions[0].turn.perf
+...constants
+eta : 0.85  (-0.1663) efficiency
+
+missions[1]
+         W : 1510   [N]             flying weight
+         z : 0.9317                 power the course needs, over what the pilot can hold
+...constants
+   m_pilot : 85     [kg] (+1.261)   pilot mass
+      P_10 : 380    [W]  (-1)       power the pilot can hold for ten minutes
+     t_ref : 600    [s]  (-0.1)     duration the pilot's power is quoted at
+d_straight : 1600   [m]  (+0.08184) distance flown straight
+    d_turn : 250    [m]  (+0.01816) distance flown turning
+
+missions[1].cruise
+ CD : 0.03525                     wing drag coefficient
+ CL : 1.2                         lift coefficient
+  D : 46.63     [N]               drag
+  P : 379.8     [W]               pilot power
+ Re : 6.923e+05                   Reynolds number
+  V : 6.577     [m/s]             airspeed
+cdp : 0.01043                     wing profile drag coefficient
+...constants
+  n : 1                (+1.152)   load factor
+ mu : 1.8e-05   [Pa⋅s] (+0.06908) air viscosity
+
+missions[1].cruise.perf
+...constants
+eta : 0.85  (-0.8184) efficiency
+
+missions[1].turn
+     CD : 0.03521                    wing drag coefficient
+     CL : 1.2                        lift coefficient
+      D : 47.76    [N]               drag
+      P : 393.8    [W]               pilot power
+     Re : 7.01e+05                   Reynolds number
+      V : 6.659    [m/s]             airspeed
+    cdp : 0.01039                    wing profile drag coefficient
+      n : 1.025                      load factor
+tan_phi : 0.226                      tan(bank angle)
+...constants
+     mu : 1.8e-05  [Pa⋅s] (+0.01529) air viscosity
+      R : 20       [m]    (-0.01306) max turn radius
+
+missions[1].turn.perf
+...constants
+eta : 0.85  (-0.1816) efficiency
+
+Most Sensitive Constraints
+--------------------------
++2.282   : W ≥ W_empty + g⋅m_pilot
++1.778   : W_empty ≥ g⋅(m + m + m + m + m)
++1.415   : W ≥ W_empty + g⋅m_pilot
++1.334   : AR = b²/S
++1.299   : m ≥ m + m
++1.173   : n⋅W ≤ 0.5⋅rho⋅V²⋅S⋅CL
++1.152   : n⋅W ≤ 0.5⋅rho⋅V²⋅S⋅CL
++0.9387  : c = S/b
++0.8688  : d ≤ 0.9⋅tau⋅c
++0.8611  : W_design ≥ W
++0.8611  : m ≥ rho⋅π⋅d⋅t⋅b
++0.8535  : n_ult⋅W_design⋅b/8 ≤ sigma⋅π/4⋅d²⋅t
++0.8337  : D ≥ 0.5⋅rho⋅V²⋅(S⋅CD + CDA + cdp⋅S)
++0.8337  : P ≥ D⋅V/(eta⋅eta)
++0.8184  : D ≥ 0.5⋅rho⋅V²⋅(S⋅CD + CDA + cdp⋅S)
++0.8184  : P ≥ D⋅V/(eta⋅eta)
++0.7931  : CD ≥ cdp + CL²/(π⋅e⋅AR)
++0.7782  : CD ≥ cdp + CL²/(π⋅e⋅AR)
++0.4379  : m ≥ rho_A⋅S
++0.2687  : n⋅W ≤ 0.5⋅rho⋅V²⋅S⋅CL
++0.2422  : n⋅W ≤ 0.5⋅rho⋅V²⋅S⋅CL
++0.2391  : cdp ≥ 0.01⋅k_cdp⋅(Re/5e+05)^-0.3
++0.2303  : cdp ≥ 0.01⋅k_cdp⋅(Re/5e+05)^-0.3
++0.1816  : D ≥ 0.5⋅rho⋅V²⋅(S⋅CD + CDA + cdp⋅S)
++0.1816  : P ≥ D⋅V/(eta⋅eta)
++0.1727  : CD ≥ cdp + CL²/(π⋅e⋅AR)
++0.1663  : D ≥ 0.5⋅rho⋅V²⋅(S⋅CD + CDA + cdp⋅S)
++0.1663  : P ≥ D⋅V/(eta⋅eta)
++0.1582  : CD ≥ cdp + CL²/(π⋅e⋅AR)
++0.1344  : n² ≥ 1 + tan_phi²
++0.1211  : n² ≥ 1 + tan_phi²
++0.1005  : S⋅l ≥ Vh⋅S⋅c
++0.1     : z^10 ≥ d_straight/V/t_ref⋅(P/P_10)^10 + d_turn/V/t_ref⋅(P/P_10)^10
++0.1     : z^10 ≥ d_straight/V/t_ref⋅(P/P_10)^10 + d_turn/V/t_ref⋅(P/P_10)^10
++0.0916  : m ≥ rho_A⋅S + m
++0.07173 : Re ≤ rho⋅V⋅c/mu
++0.06908 : Re ≤ rho⋅V⋅c/mu
++0.06697 : m ≥ rho⋅π⋅d⋅t⋅l
++0.06499 : CL ≤ CLmax
++0.05622 : CL ≤ CLmax
++0.05096 : cdp ≥ 0.01⋅k_cdp⋅(Re/5e+05)^-0.3
++0.0476  : cdp ≥ 0.01⋅k_cdp⋅(Re/5e+05)^-0.3
++0.03349 : 0.5⋅rho⋅V_ne²⋅S⋅CLmax⋅l ≤ sigma⋅π/4⋅d²⋅t
++0.03349 : t ≥ t_min
++0.0253  : CL ≤ CLmax
++0.02107 : CL ≤ CLmax
++0.01529 : Re ≤ rho⋅V⋅c/mu
++0.01428 : Re ≤ rho⋅V⋅c/mu
++0.01306 : V² ≤ g⋅R⋅tan_phi

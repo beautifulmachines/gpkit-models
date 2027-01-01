@@ -1,0 +1,300 @@
+[Campaign]
+  free  missions[0].z
+  free  missions[1].z
+[ac]
+  free  W_design
+  free  W_empty
+  free  tail.m
+  free  wing.m
+  fixed rho
+  fixed V_ne
+  fixed g
+  fixed drive.m
+  fixed fuse.m
+  fixed prop.m
+  cons  W_empty ≥ g⋅(fuse.m + drive.m + prop.m + wing.m + tail.m)
+[ac.fuse]
+  fixed CDA
+  fixed m
+[ac.drive]
+  fixed eta
+  fixed m
+[ac.prop]
+  fixed m
+[ac.wing]
+  free  AR
+  free  b
+  free  c
+  free  m
+  free  S
+  free  W  [ac.W_design]
+  free  tube.m
+  free  surface.m
+  fixed CLmax
+  fixed e
+  fixed n_ult
+  fixed tau
+  cons  m ≥ surface.m + tube.m
+  cons (geometry)  AR = b²/S
+  cons (geometry)  c = S/b
+[ac.wing.spar]
+  free  F
+  free  h
+  free  L  [ac.wing.b]
+  free  m  [ac.wing.spar.tube.m]
+  free  d
+  free  I
+  fixed defl
+  fixed E
+  cons  d ≤ h
+  cons  defl ≥ F⋅L²/(64⋅E⋅I)
+[ac.wing.spar.tube]
+  free  d
+  free  I
+  free  m
+  free  t
+  free  L  [ac.wing.b]
+  free  M
+  fixed E
+  fixed rho
+  fixed sigma
+  fixed t_min
+  cons  m ≥ rho⋅π⋅d⋅t⋅L
+  cons  I = π/8⋅d³⋅t
+  cons  M ≤ sigma⋅π/4⋅d²⋅t
+  cons  t ≥ t_min
+[ac.wing.surface]
+  free  m
+  free  c  [ac.wing.c]
+  free  S  [ac.wing.S]
+  fixed k_cdp
+  fixed rho_A
+  fixed tau  [ac.wing.tau]
+  cons  m ≥ rho_A⋅S
+[ac.tail]
+  free  l
+  free  m
+  free  S
+  free  c  [ac.wing]
+  free  boom.m
+  free  wing.S  [ac.wing]
+  fixed cdp
+  fixed CLmax
+  fixed rho_A
+  fixed Vh
+  fixed q_max
+  cons  S⋅l ≥ Vh⋅wing.S⋅c
+  cons  m ≥ rho_A⋅S + boom.m
+[ac.tail.boom]
+  free  d
+  free  I
+  free  m
+  free  t
+  free  L  [ac.tail.l]
+  free  M
+  fixed E
+  fixed rho
+  fixed sigma
+  fixed t_min
+  cons  m ≥ rho⋅π⋅d⋅t⋅L
+  cons  I = π/8⋅d³⋅t
+  cons  M ≤ sigma⋅π/4⋅d²⋅t
+  cons  t ≥ t_min
+[missions[0]]
+  free  W
+  free  z
+  free  cruise.P
+  free  turn.P
+  free  cruise.V
+  free  turn.V
+  free  W_design  [ac]
+  free  W_empty  [ac]
+  fixed d_straight
+  fixed d_turn
+  fixed m_pilot
+  fixed P_10
+  fixed t_ref
+  fixed g
+  cons  W ≥ W_empty + g⋅m_pilot
+  cons  W_design ≥ W
+  cons  z^10 ≥ d_straight/cruise.V/t_ref⋅(cruise.P/P_10)^10 + d_turn/turn.V/t_ref⋅(turn.P/P_10)^10
+[missions[0].cruise]
+  free  CD
+  free  cdp
+  free  CL
+  free  D
+  free  P
+  free  Re
+  free  V
+  free  q
+  free  W  [missions[0].W]
+  free  AR  [ac.wing]
+  free  c  [ac.wing]
+  free  tail.S  [ac.tail]
+  free  wing.S  [ac.wing]
+  fixed mu
+  fixed n
+  fixed CDA  [ac.fuse]
+  fixed tail.cdp  [ac.tail]
+  fixed CLmax  [ac.wing]
+  fixed e  [ac.wing]
+  fixed drive.eta  [ac.drive]
+  fixed perf.eta
+  fixed k_cdp  [ac.wing.surface]
+  fixed rho  [ac]
+  fixed V_ne  [ac]
+  cons  P ≥ D⋅V/(perf.eta⋅drive.eta)
+  cons (lift)  n⋅W ≤ q⋅wing.S⋅CL
+  cons (lift)  CL ≤ CLmax
+  cons (lift)  V ≤ V_ne
+  cons (drag)  Re ≤ rho⋅V⋅c/mu
+  cons (drag)  cdp ≥ 0.01⋅k_cdp⋅(Re/5e+05)^-0.3
+  cons (drag)  CD ≥ cdp + CL²/(π⋅e⋅AR)
+  cons (drag)  D ≥ q⋅(wing.S⋅CD + CDA + tail.cdp⋅tail.S)
+[missions[0].cruise.perf]
+  free  T  [missions[0].cruise.D]
+  free  V  [missions[0].cruise.V]
+  fixed eta
+  fixed rho  [ac.rho]
+[missions[0].turn]
+  free  CD
+  free  cdp
+  free  CL
+  free  D
+  free  n
+  free  P
+  free  Re
+  free  tan_phi
+  free  V
+  free  q
+  free  W  [missions[0].W]
+  free  AR  [ac.wing]
+  free  c  [ac.wing]
+  free  tail.S  [ac.tail]
+  free  wing.S  [ac.wing]
+  fixed mu
+  fixed R
+  fixed CDA  [ac.fuse]
+  fixed tail.cdp  [ac.tail]
+  fixed CLmax  [ac.wing]
+  fixed e  [ac.wing]
+  fixed drive.eta  [ac.drive]
+  fixed perf.eta
+  fixed g
+  fixed k_cdp  [ac.wing.surface]
+  fixed rho  [ac]
+  fixed V_ne  [ac]
+  cons  P ≥ D⋅V/(perf.eta⋅drive.eta)
+  cons  n² ≥ 1 + tan_phi²
+  cons  V² ≤ g⋅R⋅tan_phi
+  cons (lift)  n⋅W ≤ q⋅wing.S⋅CL
+  cons (lift)  CL ≤ CLmax
+  cons (lift)  V ≤ V_ne
+  cons (drag)  Re ≤ rho⋅V⋅c/mu
+  cons (drag)  cdp ≥ 0.01⋅k_cdp⋅(Re/5e+05)^-0.3
+  cons (drag)  CD ≥ cdp + CL²/(π⋅e⋅AR)
+  cons (drag)  D ≥ q⋅(wing.S⋅CD + CDA + tail.cdp⋅tail.S)
+[missions[0].turn.perf]
+  free  T  [missions[0].turn.D]
+  free  V  [missions[0].turn.V]
+  fixed eta
+  fixed rho  [ac.rho]
+[missions[1]]
+  free  W
+  free  z
+  free  cruise.P
+  free  turn.P
+  free  cruise.V
+  free  turn.V
+  free  W_design  [ac]
+  free  W_empty  [ac]
+  fixed d_straight
+  fixed d_turn
+  fixed m_pilot
+  fixed P_10
+  fixed t_ref
+  fixed g
+  cons  W ≥ W_empty + g⋅m_pilot
+  cons  W_design ≥ W
+  cons  z^10 ≥ d_straight/cruise.V/t_ref⋅(cruise.P/P_10)^10 + d_turn/turn.V/t_ref⋅(turn.P/P_10)^10
+[missions[1].cruise]
+  free  CD
+  free  cdp
+  free  CL
+  free  D
+  free  P
+  free  Re
+  free  V
+  free  q
+  free  W  [missions[1].W]
+  free  AR  [ac.wing]
+  free  c  [ac.wing]
+  free  tail.S  [ac.tail]
+  free  wing.S  [ac.wing]
+  fixed mu
+  fixed n
+  fixed CDA  [ac.fuse]
+  fixed tail.cdp  [ac.tail]
+  fixed CLmax  [ac.wing]
+  fixed e  [ac.wing]
+  fixed drive.eta  [ac.drive]
+  fixed perf.eta
+  fixed k_cdp  [ac.wing.surface]
+  fixed rho  [ac]
+  fixed V_ne  [ac]
+  cons  P ≥ D⋅V/(perf.eta⋅drive.eta)
+  cons (lift)  n⋅W ≤ q⋅wing.S⋅CL
+  cons (lift)  CL ≤ CLmax
+  cons (lift)  V ≤ V_ne
+  cons (drag)  Re ≤ rho⋅V⋅c/mu
+  cons (drag)  cdp ≥ 0.01⋅k_cdp⋅(Re/5e+05)^-0.3
+  cons (drag)  CD ≥ cdp + CL²/(π⋅e⋅AR)
+  cons (drag)  D ≥ q⋅(wing.S⋅CD + CDA + tail.cdp⋅tail.S)
+[missions[1].cruise.perf]
+  free  T  [missions[1].cruise.D]
+  free  V  [missions[1].cruise.V]
+  fixed eta
+  fixed rho  [ac.rho]
+[missions[1].turn]
+  free  CD
+  free  cdp
+  free  CL
+  free  D
+  free  n
+  free  P
+  free  Re
+  free  tan_phi
+  free  V
+  free  q
+  free  W  [missions[1].W]
+  free  AR  [ac.wing]
+  free  c  [ac.wing]
+  free  tail.S  [ac.tail]
+  free  wing.S  [ac.wing]
+  fixed mu
+  fixed R
+  fixed CDA  [ac.fuse]
+  fixed tail.cdp  [ac.tail]
+  fixed CLmax  [ac.wing]
+  fixed e  [ac.wing]
+  fixed drive.eta  [ac.drive]
+  fixed perf.eta
+  fixed g
+  fixed k_cdp  [ac.wing.surface]
+  fixed rho  [ac]
+  fixed V_ne  [ac]
+  cons  P ≥ D⋅V/(perf.eta⋅drive.eta)
+  cons  n² ≥ 1 + tan_phi²
+  cons  V² ≤ g⋅R⋅tan_phi
+  cons (lift)  n⋅W ≤ q⋅wing.S⋅CL
+  cons (lift)  CL ≤ CLmax
+  cons (lift)  V ≤ V_ne
+  cons (drag)  Re ≤ rho⋅V⋅c/mu
+  cons (drag)  cdp ≥ 0.01⋅k_cdp⋅(Re/5e+05)^-0.3
+  cons (drag)  CD ≥ cdp + CL²/(π⋅e⋅AR)
+  cons (drag)  D ≥ q⋅(wing.S⋅CD + CDA + tail.cdp⋅tail.S)
+[missions[1].turn.perf]
+  free  T  [missions[1].turn.D]
+  free  V  [missions[1].turn.V]
+  fixed eta
+  fixed rho  [ac.rho]
