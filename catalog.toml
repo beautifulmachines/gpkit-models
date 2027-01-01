@@ -34,7 +34,7 @@ id = "hpa"
 name = "Human-powered aircraft"
 gpm = "gpkitmodels/hpa/hpa.gpm"
 model = "Campaign"
-expected_cost = 1.02718
+expected_cost = 0.855073
 
 [[models]]
 id = "spacecraft_shadow_shield"

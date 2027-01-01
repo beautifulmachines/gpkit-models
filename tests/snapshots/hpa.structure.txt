@@ -164,6 +164,7 @@
   free  n
   free  P
   free  Re
+  free  tan_phi
   free  V
   free  q
   free  W  [missions[0].W]
@@ -173,7 +174,6 @@
   free  wing.S  [ac.wing]
   fixed mu
   fixed R
-  fixed tan_phi
   fixed CDA  [ac.fuse]
   fixed tail.cdp  [ac.tail]
   fixed CLmax  [ac.wing]
@@ -263,6 +263,7 @@
   free  n
   free  P
   free  Re
+  free  tan_phi
   free  V
   free  q
   free  W  [missions[1].W]
@@ -272,7 +273,6 @@
   free  wing.S  [ac.wing]
   fixed mu
   fixed R
-  fixed tan_phi
   fixed CDA  [ac.fuse]
   fixed tail.cdp  [ac.tail]
   fixed CLmax  [ac.wing]

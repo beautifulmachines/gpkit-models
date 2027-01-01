@@ -203,7 +203,8 @@ model FixedEta implements PropPerf "A constant efficiency."
 
 
 model DiskProp implements Propulsor "A rotor sized by its disk loading."
-  param Perf: PropPerf = ActuatorDisk
+  # Only a performance model that sees the radius: nothing else holds it up.
+  param Perf: ActuatorDisk = ActuatorDisk
   R [m] "radius"
   m [kg] "mass"
   R_max = 1.6 [m] "largest radius the landing gear clears"
@@ -304,7 +305,7 @@ model Mission "One pilot flies a course: a straight distance and some turning."
   # as duration^(-1/k). An empirical form, and the value is assumed rather than fitted.
   param k: number = 10 "how steeply endurance time falls as power rises"
   cruise = Flight(ac = ac, W = W, n = 1)
-  turn = Turn(ac = ac, W = W, R = 20 [m], tan_phi = 0.663)
+  turn = Turn(ac = ac, W = W, R = 20 [m])
 
   weight: W >= ac.W_empty + g*m_pilot
   envelope: ac.W_design >= W
@@ -313,6 +314,9 @@ model Mission "One pilot flies a course: a straight distance and some turning."
 
 
 model Campaign "One aircraft, flown by two pilots."
+  # The product weighs the pilots' relative gains equally, so it can leave one above 1 to help the
+  # other. It is used because it pushes on both: a bound shared by the two would leave the values
+  # of the pilot it does not limit undetermined.
   minimize missions[0].z*missions[1].z
   ac = Aircraft()
   missions(2) = Mission(ac = ac, m_pilot = [60, 85] [kg], P_10 = [300, 380] [W])
