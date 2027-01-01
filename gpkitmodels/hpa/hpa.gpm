@@ -102,7 +102,7 @@ model BeamSpar implements WingSpar "A tapered carbon tube, discretized along the
     smallest: d >= d_min
     gauge: t >= t_min
   stiffness: w[-1] <= defl*L/2
-  mass: m >= 2*rho*pi*dx*sum(d*t)
+  mass: m >= rho*pi*dx*sum(d[1:]*t[1:] + d[:-1]*t[:-1])
 
 
 interface WingSurface "The wing's skin and ribs."
@@ -134,7 +134,8 @@ model FoamCore implements WingSurface "Foam ribs under a hard skin."
   fill = 0.1 "fraction of the section filled with foam"
   k_cdp = 1.0 "profile drag factor"
 
-  mass: m >= rho_skin*S + rho_foam*fill*tau*c*S
+  # A 4-digit airfoil's section area is about 0.68*tau*c^2.
+  mass: m >= rho_skin*S + rho_foam*fill*0.68*tau*c*S
 
 
 model Wing "Planform, surface and spar."
@@ -272,6 +273,7 @@ model Flight "One flight condition."
   lift:
     weight: n*W <= q*ac.wing.S*CL
     stall: CL <= ac.wing.CLmax
+    speed: V <= ac.V_ne
   drag:
     reynolds: Re <= ac.rho*V*ac.wing.c/mu
     profile: cdp >= 0.010*ac.wing.surface.k_cdp*(Re/5e5)^-0.3
@@ -284,23 +286,33 @@ model Turn extends Flight "A flight condition with a turn-radius limit."
   R [m] "max turn radius"
   tan_phi [-] "tan(bank angle)"
 
+  bank: n^2 >= 1 + tan_phi^2
   radius: V^2 <= g*R*tan_phi
 
 
-model Mission "One pilot flies a cruise and a turn."
+model Mission "One pilot flies a course: a straight distance and some turning."
   uses ac: Aircraft "the aircraft"
   m_pilot [kg] "pilot mass"
-  P_max [W] "pilot sprint power"
+  P_10 [W] "power the pilot can hold for ten minutes"
   W [N] "flying weight"
+  # Above 1, this pilot cannot fly the course.
+  z [-] "power the course needs, over what the pilot can hold"
+  d_straight = 1600 [m] "distance flown straight"
+  d_turn = 250 [m] "distance flown turning"
+  t_ref = 600 [s] "duration the pilot's power is quoted at"
+  # Assumes the time a power can be held goes as that power to the -k, so sustainable power falls
+  # as duration^(-1/k). An empirical form, and the value is assumed rather than fitted.
+  param k: number = 10 "how steeply endurance time falls as power rises"
   cruise = Flight(ac = ac, W = W, n = 1)
-  turn = Turn(ac = ac, W = W, n = 1.2, R = 20 [m], tan_phi = 0.663)
+  turn = Turn(ac = ac, W = W, R = 20 [m], tan_phi = 0.663)
 
   weight: W >= ac.W_empty + g*m_pilot
   envelope: ac.W_design >= W
-  turn_power: turn.P <= P_max
+  # Each leg uses up its flight time over the time its power can be held, and the legs add.
+  endurance: z^k >= d_straight/cruise.V/t_ref*(cruise.P/P_10)^k + d_turn/turn.V/t_ref*(turn.P/P_10)^k
 
 
 model Campaign "One aircraft, flown by two pilots."
-  minimize sum(missions.cruise.P)
+  minimize missions[0].z*missions[1].z
   ac = Aircraft()
-  missions(2) = Mission(ac = ac, m_pilot = [60, 85] [kg], P_max = [430, 500] [W])
+  missions(2) = Mission(ac = ac, m_pilot = [60, 85] [kg], P_10 = [300, 380] [W])
