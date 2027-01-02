@@ -8,7 +8,7 @@ def summing_vars(models, varname):
     modelnames = {m.lineage for m in models}
     vkeys = []
     for m in models:
-        for v in m.varkeys.keys(varname):
+        for v in m.varkeys.by_name(varname):
             if v.lineage in modelnames:
                 vkeys.append(v)
     vrs = [m[v] for m, v in zip(models, vkeys)]
